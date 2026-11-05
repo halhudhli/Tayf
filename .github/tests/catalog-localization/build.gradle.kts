@@ -8,9 +8,13 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
     testImplementation(kotlin("test-junit"))
 }
-// Compile the actual production file. Stubs replace only HTTP, settings and the UI data model.
+// Compile production catalog enrichment and pure intro models/selection/timing.
+// Catalog-only stubs replace HTTP, TMDB settings and its UI data model.
 val copyProduction by tasks.registering(Copy::class) {
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCatalogLocalizer.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/SplashSettingsModel.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/TayfIntroSelection.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/TayfIntroTiming.kt")
     into(layout.buildDirectory.dir("production"))
 }
 kotlin.sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("production")) }

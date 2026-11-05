@@ -39,7 +39,7 @@ private fun stage(time: Float, start: Float, end: Float): Float =
     ((time - start) / (end - start)).coerceIn(0f, 1f)
 
 @Composable
-private fun rememberTayfWordmark(): Path = remember { PathParser().parsePathString(TAYF_WORDMARK_PATH).toPath() }
+internal fun rememberTayfWordmark(): Path = remember { PathParser().parsePathString(TAYF_WORDMARK_PATH).toPath() }
 
 /** Complete shaped Arabic wordmark, shared by splash, headers and icon previews. */
 @Composable
@@ -145,10 +145,12 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
             }
             Text("T A Y F", color = Color(0xFFD6D9E8).copy(alpha = stage(t, .68f, .88f)),
                 fontSize = if (compact) 12.sp else 15.sp, letterSpacing = 3.sp, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(if (compact) 10.dp else 18.dp))
-            Text(lx("كل حكاية لها طيف", "Every story has a spectrum"),
-                color = Color(0xFFA9B0C7).copy(alpha = stage(t, .76f, .94f)),
-                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            if (settings.showTagline) {
+                Spacer(Modifier.height(if (compact) 10.dp else 18.dp))
+                Text(lx("كل حكاية لها طيف", "Every story has a spectrum"),
+                    color = Color(0xFFA9B0C7).copy(alpha = stage(t, .76f, .94f)),
+                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
         }
     }
 }

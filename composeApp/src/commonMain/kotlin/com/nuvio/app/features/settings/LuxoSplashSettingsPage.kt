@@ -3,6 +3,12 @@
 package com.nuvio.app.features.settings
 
 import com.nuvio.app.features.splash.SplashLogoFont
+import com.nuvio.app.features.splash.TayfIntroVariant
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -99,7 +105,42 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = { replayKey++ }) {
-                    Text(lx("إعادة تشغيل الحركة", "Replay animation"))
+                    Text(if (settings.style == SplashBackgroundStyle.MAWJ && settings.tayfIntro == TayfIntroVariant.RANDOM)
+                        lx("جرّب افتتاحية أخرى", "Try another intro") else lx("إعادة تشغيل الحركة", "Replay animation"))
+                }
+            }
+        }
+
+        SettingsSection(title = lx("افتتاحيات طيف", "Tayf intros"), isTablet = isTablet) {
+            SettingsGroup(isTablet = isTablet) {
+                Text(
+                    lx("أربع افتتاحيات، خمس ثوانٍ لكل واحدة. اختر المفضلة أو دع طيف يغيّرها عند كل تشغيل.",
+                        "Four intros, five seconds each. Pick a favourite or let Tayf alternate them at launch."),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Column(Modifier.selectableGroup()) {
+                    TayfIntroVariant.entries.forEach { variant ->
+                        TayfIntroChoice(
+                            variant = variant,
+                            selected = settings.style == SplashBackgroundStyle.MAWJ && settings.tayfIntro == variant,
+                            onSelect = {
+                                update { it.copy(style = SplashBackgroundStyle.MAWJ, tayfIntro = variant) }
+                                replayKey++
+                            },
+                        )
+                    }
+                }
+                if (settings.style == SplashBackgroundStyle.MAWJ) {
+                    SettingsGroupDivider(isTablet)
+                    SettingsSwitchRow(
+                        title = lx("إظهار عبارة الافتتاحية", "Show intro tagline"),
+                        description = lx("عبارة قصيرة ترافق شعار طيف", "A short phrase alongside the Tayf wordmark"),
+                        checked = settings.showTagline,
+                        isTablet = isTablet,
+                        onCheckedChange = { enabled -> update { it.copy(showTagline = enabled) } },
+                    )
                 }
             }
         }
@@ -154,10 +195,10 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
         }
 
         // ------------------------------------------------ background
-        SettingsSection(title = lx("الخلفية", "Background"), isTablet = isTablet) {
+        SettingsSection(title = lx("الخلفية والألوان", "Background & colours"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 LuxoBlock(isTablet) {
-                    LuxoLabel(lx("نوع الحركة", "Animation style"))
+                    LuxoLabel(lx("طيف والخلفيات الإضافية", "Tayf & additional backgrounds"))
                     LuxoChips(
                         options = SplashBackgroundStyle.entries,
                         selected = settings.style,
@@ -188,6 +229,21 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
             }
         }
 
+        if (settings.style == SplashBackgroundStyle.MAWJ) {
+            SettingsSection(title = lx("شعار طيف", "Tayf wordmark"), isTablet = isTablet) {
+                SettingsGroup(isTablet) {
+                    LuxoBlock(isTablet) {
+                        LuxoSlider(
+                            title = lx("حجم الشعار", "Logo size"),
+                            valueLabel = "${(settings.logoScale * 100).roundToInt()}%",
+                            value = settings.logoScale,
+                            range = 0.5f..1.8f,
+                            onChange = { value -> update { it.copy(logoScale = value) } },
+                        )
+                    }
+                }
+            }
+        } else {
         // ------------------------------------------------ logo
         SettingsSection(title = lx("الشعار", "Logo"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
@@ -259,6 +315,8 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
             }
         }
 
+        }
+
         // ------------------------------------------------ motion & timing
         SettingsSection(title = lx("الحركة والمدة", "Motion & timing"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
@@ -311,6 +369,31 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
             Text(lx("استرجاع الإعدادات الافتراضية", "Restore defaults"))
         }
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun TayfIntroChoice(variant: TayfIntroVariant, selected: Boolean, onSelect: () -> Unit) {
+    val (title, description) = when (variant) {
+        TayfIntroVariant.PRISM -> lx("الانكسار السينمائي", "Cinematic prism") to lx("شرائح ضوء تتشكل في كلمة طيف", "Refracted light forms the complete Tayf word")
+        TayfIntroVariant.ORBIT -> lx("مدارات طيف", "Tayf orbits") to lx("مدارات ضوئية تتلاقى حول الشعار", "Light orbits converge around the wordmark")
+        TayfIntroVariant.HORIZON -> lx("الأفق الضوئي", "Luminous horizon") to lx("خط ضوء يفتح أفقًا وتنهض منه طيف", "A horizon opens and Tayf rises into view")
+        TayfIntroVariant.CONSTELLATION -> lx("كوكبة طيف", "Tayf constellation") to lx("نجوم وخيوط مضيئة تتجمع حول الاسم", "Stars and fine light trails gather around the name")
+        TayfIntroVariant.RANDOM -> lx("افتتاحية مختلفة كل مرة", "Alternate intros") to lx("اختيار عشوائي دون تكرار الافتتاحية السابقة", "Random selection without immediately repeating an intro")
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 76.dp)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .08f) else Color.Transparent)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -92,6 +93,7 @@ fun LuxoSplashScreen(
     settings: SplashSettings,
     modifier: Modifier = Modifier,
     replayKey: Int = 0,
+    resolvedIntroVariant: TayfIntroVariant? = null,
 ) {
     val background = rgbColor(settings.backgroundColor)
     Box(
@@ -103,8 +105,13 @@ fun LuxoSplashScreen(
         if (!settings.enabled) return@Box
 
         if (settings.style == SplashBackgroundStyle.MAWJ) {
-            // «موج»: the scene draws its own word, so no separate logo.
-            TayfSplashScene(settings, replayKey)
+            var previousPreview by remember { mutableStateOf<TayfIntroVariant?>(null) }
+            val variant = remember(settings.tayfIntro, replayKey, resolvedIntroVariant) {
+                resolvedIntroVariant ?: chooseTayfIntro(settings.tayfIntro, previousPreview)
+            }
+            androidx.compose.runtime.SideEffect { previousPreview = variant }
+            if (variant == TayfIntroVariant.PRISM) TayfSplashScene(settings, replayKey)
+            else TayfAlternateSplashScene(settings, replayKey, variant)
             return@Box
         }
         SplashAnimatedBackground(settings)

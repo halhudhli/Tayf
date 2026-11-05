@@ -21,11 +21,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Test real catalog enrichment with slow and failing metadata services
+      - name: Test catalog loading, intro selection, timing and saved-settings compatibility
         run: ./gradlew -p .github/tests/catalog-localization test --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Tayf-Catalog-Regression-Results
+          name: Tayf-Feature-Regression-Results
           path: .github/tests/catalog-localization/build/reports/tests/test/
           if-no-files-found: warn
