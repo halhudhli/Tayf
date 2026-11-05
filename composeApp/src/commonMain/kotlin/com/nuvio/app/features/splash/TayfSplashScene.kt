@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +75,7 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
     LaunchedEffect(replayKey) { progress.animateTo(1f, tween(TAYF_INTRO_DURATION_MS, easing = LinearEasing)) }
     val word = rememberTayfWordmark()
     val lite = remember { luxoLiteMode() }
+    val logoDescription = lx("شعار طيف", "Tayf logo")
     val t = progress.value
     val nameAlpha = stage(t, .50f, .80f)
     val settled = stage(t, .80f, 1f)
@@ -82,7 +85,7 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
         val artworkHeight = minOf(width * .70f, maxHeight * .54f)
         Column(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.width(width).height(artworkHeight)) {
+            Canvas(Modifier.width(width).height(artworkHeight).semantics { contentDescription = logoDescription }) {
                 val accent = rgbColor(settings.accentColor)
                 val lineIn = stage(t, 0f, .20f)
                 val lineOut = 1f - stage(t, .20f, .38f)
