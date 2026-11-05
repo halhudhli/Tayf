@@ -161,6 +161,15 @@ internal fun TabletPageHeader(
     showBack: Boolean,
     onBack: () -> Unit,
 ) {
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        com.nuvio.app.core.ui.NuvioScreenHeader(
+            title = title,
+            includeStatusBarPadding = false,
+            topPadding = 0.dp,
+            onBack = if (showBack) onBack else null,
+        )
+        return
+    }
     val tokens = MaterialTheme.nuvio
     Box(
         modifier = Modifier.fillMaxWidth(),

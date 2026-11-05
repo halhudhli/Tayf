@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Confirm video player files are unchanged
+        run: python .github/tests/browsing-boundaries/check.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

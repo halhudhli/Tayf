@@ -270,7 +270,7 @@ object HomeRepository {
         fun HomeCatalogSection.withReleaseFilter(): HomeCatalogSection =
             if (todayIsoDate == null) this else filterReleasedItems(todayIsoDate)
         fun HomeCatalogSection.withPosterOverlay(): HomeCatalogSection =
-            copy(items = LuxoCatalogLocalizer.cachedItems(items).reapplyCustomPosterUrls(posterPattern))
+            copy(items = LuxoCatalogLocalizer.cachedItems(items.reapplyCustomPosterUrls("")).withCustomPosterUrls(posterPattern))
 
         val entries = currentDefinitions
             .sortedBy { definition -> preferences[definition.key]?.order ?: Int.MAX_VALUE }

@@ -1,5 +1,11 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.nuvio.app.core.ui.LocalTayfInterface
+import com.nuvio.app.core.ui.nuvio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,7 +26,12 @@ fun DetailSection(
     content: @Composable () -> Unit,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(
+            if (LocalTayfInterface.current) Modifier
+                .background(MaterialTheme.nuvio.colors.surface, RoundedCornerShape(20.dp))
+                .border(1.dp, MaterialTheme.nuvio.colors.borderSubtle, RoundedCornerShape(20.dp))
+                .padding(20.dp) else Modifier,
+        ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (showHeader) {

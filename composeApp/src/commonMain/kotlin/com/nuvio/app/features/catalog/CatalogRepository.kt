@@ -48,8 +48,14 @@ object CatalogRepository {
     @OptIn(FlowPreview::class)
     private val localizationUpdates = scope.launch {
         LuxoCatalogLocalizer.revision.debounce(120L).collectLatest {
+            val screen = when (activeRequest?.target) {
+                is CatalogTarget.Library -> com.nuvio.app.core.poster.CustomPosterScreen.LIBRARY
+                is CatalogTarget.CollectionSource -> com.nuvio.app.core.poster.CustomPosterScreen.COLLECTIONS
+                else -> com.nuvio.app.core.poster.CustomPosterScreen.HOME
+            }
+            val pattern = CustomPosterUrlRepository.patternForScreen(screen)
             val current = _uiState.value
-            val items = LuxoCatalogLocalizer.cachedItems(current.items)
+            val items = LuxoCatalogLocalizer.cachedItems(current.items).withCustomPosterUrls(pattern)
             if (_uiState.value === current) _uiState.value = current.copy(items = items)
         }
     }

@@ -1578,7 +1578,7 @@ internal fun MainAppContent(
                     backStack = navBackStack,
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (settingsRouteBarVisible) Modifier.nuvioBackdropSource(settingsRouteBarBackdrop) else Modifier)
+                        .then(if (settingsRouteBarVisible && com.nuvio.app.features.luxo.luxoIsTv()) Modifier.nuvioBackdropSource(settingsRouteBarBackdrop) else Modifier)
                         .padding(start = if (settingsRouteBarVisible) settingsRouteStartInset else 0.dp),
                     onBack = { navController.popBackStack() },
                     entryDecorators = listOf(

@@ -83,11 +83,12 @@ object SearchRepository {
     @OptIn(FlowPreview::class)
     private val localizationUpdates = scope.launch {
         LuxoCatalogLocalizer.revision.debounce(120L).collectLatest {
+            val pattern = com.nuvio.app.core.poster.CustomPosterUrlRepository.patternForScreen(com.nuvio.app.core.poster.CustomPosterScreen.SEARCH)
             val current = _uiState.value
-            val sections = current.sections.map { it.copy(items = LuxoCatalogLocalizer.cachedItems(it.items)) }
+            val sections = current.sections.map { it.copy(items = LuxoCatalogLocalizer.cachedItems(it.items).withCustomPosterUrls(pattern)) }
             if (_uiState.value === current) _uiState.value = current.copy(sections = sections)
             val discover = _discoverUiState.value
-            val localizedItems = LuxoCatalogLocalizer.cachedItems(discover.items)
+            val localizedItems = LuxoCatalogLocalizer.cachedItems(discover.items).withCustomPosterUrls(pattern)
             if (_discoverUiState.value === discover) _discoverUiState.value = discover.copy(items = localizedItems)
         }
     }

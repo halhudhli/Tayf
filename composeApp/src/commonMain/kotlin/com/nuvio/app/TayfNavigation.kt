@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.*
+import com.nuvio.app.features.settings.AppBrandWordmark
 import com.nuvio.app.features.profiles.NuvioProfile
 import org.jetbrains.compose.resources.painterResource
 
