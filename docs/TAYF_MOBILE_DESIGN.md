@@ -24,7 +24,7 @@
 
 ## نتيجة التحقق الفعلية
 
-نجح بناء APK لتصميم طيف في [المعاينة 41995077082](https://github.com/halhudhli/New-app/actions/runs/41995077082)، وفيها artifact باسم Tayf-Android-Preview. التطبيق في هذا الالتزام مطابق لكود التطبيق في مرحلة الاختبار اللاحقة؛ الاختلاف اللاحق يخص اختبار الأبعاد وإجراء التحقق والتوثيق.
+نجح بناء APK لتصميم طيف في [المعاينة 41995077082](https://github.com/halhudhli/New-app/actions/runs/41995077082)، وفيها artifact باسم Tayf-Android-Preview. هذا نجاح بناء التصميم قبل إضافة ربط المفتاح الثابت. النسخة السابقة تستخدم توقيع المعاينة المؤقت ولا يُعتمد عليها لاختبار التحديث بالمفتاح الجديد؛ يلزم نجاح إجراء التوقيع بعد إضافة Secret المالك.
 
 المحاولة الأولى من [الفحص الإضافي 41997771788](https://github.com/halhudhli/New-app/actions/runs/41997771788/attempts/1) توقفت في compileAndroidHostTest بسبب أخطاء موجودة في ملفات اختبارات لم يغيّرها هذا العمل، منها FloatingNavigationBarGestureTest وAndroidDownloadTransferTest وNextEpisodeCardTest وProfileAvatarBorderColorTest وNavigationSavedStateConfigurationTest. لذلك لم ينفذ اختبار الأبعاد الجديد، ولا ندعي اجتيازه. لم تُعطّل هذه الاختبارات أو تُعدّل واجهات التطبيق لحل أخطائها ضمن عمل الهوية.
 
