@@ -175,7 +175,9 @@ internal fun cardHeroHeight(
         wideHeight
     }
 } else {
-    maxWidth * TMDB_POSTER_HEIGHT_RATIO
+    val posterHeight = maxWidth * TMDB_POSTER_HEIGHT_RATIO
+    // A phone banner must leave space to discover the rows below it.
+    if (viewportHeight != null) minOf(posterHeight, viewportHeight * .52f) else posterHeight
 }
 
 internal data class HomeHeroLayout(
@@ -288,7 +290,9 @@ internal fun HomeHeroSection(
                         maxWidth = maxWidth,
                         viewportHeight = viewportHeight,
                         isTablet = baseLayout.isTablet,
-                    ),
+                    ).let { cardHeight ->
+                        if (baseLayout.isTablet) cardHeight else minOf(cardHeight, baseLayout.heroHeight)
+                    },
                 )
             } else {
                 baseLayout

@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +37,7 @@ internal val TayfMidnight = Color(0xFF0B0D18)
 
 /** Vector light ribbon: resolution independent and never a full-screen looping video. */
 @Composable
-internal fun TayfBrandMark(modifier: Modifier = Modifier, phase: Float = 0f, glow: Boolean = true, accent: Color = TayfPurple) {
+internal fun TayfBrandMark(modifier: Modifier = Modifier, phase: Float = 0f, glow: Boolean = true, accent: Color = TayfPurple, reveal: Float = 1f) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -47,17 +48,22 @@ internal fun TayfBrandMark(modifier: Modifier = Modifier, phase: Float = 0f, glo
             cubicTo(w * 1.02f, h * .22f, w * .47f, h * .31f, w * .36f, h * .72f)
             cubicTo(w * .58f, h * .57f, w * .48f, h * .24f, w * .65f, h * .08f)
         }
+        val visibleRibbon = Path().also { visible ->
+            val measure = PathMeasure()
+            measure.setPath(ribbon, false)
+            measure.getSegment(0f, measure.length * reveal.coerceIn(0f, 1f), visible, true)
+        }
         val brush = Brush.linearGradient(
             listOf(TayfCyan, accent, Color(0xFFE2CAFF), TayfCyan),
             start = Offset(w * (.1f + breath * .1f), h),
             end = Offset(w * .9f, h * .05f),
         )
         if (glow) {
-            drawPath(ribbon, brush, alpha = .06f, style = Stroke(w * .14f, cap = StrokeCap.Round))
-            drawPath(ribbon, brush, alpha = .12f, style = Stroke(w * .08f, cap = StrokeCap.Round))
+            drawPath(visibleRibbon, brush, alpha = .06f, style = Stroke(w * .14f, cap = StrokeCap.Round))
+            drawPath(visibleRibbon, brush, alpha = .12f, style = Stroke(w * .08f, cap = StrokeCap.Round))
         }
-        drawPath(ribbon, brush, style = Stroke(w * .035f, cap = StrokeCap.Round))
-        drawPath(ribbon, Color.White.copy(alpha = .32f), style = Stroke(w * .006f, cap = StrokeCap.Round))
+        drawPath(visibleRibbon, brush, style = Stroke(w * .035f, cap = StrokeCap.Round))
+        drawPath(visibleRibbon, Color.White.copy(alpha = .32f), style = Stroke(w * .006f, cap = StrokeCap.Round))
     }
 }
 
@@ -75,7 +81,8 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
     LaunchedEffect(replayKey) { entrance.animateTo(1f, tween(800)) }
     val lite = remember { luxoLiteMode() }
     BoxWithConstraints(Modifier.fillMaxSize().background(rgbColor(settings.backgroundColor)).safeDrawingPadding()) {
-        val markSize = minOf(maxWidth * .48f, maxHeight * .28f, 240.dp) * settings.logoScale.coerceIn(.7f, 1.3f)
+        val compactHeight = maxHeight < 420.dp
+        val markSize = minOf(maxWidth * .48f, maxHeight * (if (compactHeight) .20f else .28f), 240.dp) * settings.logoScale.coerceIn(.7f, 1.3f)
         Canvas(Modifier.fillMaxSize()) {
             val t = phase * (2 * PI).toFloat()
             val center = Offset(size.width * (.5f + .12f * sin(t)), size.height * .46f)
@@ -98,10 +105,10 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
             modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            TayfBrandMark(Modifier.size(markSize), phase, settings.glow, rgbColor(settings.accentColor))
+            TayfBrandMark(Modifier.size(markSize), phase, settings.glow, rgbColor(settings.accentColor), entrance.value)
             Spacer(Modifier.height(12.dp))
             Text(lx("طيف", "Tayf"), color = Color.White.copy(alpha = entrance.value),
-                fontSize = (54 * settings.logoScale.coerceIn(.7f, 1.3f)).sp,
+                fontSize = ((if (compactHeight) 32 else 54) * settings.logoScale.coerceIn(.7f, 1.3f)).sp,
                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
             Text(lx("كل حكاية لها طيف", "Every story has a spectrum"),
@@ -109,7 +116,7 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         }
         // Ambient motion only: these dots deliberately do not claim loading progress.
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = if (compactHeight) 20.dp else 48.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(3) { i ->
                 val alpha = .35f + .5f * ((sin(phase * 2f * PI + i * .8f) + 1) / 2).toFloat()
                 Canvas(Modifier.size(5.dp)) { drawCircle(TayfPurple.copy(alpha = alpha)) }

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +26,10 @@ internal fun AppBrandWordmark(
     contentDescription: String? = null,
     icon: AppIconOption? = null,
 ) {
+    val state by remember {
+        AppIconRepository.ensureLoaded()
+        AppIconRepository.state
+    }.collectAsStateWithLifecycle()
     Row(
         modifier = modifier.semantics {
             if (contentDescription != null) this.contentDescription = contentDescription
@@ -30,7 +37,7 @@ internal fun AppBrandWordmark(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TayfBrandMark(Modifier.size(32.dp), accent = (icon ?: AppIconOption.ORIGINAL).tayfAccent)
+        TayfBrandMark(Modifier.size(32.dp), accent = (icon ?: state.selected).tayfAccent)
         Text(lx("طيف", "Tayf"), color = Color.White, fontSize = 28.sp,
             fontWeight = FontWeight.Bold, maxLines = 1)
     }
