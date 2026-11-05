@@ -2004,7 +2004,7 @@ internal fun MainAppContent(
             if (settingsRouteBarVisible) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     SettingsRouteNavigationBar(
-                        isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp,
+                        isTabletLayout = maxWidth >= 840.dp,
                         showLiveTv = showLiveTvInNavigation,
                         backdrop = settingsRouteBarBackdrop,
                         onTabSelected = ::selectTabFromSettingsRoute,
