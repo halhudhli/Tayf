@@ -80,7 +80,7 @@ fun LuxoSceneShareDialog(frame: ImageBitmap, subtitle: String, title: String, la
                             Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             if (label.isNotBlank()) Text(label, color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
                         }
-                        Text("موج", style = TextStyle(brush = Brush.horizontalGradient(listOf(Color(0xFF6F8FBF), Color(0xFF9DB1CF)))), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                        Text("طيف", style = TextStyle(brush = Brush.horizontalGradient(listOf(Color(0xFF6F8FBF), Color(0xFF9DB1CF)))), fontSize = 20.sp, fontWeight = FontWeight.Black)
                     }
                 }
             }

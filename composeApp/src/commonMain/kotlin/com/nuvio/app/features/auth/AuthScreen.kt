@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -125,8 +127,8 @@ import org.jetbrains.compose.resources.stringResource
 internal val AuthTextPrimary = Color(0xFFF5F7F8)
 internal val AuthTextSecondary = Color(0xFF969CA3)
 private val AuthTextMuted = Color(0xFF6E7178)
-private val AuthPrimaryButtonBackground = Color(0xFFF5F5F5)
-private val AuthPrimaryButtonText = Color(0xFF111111)
+private val AuthPrimaryButtonBackground = Color(0xFFA78BFA)
+private val AuthPrimaryButtonText = Color(0xFF171127)
 internal val AuthFieldBackground = Color.White.copy(alpha = 0.04f)
 private val AuthFieldBackgroundMobile = Color.White.copy(alpha = 0.035f)
 internal val AuthFieldBorder = Color.White.copy(alpha = 0.08f)
@@ -254,7 +256,7 @@ fun AuthScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Color(0xFF0B0D18))
             .pointerInput(emailFieldBounds, passwordFieldBounds) {
                 awaitEachGesture {
                     val down = awaitFirstDown(
@@ -446,31 +448,33 @@ private fun AuthMobileLayout(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(
-                start = 30.dp,
-                top = statusBarTop + 48.dp,
-                end = 30.dp,
+                start = 24.dp,
+                top = statusBarTop + 24.dp,
+                end = 24.dp,
                 bottom = 40.dp,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 342.dp)
+                .widthIn(max = 420.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AuthBrandLockup(logoHeight = 38.dp)
+            AuthBrandLockup(logoHeight = 48.dp)
 
-            Spacer(modifier = Modifier.height(64.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             AuthHeading(
                 isSignUp = isSignUp,
                 headingStyle = MaterialTheme.typography.headlineLarge.copy(
                     color = AuthTextPrimary,
                     fontSize = 28.sp,
-                    lineHeight = 31.sp,
+                    lineHeight = 38.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 subtitleStyle = MaterialTheme.typography.bodyLarge.copy(

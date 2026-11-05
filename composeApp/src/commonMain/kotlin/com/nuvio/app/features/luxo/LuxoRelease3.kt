@@ -188,7 +188,7 @@ private fun LuxoScreensaver(onExit: () -> Unit) {
                 Text(clock, color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Black)
                 slide?.let { Text(it.title, color = Color.White.copy(alpha = 0.8f), fontSize = 18.sp) }
             }
-            Text("موج", color = Color.White.copy(alpha = 0.5f), fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.TopEnd).padding(32.dp))
+            Text("طيف", color = Color.White.copy(alpha = 0.5f), fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.TopEnd).padding(32.dp))
         }
     }
 }

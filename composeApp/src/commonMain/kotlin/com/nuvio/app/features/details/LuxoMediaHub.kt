@@ -553,7 +553,7 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
                             .background(Color.Black.copy(alpha = 0.5f))
                             .clickable {
                                 val img = images.getOrNull(pager.currentPage) ?: return@clickable
-                                scope.launch { saveState = com.nuvio.app.features.luxo.luxoSaveImageFromUrl(img.url("original"), "موج") }
+                                scope.launch { saveState = com.nuvio.app.features.luxo.luxoSaveImageFromUrl(img.url("original"), "طيف") }
                             }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                     )

@@ -272,7 +272,7 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
                                     .background(Brush.linearGradient(listOf(CAccent1.copy(alpha = 0.18f), CAccent2.copy(alpha = 0.14f))))
                                     .padding(14.dp),
                             ) {
-                                Text("✨ رأي رفيق موج", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("✨ رأي رفيق طيف", color = Color.White, fontWeight = FontWeight.Bold)
                                 when {
                                     verdictLoading -> Text("جارٍ التحليل…", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
                                     verdict != null -> Text(verdict!!, color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp, lineHeight = 20.sp)

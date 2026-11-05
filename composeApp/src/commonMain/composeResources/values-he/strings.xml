@@ -30,9 +30,9 @@
     <string name="addons_badge_unavailable">לא זמין</string>
     <string name="addons_configure">הגדר תוסף</string>
     <string name="addons_delete">מחק תוסף</string>
-    <string name="addons_appstore_add_description">הבא את הספרייה שלך אל Luxo עם התוספים שבהם אתה משתמש.</string>
+    <string name="addons_appstore_add_description">הבא את הספרייה שלך אל Tayf עם התוספים שבהם אתה משתמש.</string>
     <string name="addons_appstore_empty_subtitle">הוסף תוסף כדי להתחיל לבנות את הספרייה שלך.</string>
-    <string name="addons_appstore_empty_title">הפוך את Luxo לשלך.</string>
+    <string name="addons_appstore_empty_title">הפוך את Tayf לשלך.</string>
     <string name="addons_appstore_input_placeholder">כתובת URL של תוסף</string>
     <string name="addons_appstore_install_button">הוסף תוסף</string>
     <string name="store_empty_unavailable_title">אין כאן עדיין כלום</string>
@@ -408,11 +408,11 @@
     <string name="trakt_library_source_dialog_title">מקור ספרייה</string>
     <string name="trakt_library_source_dialog_subtitle">בחר היכן לשמור ולנהל את פריטי הספרייה שלך</string>
     <string name="trakt_library_source_trakt_selected">ספריית Trakt נבחרה</string>
-    <string name="trakt_library_source_nuvio_selected">ספריית Luxo נבחרה</string>
+    <string name="trakt_library_source_nuvio_selected">ספריית Tayf נבחרה</string>
     <string name="trakt_watch_progress_title">התקדמות צפייה</string>
     <string name="trakt_watch_progress_subtitle">בחר מקור התקדמות שמניע המשך וצפייה מתמשכת</string>
     <string name="trakt_watch_progress_dialog_title">התקדמות צפייה</string>
-    <string name="trakt_watch_progress_dialog_subtitle">בחר איפה לשמור את התקדמות הצפייה שלך. ב-Trakt או בשרת של Luxo.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">בחר איפה לשמור את התקדמות הצפייה שלך. ב-Trakt או בשרת של Tayf.</string>
     <string name="trakt_watch_progress_trakt_selected">מקור התקדמות צפייה הוגדר ל-Trakt</string>
     <string name="trakt_watch_progress_nuvio_selected">מקור התקדמות צפייה הוגדר ל-Nuvio Sync</string>
     <string name="trakt_more_like_this_source_title">מקור \"עוד כמו זה\"</string>
@@ -430,7 +430,7 @@
     <string name="theme_ocean">אוקיינוס</string>
     <string name="theme_rose">ורוד שושנה</string>
     <string name="theme_violet">סגול</string>
-    <string name="theme_white">לבן</string>
+    <string name="theme_white">Tayf</string>
     <string name="player_next_episode">פרק הבא</string>
     <string name="player_next_episode_finding_source">מחפש מקור...</string>
     <string name="player_next_episode_playing_via_countdown">מנגן דרך %1$s בעוד %2$d שנ׳…</string>

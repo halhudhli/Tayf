@@ -55,7 +55,7 @@ data class LuxoAward(val name: String, val year: String?, val forWork: String?)
 object LuxoAwards {
     private val json = Json { ignoreUnknownKeys = true }
     private val cache = mutableMapOf<String, Pair<List<LuxoAward>, Int>>()
-    private val headers = mapOf("User-Agent" to "Luxo/1.0 (personal media app)", "Accept" to "application/json")
+    private val headers = mapOf("User-Agent" to "Tayf/1.0 (personal media app)", "Accept" to "application/json")
 
     private fun JsonObject.o(k: String) = this[k] as? JsonObject
     private fun JsonObject.arr(k: String) = (this[k] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()

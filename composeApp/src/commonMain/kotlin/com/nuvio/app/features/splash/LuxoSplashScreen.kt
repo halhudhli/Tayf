@@ -104,7 +104,7 @@ fun LuxoSplashScreen(
 
         if (settings.style == SplashBackgroundStyle.MAWJ) {
             // «موج»: the scene draws its own word, so no separate logo.
-            MawjSplashScene(settings, replayKey)
+            TayfSplashScene(settings, replayKey)
             return@Box
         }
         SplashAnimatedBackground(settings)
@@ -268,17 +268,13 @@ private fun SplashLogo(settings: SplashSettings, replayKey: Int) {
     )
     val fontResource = settings.logoFont.fontResource()
     if (fontResource == null) {
-        Image(
-            painter = painterResource(settings.logoVariant.resource()),
-            contentDescription = "موج",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .width((230 * settings.logoScale).dp)
-                .then(animatedModifier),
+        com.nuvio.app.features.settings.AppBrandWordmark(
+            contentDescription = "طيف",
+            modifier = Modifier.then(animatedModifier),
         )
     } else {
         Text(
-            text = if (settings.logoFont == SplashLogoFont.MAWJ) "مَوج" else "MAWJ",
+            text = if (settings.logoFont == SplashLogoFont.MAWJ) "طيف" else "Tayf",
             fontFamily = FontFamily(Font(fontResource)),
             fontSize = (54 * settings.logoScale * settings.logoFont.sizeFactor()).sp,
             letterSpacing = if (settings.logoFont == SplashLogoFont.MAWJ) 0.sp else (10 * settings.logoScale).sp,
@@ -292,7 +288,7 @@ private fun SplashLogo(settings: SplashSettings, replayKey: Int) {
     }
 }
 
-/** Font used to write "LUXO"; null means the image wordmark. */
+/** Font used to write "Tayf"; null means the image wordmark. */
 internal fun SplashLogoFont.fontResource(): FontResource? = when (this) {
     SplashLogoFont.MAWJ -> Res.font.mawj_swash
     SplashLogoFont.DEFAULT -> null

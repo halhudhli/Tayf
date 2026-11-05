@@ -78,7 +78,7 @@ internal fun MawjSplashScene(settings: SplashSettings, replayKey: Int) {
         val wordSize = (minOf(w * 0.30f, h * 0.30f) * settings.logoScale).coerceAtLeast(40f)
         val word = cache.getOrPut("w${wordSize.toInt()}_${swash.hashCode()}") {
             measurer.measure(
-                "مَوج",
+                "طيف",
                 TextStyle(fontFamily = swash, fontWeight = FontWeight.Black, fontSize = (wordSize / density).sp),
                 constraints = Constraints(maxWidth = w.toInt().coerceAtLeast(1)),
             )
@@ -173,7 +173,7 @@ internal fun MawjSplashScene(settings: SplashSettings, replayKey: Int) {
         if (latin > 0f) {
             val spacing = 1.4f - 0.85f * easeOut(latin)
             val l = measurer.measure(
-                "MAWJ",
+                "Tayf",
                 TextStyle(fontSize = (h * 0.03f / density).sp, letterSpacing = spacing.em, color = Color(0xFFC9CED6)),
             )
             drawText(l, topLeft = Offset(cx - l.size.width / 2f + h * 0.03f * spacing / 2f, horizon + h * 0.10f), alpha = latin)

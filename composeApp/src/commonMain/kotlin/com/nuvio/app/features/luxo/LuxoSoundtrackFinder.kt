@@ -31,7 +31,7 @@ import kotlinx.serialization.json.longOrNull
 object LuxoSoundtrackFinder {
     private val json = Json { ignoreUnknownKeys = true }
     private val cache = mutableMapOf<String, LuxoSoundtrack>()
-    private const val UA = "Luxo/1.0 (personal media app)"
+    private const val UA = "Tayf/1.0 (personal media app)"
 
     private fun JsonElement?.o(): JsonObject? = this as? JsonObject
     private fun JsonObject.s(k: String): String? = (this[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() && it != "null" }

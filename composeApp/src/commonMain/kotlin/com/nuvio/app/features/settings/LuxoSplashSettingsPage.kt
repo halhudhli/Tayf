@@ -127,7 +127,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = lx("ألوان تتموج داخل الحروف 🌊", "Colours flowing inside the letters 🌊"),
-                    description = lx("مثل أمواج «سمت»: الألوان تتحرك داخل كلمة موج", "Like Samt's waves: colours move inside the word"),
+                    description = lx("مثل أمواج «سمت»: الألوان تتحرك داخل كلمة طيف", "Like Samt's waves: colours move inside the word"),
                     checked = settings.flowingLetters,
                     isTablet = isTablet,
                     onCheckedChange = { checked -> update { it.copy(flowingLetters = checked) } },
@@ -200,11 +200,11 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 LuxoBlock(isTablet) {
-                    LuxoLabel(lx("كلمة LUXO", "The LUXO word"))
+                    LuxoLabel(lx("كلمة Tayf", "The Tayf word"))
                     Text(
                         text = lx(
-                            "اختر «الشعار» لصورة الشعار، أو خط تنكتب فيه كلمة LUXO.",
-                            "Pick “Logo” for the logo image, or a font to write LUXO in.",
+                            "اختر «الشعار» لصورة الشعار، أو خط تنكتب فيه كلمة Tayf.",
+                            "Pick “Logo” for the logo image, or a font to write Tayf in.",
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -223,7 +223,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                     SettingsGroupDivider(isTablet = isTablet)
                     LuxoBlock(isTablet) {
                         LuxoColorChooser(
-                            title = lx("لون كلمة LUXO", "LUXO colour"),
+                            title = lx("لون كلمة Tayf", "Tayf colour"),
                             color = settings.logoTextColor,
                             swatches = accentSwatches,
                             pickerIndex = 2,
@@ -312,7 +312,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
 
 @Composable
 private fun SplashBackgroundStyle.label(): String = when (this) {
-    SplashBackgroundStyle.MAWJ -> lx("موج 🌊", "Mawj 🌊")
+    SplashBackgroundStyle.MAWJ -> lx("طيف 🌊", "Tayf 🌊")
     SplashBackgroundStyle.STARS -> lx("نجوم", "Stars")
     SplashBackgroundStyle.WAVES -> lx("موجات ضوئية", "Light waves")
     SplashBackgroundStyle.PARTICLES -> lx("جزيئات", "Particles")
@@ -358,7 +358,7 @@ private fun SplashLogoVariant.label(): String = when (this) {
 
 @Composable
 private fun SplashLogoFont.label(): String = when (this) {
-    SplashLogoFont.MAWJ -> lx("مَوج (ثمانية)", "Mawj (Thmanyah)")
+    SplashLogoFont.MAWJ -> lx("طيف (ثمانية)", "Tayf (Thmanyah)")
     SplashLogoFont.DEFAULT -> lx("الشعار", "Logo")
     SplashLogoFont.CINZEL -> "Cinzel"
     SplashLogoFont.BEBAS -> "Bebas"

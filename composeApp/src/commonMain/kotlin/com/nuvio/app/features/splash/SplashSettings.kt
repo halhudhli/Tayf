@@ -26,13 +26,13 @@ data class SplashSettings(
     val enabled: Boolean = true,
     val style: SplashBackgroundStyle = SplashBackgroundStyle.MAWJ,
     /** 0xRRGGBB */
-    val backgroundColor: Int = 0x050608,
+    val backgroundColor: Int = 0x0B0D18,
     /** 0xRRGGBB — colour of stars / waves / particles / gradient accent. */
-    val accentColor: Int = 0xC9CDD4,
+    val accentColor: Int = 0xA78BFA,
     val logoVariant: SplashLogoVariant = SplashLogoVariant.ORIGINAL,
-    /** DEFAULT shows the image wordmark; the others write "LUXO" in that font. */
+    /** DEFAULT shows the image wordmark; the others write "Tayf" in that font. */
     val logoFont: SplashLogoFont = SplashLogoFont.MAWJ,
-    /** 0xRRGGBB — colour of the written "LUXO". */
+    /** 0xRRGGBB — colour of the written "Tayf". */
     val logoTextColor: Int = 0xE8E8EC,
     val logoAnimation: SplashLogoAnimation = SplashLogoAnimation.ZOOM,
     /** Multiplier of the default logo width. */
@@ -78,21 +78,21 @@ object SplashSettingsRepository {
                 .onSuccess { _state.value = it.sanitized() }
         }
         // «موج»: the new identity's splash becomes the default once (the old choices stay selectable).
-        if (LuxoPrefsStorage.load(MAWJ_APPLIED_KEY) != "1") {
+        if (LuxoPrefsStorage.load(TAYF_APPLIED_KEY) != "1") {
             val cur = _state.value
             _state.value = cur.copy(
                 style = SplashBackgroundStyle.MAWJ,
                 logoFont = SplashLogoFont.MAWJ,
-                backgroundColor = 0x050608,
-                accentColor = 0xC9CED6,
+                backgroundColor = 0x0B0D18,
+                accentColor = 0xA78BFA,
                 durationMs = maxOf(cur.durationMs, SplashSettings.DEFAULT_DURATION_MS),
             ).sanitized()
             LuxoPrefsStorage.save(storageKey, json.encodeToString(SplashSettings.serializer(), _state.value))
-            LuxoPrefsStorage.save(MAWJ_APPLIED_KEY, "1")
+            LuxoPrefsStorage.save(TAYF_APPLIED_KEY, "1")
         }
     }
 
-    private const val MAWJ_APPLIED_KEY = "mawj_splash_applied_v1"
+    private const val TAYF_APPLIED_KEY = "tayf_splash_applied_v1"
 
     fun update(transform: (SplashSettings) -> SplashSettings) {
         ensureLoaded()

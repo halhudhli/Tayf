@@ -97,7 +97,7 @@ internal fun LuxoAppLockOverlay() {
 
     val scope = rememberCoroutineScope()
     var prompting by remember { mutableStateOf(false) }
-    val title = lx("افتح موج", "Unlock Mawj")
+    val title = lx("افتح طيف", "Unlock Tayf")
     val subtitle = lx("استخدم البصمة أو قفل الجهاز", "Use your fingerprint or device lock")
     val prompt: () -> Unit = {
         if (!prompting) {
@@ -132,7 +132,7 @@ internal fun LuxoAppLockOverlay() {
                 modifier = Modifier.size(72.dp),
             )
             Text(
-                text = lx("موج مقفول", "Mawj is locked"),
+                text = lx("طيف مقفول", "Tayf is locked"),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
