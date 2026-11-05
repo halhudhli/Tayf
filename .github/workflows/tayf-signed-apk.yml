@@ -7,6 +7,7 @@ on:
       - composeApp/**
       - .github/actions/android-signing/**
       - .github/workflows/tayf-signed-apk.yml
+      - .github/scripts/VerifyTayf.java
       - docs/android-signing-certificate.sha256
   workflow_dispatch:
 permissions:
@@ -58,13 +59,12 @@ jobs:
         run: |
           set -euo pipefail
           tools_dir="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          expected="$(tr -d '[:space:]' < docs/android-signing-certificate.sha256)"
           found=0
           for apk in androidApp/build/outputs/apk/full/debug/*.apk; do
             [ -f "$apk" ] || continue
             found=1
-            actual="$("${tools_dir}/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-            test "$actual" = "$expected" || { echo 'APK signer does not match the permanent Tayf certificate' >&2; exit 1; }
+            java --class-path "${tools_dir}/lib/apksigner.jar" \
+              .github/scripts/VerifyTayf.java "$apk" docs/android-signing-certificate.sha256
           done
           test "$found" = 1
           echo 'APK signature verified against the permanent Tayf certificate.'
