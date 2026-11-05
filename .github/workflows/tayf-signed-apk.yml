@@ -1,0 +1,73 @@
+name: Tayf Stable Signed APK
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - androidApp/build.gradle.kts
+      - .github/actions/android-signing/**
+      - .github/workflows/tayf-signed-apk.yml
+      - docs/android-signing-certificate.sha256
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tayf-signing-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  signed-apk:
+    # Never expose repository signing credentials to fork pull requests.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Restore stable signing key
+        uses: ./.github/actions/android-signing
+        with:
+          signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
+      - name: Build signed Android APK
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
+          LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
+          LUXO_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN }}
+        run: |
+          touch local.properties
+          ./gradlew :androidApp:assembleFullDebug \
+            -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore \
+            -Pluxo.abi=arm64-v8a -Pluxo.fastDebug=true \
+            -Dorg.gradle.configuration-cache=false \
+            -Dorg.gradle.jvmargs="-Xmx5g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            --max-workers=2 --no-daemon --stacktrace
+      - name: Verify APK signer matches the permanent certificate
+        run: |
+          set -euo pipefail
+          tools_dir="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          expected="$(tr -d '[:space:]' < docs/android-signing-certificate.sha256)"
+          found=0
+          for apk in androidApp/build/outputs/apk/full/debug/*.apk; do
+            [ -f "$apk" ] || continue
+            found=1
+            actual="$("${tools_dir}/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            test "$actual" = "$expected" || { echo 'APK signer does not match the permanent Tayf certificate' >&2; exit 1; }
+          done
+          test "$found" = 1
+          echo 'APK signature verified against the permanent Tayf certificate.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tayf-Stable-Signed-Android
+          path: androidApp/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove restored private key
+        if: always()
+        run: |
+          if [[ -n "${TAYF_SIGNING_STORE_FILE:-}" ]]; then
+            rm -f -- "$TAYF_SIGNING_STORE_FILE"
+          fi

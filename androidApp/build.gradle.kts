@@ -33,6 +33,23 @@ fun envOrLocalProperty(key: String): String? =
     providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotBlank() }
         ?: localProps.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
 
+// A complete explicit key is required for distributable CI builds.
+val tayfStorePath = envOrLocalProperty("TAYF_SIGNING_STORE_FILE")
+val tayfStorePassword = envOrLocalProperty("TAYF_SIGNING_STORE_PASSWORD")
+val tayfKeyAlias = envOrLocalProperty("TAYF_SIGNING_KEY_ALIAS")
+val tayfKeyPassword = envOrLocalProperty("TAYF_SIGNING_KEY_PASSWORD")
+val tayfSigningValues = listOf(tayfStorePath, tayfStorePassword, tayfKeyAlias, tayfKeyPassword)
+val hasTayfSigning = tayfSigningValues.all { it != null }
+require(tayfSigningValues.none { it != null } || hasTayfSigning) {
+    "Incomplete Tayf signing configuration. Supply all four TAYF_SIGNING_* values."
+}
+val requireTayfSigning = envOrLocalProperty("TAYF_REQUIRE_SIGNING").equals("true", ignoreCase = true)
+require(!requireTayfSigning || hasTayfSigning) {
+    "This build requires the stable Tayf signing key. Restore GitHub signing secrets first."
+}
+val tayfKeystore = tayfStorePath?.let(rootProject::file)
+require(tayfKeystore == null || tayfKeystore.isFile) { "Tayf signing keystore file is missing." }
+
 val sentryAuthToken = envOrLocalProperty("SENTRY_AUTH_TOKEN")
 val sentryOrg = envOrLocalProperty("SENTRY_ORG")
 val sentryProject = envOrLocalProperty("SENTRY_PROJECT")
@@ -41,7 +58,9 @@ val appVersionConfigFile = rootProject.file("iosApp/Configuration/Version.xcconf
 val releaseAppVersionName = providers.gradleProperty("nuvio.app.versionName").orNull
     ?: readXcconfigValue(appVersionConfigFile, "MARKETING_VERSION")
     ?: error("MARKETING_VERSION is missing from ${appVersionConfigFile.path}")
-val releaseAppVersionCode = providers.gradleProperty("nuvio.app.versionCode").orNull?.toIntOrNull()
+// Shared CI code prevents downgrades when switching between Android build workflows.
+val releaseAppVersionCode = providers.environmentVariable("TAYF_BUILD_VERSION_CODE").orNull?.toIntOrNull()
+    ?: providers.gradleProperty("nuvio.app.versionCode").orNull?.toIntOrNull()
     ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")
     ?.toIntOrNull()
     ?: error("CURRENT_PROJECT_VERSION is missing or invalid in ${appVersionConfigFile.path}")
@@ -56,19 +75,24 @@ android {
     compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     signingConfigs {
-        // LUXO: one fixed debug key for every CI build, so a new APK installs over the old one
-        // (keeping the app's data) instead of needing an uninstall each time.
+        // Local development may use Android's default debug key; CI restores the stable key.
         getByName("debug") {
-            val luxoDebugKeystore = file("luxo-debug.keystore")
-            if (luxoDebugKeystore.exists()) {
-                storeFile = luxoDebugKeystore
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
+            if (hasTayfSigning) {
+                storeFile = tayfKeystore
+                storeType = "PKCS12"
+                storePassword = tayfStorePassword
+                keyAlias = tayfKeyAlias
+                keyPassword = tayfKeyPassword
             }
         }
         create("release") {
-            if (releaseKeystore != null && releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null) {
+            if (hasTayfSigning) {
+                storeFile = tayfKeystore
+                storeType = "PKCS12"
+                storePassword = tayfStorePassword
+                keyAlias = tayfKeyAlias
+                keyPassword = tayfKeyPassword
+            } else if (releaseKeystore != null && releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null) {
                 storeFile = releaseKeystore
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias

@@ -56,6 +56,11 @@ jobs:
       - name: Create local.properties
         run: touch local.properties
 
+      - name: Restore stable Tayf signing key
+        uses: ./.github/actions/android-signing
+        with:
+          signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
+
       - name: Build APK (full, debug, arm64)
         env:
           # اختياري: لو أضفت مفتاح TMDB كـ secret يندمج في التطبيق وتطلع العناوين والأوصاف بالعربي تلقائياً
@@ -75,7 +80,7 @@ jobs:
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
         run: |
           set -o pipefail
-          ./gradlew :androidApp:assembleFullDebug \
+          ./gradlew -Dorg.gradle.configuration-cache=false :androidApp:assembleFullDebug \
             -Pnuvio.android.distribution=full \
             -Pnuvio.ios.distribution=appstore \
             -Pluxo.abi=arm64-v8a \
@@ -87,7 +92,7 @@ jobs:
           # نسخة التابلت (arm64) نحفظها، وبعدين نبني نسخة الشاشات 32-bit (armeabi-v7a)
           mkdir -p luxo-out
           cp "$(ls androidApp/build/outputs/apk/full/debug/*.apk | head -1)" luxo-out/arm64-v8a.apk
-          ./gradlew :androidApp:assembleFullDebug \
+          ./gradlew -Dorg.gradle.configuration-cache=false :androidApp:assembleFullDebug \
             -Pnuvio.android.distribution=full \
             -Pnuvio.ios.distribution=appstore \
             -Pluxo.abi=armeabi-v7a \
