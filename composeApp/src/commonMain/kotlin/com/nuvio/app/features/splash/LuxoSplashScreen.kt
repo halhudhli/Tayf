@@ -268,9 +268,11 @@ private fun SplashLogo(settings: SplashSettings, replayKey: Int) {
     )
     val fontResource = settings.logoFont.fontResource()
     if (fontResource == null) {
-        com.nuvio.app.features.settings.AppBrandWordmark(
+        Image(
+            painter = painterResource(settings.logoVariant.resource()),
             contentDescription = "طيف",
-            modifier = Modifier.then(animatedModifier),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.width((230 * settings.logoScale).dp).then(animatedModifier),
         )
     } else {
         Text(
