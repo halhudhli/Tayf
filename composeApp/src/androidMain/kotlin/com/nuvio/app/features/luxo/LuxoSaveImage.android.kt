@@ -12,7 +12,7 @@ actual suspend fun luxoSaveImageFromUrl(url: String, name: String): Boolean = wi
         val bytes = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).run {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "Luxo/1.0")
+            setRequestProperty("User-Agent", "Tayf/1.0")
             try { inputStream.use { it.readBytes() } } finally { disconnect() }
         }
         val ext = when {

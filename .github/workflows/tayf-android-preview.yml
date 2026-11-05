@@ -25,6 +25,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Prepare local build configuration
         run: touch local.properties
+      - name: Restore permanent Tayf signing key
+        uses: ./.github/actions/android-signing
+        with:
+          signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
       - name: Compile Android preview and test phone sizing
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -41,6 +45,7 @@ jobs:
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
         run: |
           build_flags=(
+            -Dorg.gradle.configuration-cache=false
             -Pnuvio.android.distribution=full
             -Pnuvio.ios.distribution=appstore
             -Pluxo.abi=arm64-v8a
