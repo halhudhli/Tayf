@@ -115,7 +115,8 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
                                 topLeft = Offset(x, -90f + displacement), size = androidx.compose.ui.geometry.Size(slice - 3f, TAYF_WORDMARK_HEIGHT + 180f))
                             clipRect(left = x, right = x + slice, top = -220f, bottom = TAYF_WORDMARK_HEIGHT + 220f) {
                                 translate(top = displacement) {
-                                    drawPath(word, Brush.linearGradient(listOf(accent, Color.White, TayfCyan)), alpha = glassAlpha * alignment)
+                                    drawPath(word, Brush.linearGradient(listOf(accent, Color.White, TayfCyan),
+                                        start = Offset.Zero, end = Offset(TAYF_WORDMARK_WIDTH, TAYF_WORDMARK_HEIGHT)), alpha = glassAlpha * alignment)
                                 }
                             }
                         }
@@ -126,10 +127,12 @@ internal fun TayfSplashScene(settings: SplashSettings, replayKey: Int) {
                             translate(left = depth * 2f, top = depth * 3f) { drawPath(word, accent, alpha = nameAlpha * .13f) }
                         }
                         drawPath(word, Brush.linearGradient(listOf(lerp(accent, Color(0xFFF2F0FA), settled), Color.White,
-                            lerp(TayfCyan, Color(0xFFD7D9E3), settled))), alpha = nameAlpha)
+                            lerp(TayfCyan, Color(0xFFD7D9E3), settled)),
+                            start = Offset.Zero, end = Offset(TAYF_WORDMARK_WIDTH, TAYF_WORDMARK_HEIGHT)), alpha = nameAlpha)
                         if (settings.flowingLetters && t in 0.55f..0.86f) clipPath(word) {
                             val sweep = stage(t, .55f, .86f) * (TAYF_WORDMARK_WIDTH + 300f) - 150f
-                            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .85f), Color.Transparent), sweep - 100f, sweep + 100f))
+                            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .85f), Color.Transparent), sweep - 100f, sweep + 100f),
+                                size = androidx.compose.ui.geometry.Size(TAYF_WORDMARK_WIDTH, TAYF_WORDMARK_HEIGHT))
                         }
                     }
                     if (settings.glow && !lite) repeat(8) { i ->
