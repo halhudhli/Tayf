@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.core.ui.nuvio
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.animation.Crossfade
@@ -459,7 +460,7 @@ fun LibraryScreen(
                             LibrarySourceMode.WETRAKR -> stringResource(Res.string.library_wetrakr_title)
                         }
                     },
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                 )
                 LibrarySourceSwitch(
                     selectedMode = sourceMode,
@@ -467,7 +468,7 @@ fun LibraryScreen(
                     onModeSelected = { mode ->
                         sourceModeName = mode.name
                     },
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                 ) {
                     if (sourceMode == LibraryViewMode.Saved) {
                         LibraryListManagementButton()
@@ -598,7 +599,7 @@ fun LibraryScreen(
                         } else {
                             items(3) {
                                 HomeSkeletonRow(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                                 )
                             }
                         }
@@ -609,12 +610,12 @@ fun LibraryScreen(
                             if (networkStatusUiState.isOfflineLike) {
                                 NuvioNetworkOfflineCard(
                                     condition = networkStatusUiState.condition,
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                                     onRetry = retryLibraryLoad,
                                 )
                             } else {
                                 HomeEmptyStateCard(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                                     title = when (uiState.sourceMode) {
                                         LibrarySourceMode.LOCAL -> stringResource(Res.string.library_load_failed)
                                         LibrarySourceMode.TRAKT -> stringResource(Res.string.library_trakt_load_failed)
@@ -634,7 +635,7 @@ fun LibraryScreen(
                     uiState.sections.isEmpty() -> {
                         item {
                             HomeEmptyStateCard(
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                                 title = when (uiState.sourceMode) {
                                     LibrarySourceMode.LOCAL -> stringResource(Res.string.library_empty_title)
                                     LibrarySourceMode.TRAKT -> stringResource(Res.string.library_trakt_empty_title)
@@ -773,7 +774,7 @@ private fun LazyListScope.cloudLibraryContent(
         !uiState.isEnabled -> {
             item {
                 HomeEmptyStateCard(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                     title = stringResource(Res.string.cloud_library_disabled_title),
                     message = stringResource(Res.string.cloud_library_disabled_message),
                     actionLabel = stringResource(Res.string.cloud_library_disabled_action),
@@ -790,7 +791,7 @@ private fun LazyListScope.cloudLibraryContent(
         !uiState.hasConnectedProvider -> {
             item {
                 HomeEmptyStateCard(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                     title = stringResource(Res.string.cloud_library_connect_title),
                     message = stringResource(Res.string.cloud_library_connect_message),
                     actionLabel = stringResource(Res.string.cloud_library_connect_action),
@@ -840,7 +841,7 @@ private fun LazyListScope.cloudLibraryContent(
                         onProviderSelected = onProviderSelected,
                         onTypeSelected = onTypeSelected,
                         onRefresh = onRefresh,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                     )
                 }
 
@@ -861,7 +862,7 @@ private fun LazyListScope.cloudLibraryContent(
                 failedProviderStates.forEach { providerState ->
                     item(key = "cloud-error-${providerState.providerId}") {
                         HomeEmptyStateCard(
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                             title = stringResource(Res.string.cloud_library_load_failed, providerState.providerName),
                             message = providerState.errorMessage.orEmpty(),
                             actionLabel = stringResource(Res.string.action_retry),
@@ -875,7 +876,7 @@ private fun LazyListScope.cloudLibraryContent(
                 } else if (filteredItems.isEmpty() && failedProviderStates.isEmpty()) {
                     item {
                         HomeEmptyStateCard(
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                             title = stringResource(
                                 if (hasActiveFilter) {
                                     Res.string.cloud_library_no_matches_title
@@ -961,7 +962,7 @@ private fun LazyListScope.cloudLibraryTorboxApiKeyConnectItem(
 private fun LazyListScope.cloudLibrarySkeletonItems() {
     item(key = "cloud-library-skeleton-toolbar") {
         CloudLibrarySkeletonToolbar(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
         )
     }
     items(3) {

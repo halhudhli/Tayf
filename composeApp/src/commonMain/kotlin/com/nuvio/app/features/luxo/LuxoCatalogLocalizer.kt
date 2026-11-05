@@ -5,13 +5,18 @@ import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.tmdb.buildTmdbUrl
 import com.nuvio.app.features.tmdb.normalizeTmdbLanguage
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -30,19 +35,67 @@ internal object LuxoCatalogLocalizer {
     private val cache = LinkedHashMap<String, TmdbCard?>()
     private val requests = Semaphore(8)
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val pending = mutableSetOf<String>()
+    private val cacheSnapshot = MutableStateFlow<Map<String, TmdbCard?>>(emptyMap())
+    private val _revision = MutableStateFlow(0L)
+    val revision = _revision.asStateFlow()
+
+    /** Never hold the catalog response behind one request per poster. Cached translations are
+     * immediate; newly resolved metadata is published to the browsing repositories afterward. */
     suspend fun localize(items: List<MetaPreview>): List<MetaPreview> {
         if (items.isEmpty()) return items
-        val settings = runCatching { TmdbSettingsRepository.snapshot() }.getOrNull() ?: return items
+        val settings = TmdbSettingsRepository.snapshot()
         if (!settings.enabled) return items
         val apiKey = TmdbSettingsRepository.effectiveApiKey().takeIf { it.isNotBlank() } ?: return items
         val language = normalizeTmdbLanguage(settings.language)
-        return runCatching {
-            coroutineScope {
-                items.map { item ->
-                    async { lookup(item, apiKey, language)?.let { item.applyTmdb(it) } ?: item }
-                }.awaitAll()
+        return items.map { item ->
+            val key = cacheKey(item, language, apiKey) ?: return@map item
+            var card: TmdbCard? = null
+            val shouldLoad = cacheMutex.withLock {
+                card = cache[key]
+                !cache.containsKey(key) && pending.add(key)
             }
-        }.getOrDefault(items)
+            if (shouldLoad) scope.launch {
+                try {
+                    // Timeout starts after a permit is obtained, so queued rows do not time out.
+                    val resolved = requests.withPermit { withTimeout(8_000L) { lookup(item, apiKey, language) } }
+                    cacheMutex.withLock {
+                        cache[key] = resolved
+                        if (cache.size > MAX_CACHE) cache.remove(cache.keys.first())
+                        cacheSnapshot.value = cache.toMap()
+                        _revision.value += 1
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // A transient failure must not become a permanent negative cache entry.
+                } finally {
+                    cacheMutex.withLock { pending.remove(key) }
+                }
+            }
+            card?.let { item.applyTmdb(it) } ?: item
+        }
+    }
+
+    fun cachedItems(items: List<MetaPreview>): List<MetaPreview> {
+        val settings = TmdbSettingsRepository.snapshot()
+        if (!settings.enabled) return items
+        val apiKey = TmdbSettingsRepository.effectiveApiKey()
+        if (apiKey.isBlank()) return items
+        val language = normalizeTmdbLanguage(settings.language)
+        val resolved = cacheSnapshot.value
+        return items.map { item ->
+            val key = cacheKey(item, language, apiKey) ?: return@map item
+            resolved[key]?.let { item.applyTmdb(it) } ?: item
+        }
+    }
+
+    private fun cacheKey(item: MetaPreview, language: String, apiKey: String): String? {
+        if (item.type.lowercase() !in setOf("movie", "series", "tv", "show")) return null
+        val rawId = item.id.substringBefore(':').trim()
+        if (!rawId.startsWith("tt", ignoreCase = true) && !item.id.startsWith("tmdb:")) return null
+        return "$language|${apiKey.hashCode()}|${item.type}|${item.id}"
     }
 
     private suspend fun lookup(item: MetaPreview, apiKey: String, language: String): TmdbCard? {
@@ -56,36 +109,18 @@ internal object LuxoCatalogLocalizer {
         val imdbId = rawId.takeIf { it.startsWith("tt", ignoreCase = true) }
         if (imdbId == null && tmdbId == null) return null
 
-        val key = "$language|$mediaType|${imdbId ?: "tmdb$tmdbId"}"
-        cacheMutex.withLock { if (cache.containsKey(key)) return cache[key] }
-
-        val card = requests.withPermit {
-            runCatching {
-                if (imdbId != null) {
-                    val url = buildTmdbUrl(
-                        endpoint = "find/$imdbId",
-                        apiKey = apiKey,
-                        query = mapOf("external_source" to "imdb_id", "language" to language),
-                    )
-                    val found = json.decodeFromString<FindResponse>(httpGetText(url))
-                    if (mediaType == "movie") found.movies.firstOrNull() ?: found.shows.firstOrNull()
-                    else found.shows.firstOrNull() ?: found.movies.firstOrNull()
-                } else {
-                    val url = buildTmdbUrl(
-                        endpoint = "$mediaType/$tmdbId",
-                        apiKey = apiKey,
-                        query = mapOf("language" to language),
-                    )
-                    json.decodeFromString<TmdbCard>(httpGetText(url))
-                }
-            }.getOrNull()
+        return if (imdbId != null) {
+            val url = buildTmdbUrl(
+                endpoint = "find/$imdbId", apiKey = apiKey,
+                query = mapOf("external_source" to "imdb_id", "language" to language),
+            )
+            val found = json.decodeFromString<FindResponse>(httpGetText(url))
+            if (mediaType == "movie") found.movies.firstOrNull() ?: found.shows.firstOrNull()
+            else found.shows.firstOrNull() ?: found.movies.firstOrNull()
+        } else {
+            val url = buildTmdbUrl(endpoint = "$mediaType/$tmdbId", apiKey = apiKey, query = mapOf("language" to language))
+            json.decodeFromString<TmdbCard>(httpGetText(url))
         }
-
-        cacheMutex.withLock {
-            cache[key] = card
-            if (cache.size > MAX_CACHE) cache.remove(cache.keys.first())
-        }
-        return card
     }
 
     private fun MetaPreview.applyTmdb(card: TmdbCard): MetaPreview {

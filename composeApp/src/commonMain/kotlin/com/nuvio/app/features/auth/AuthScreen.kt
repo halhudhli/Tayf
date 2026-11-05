@@ -200,6 +200,7 @@ private fun largeAuthFormMetrics(scale: Float): AuthFormMetrics = LargeAuthFormM
 fun AuthScreen(
     modifier: Modifier = Modifier,
 ) {
+    com.nuvio.app.core.ui.TayfInterface {
     val authError by AuthRepository.error.collectAsStateWithLifecycle()
     val deviceLinkAuthState by DeviceLinkAuthRepository.state.collectAsStateWithLifecycle()
     val serverConnectionState by ServerConnectionController.state.collectAsStateWithLifecycle()
@@ -421,6 +422,7 @@ fun AuthScreen(
             },
         )
     }
+    }
 }
 
 @Composable
@@ -465,7 +467,7 @@ private fun AuthMobileLayout(
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AuthBrandLockup(logoHeight = 48.dp)
+            AuthBrandLockup(logoHeight = 64.dp)
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -487,6 +489,8 @@ private fun AuthMobileLayout(
 
             Spacer(modifier = Modifier.height(28.dp))
 
+            androidx.compose.material3.HorizontalDivider(color = AuthTextSecondary.copy(alpha = .16f))
+            Spacer(modifier = Modifier.height(24.dp))
             AuthForm(
                 isSignUp = isSignUp,
                 email = email,

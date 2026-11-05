@@ -86,6 +86,13 @@ private fun SettingsCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        Surface(modifier = modifier.fillMaxWidth(), color = tokens.colors.surface,
+            shape = tokens.shapes.card, border = BorderStroke(1.dp, tokens.colors.borderSubtle)) {
+            Column(content = content)
+        }
+        return
+    }
     if (com.nuvio.app.core.ui.luxoDesignOn()) {
         Column(
             modifier = modifier

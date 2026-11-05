@@ -85,6 +85,7 @@ fun ProfileSelectionScreen(
     onSignInWithAccount: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    com.nuvio.app.core.ui.TayfInterface {
     val profileState by ProfileRepository.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     // Paired with the tapped avatar's on-screen center at the moment of the tap, so once the PIN
@@ -209,7 +210,7 @@ fun ProfileSelectionScreen(
                 verticalArrangement = if (isTabletLayout) Arrangement.Center else Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(modifier = Modifier.height(if (isTabletLayout) 0.dp else 60.dp))
+                Spacer(modifier = Modifier.height(if (isTabletLayout) 0.dp else 32.dp))
 
                 // Not wrapped in `contentFadeAlpha` like the rest of this screen below: the
                 // wordmark and the Supporter badge next to it both stay fully visible through the
@@ -217,7 +218,7 @@ fun ProfileSelectionScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AppBrandWordmark(
                         modifier = Modifier
-                            .height(if (isTabletLayout) 42.dp else 34.dp)
+                            .height(if (isTabletLayout) 56.dp else 48.dp)
                             .graphicsLayer {
                                 alpha = titleAlpha.value
                                 translationY = titleOffset.value
@@ -413,6 +414,7 @@ fun ProfileSelectionScreen(
             },
             onDismiss = { pendingPinSelection = null },
         )
+    }
     }
 }
 

@@ -1,5 +1,9 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.features.luxo.LuxoCatalogLocalizer
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.FlowPreview
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.i18n.localizedMediaTypeLabel
 import com.nuvio.app.features.addons.AddonCatalog
@@ -69,11 +73,25 @@ object SearchRepository {
     private val _discoverUiState = MutableStateFlow(DiscoverUiState())
     val discoverUiState: StateFlow<DiscoverUiState> = _discoverUiState.asStateFlow()
 
+
     private var activeJob: Job? = null
     private var activeDiscoverJob: Job? = null
     private var lastRequestKey: String? = null
     private var discoverSources: List<DiscoverCatalogOption> = emptyList()
     private var lastDiscoverRequestKey: DiscoverRequestKey? = null
+
+    @OptIn(FlowPreview::class)
+    private val localizationUpdates = scope.launch {
+        LuxoCatalogLocalizer.revision.debounce(120L).collectLatest {
+            val current = _uiState.value
+            val sections = current.sections.map { it.copy(items = LuxoCatalogLocalizer.cachedItems(it.items)) }
+            if (_uiState.value === current) _uiState.value = current.copy(sections = sections)
+            val discover = _discoverUiState.value
+            val localizedItems = LuxoCatalogLocalizer.cachedItems(discover.items)
+            if (_discoverUiState.value === discover) _discoverUiState.value = discover.copy(items = localizedItems)
+        }
+    }
+
 
     fun search(
         query: String,

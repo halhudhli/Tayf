@@ -1,0 +1,29 @@
+name: Tayf Browsing Regression Checks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tayf-browsing-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  catalog-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test real catalog enrichment with slow and failing metadata services
+        run: ./gradlew -p .github/tests/catalog-localization test --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Tayf-Catalog-Regression-Results
+          path: .github/tests/catalog-localization/build/reports/tests/test/
+          if-no-files-found: warn

@@ -92,6 +92,11 @@ internal fun MainTabsDestination(
     onAddProfileRequested: () -> Unit,
 ) {
     PlatformBackHandler(enabled = true, onBack = onBack)
+    if (!com.nuvio.app.features.luxo.luxoIsTv() && !useNativeNavigation) {
+        TayfTabsDestination(selectedTab, initialHomeReady, rootRouteActive, showLiveTvInNavigation,
+            requests, state, actions, onTabSelected, onProfileSelected, onAddProfileRequested)
+        return
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp
@@ -573,6 +578,12 @@ internal fun BoxScope.SettingsRouteNavigationBar(
     isWideLandscape: Boolean = false,
     onStartOverlayChanged: (Dp) -> Unit = {},
 ) {
+    if (!com.nuvio.app.features.luxo.luxoIsTv()) {
+        TayfSettingsNavigation(isTabletLayout, showLiveTv, onTabSelected, onProfileSelected,
+            onAddProfileRequested, onBottomOverlayChanged, onStartOverlayChanged)
+        return
+    }
+
     val style by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
     val glowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
     val position by ThemeSettingsRepository.navBarPosition.collectAsStateWithLifecycle()

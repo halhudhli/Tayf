@@ -1991,9 +1991,9 @@ internal fun MainAppContent(
                             routeDisposalDecorator.register(
                                 key = key,
                                 entry = if (posterNavigationEnabled) {
-                                    posterNavigationEntry(key, provider(key), posterNavigation)
+                                    posterNavigationEntry(key, com.nuvio.app.core.ui.tayfInterfaceEntry(key, provider(key)), posterNavigation)
                                 } else {
-                                    provider(key)
+                                    com.nuvio.app.core.ui.tayfInterfaceEntry(key, provider(key))
                                 },
                             )
                         }

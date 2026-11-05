@@ -1,0 +1,18 @@
+plugins {
+    kotlin("jvm") version "2.4.10"
+    kotlin("plugin.serialization") version "2.4.10"
+}
+kotlin { jvmToolchain(17) }
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
+    testImplementation(kotlin("test-junit"))
+}
+// Compile the actual production file. Stubs replace only HTTP, settings and the UI data model.
+val copyProduction by tasks.registering(Copy::class) {
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCatalogLocalizer.kt")
+    into(layout.buildDirectory.dir("production"))
+}
+kotlin.sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("production")) }
+tasks.named("compileKotlin") { dependsOn(copyProduction) }
+tasks.test { testLogging { events("passed", "failed", "skipped") } }

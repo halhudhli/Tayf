@@ -1,5 +1,9 @@
 package com.nuvio.app.features.catalog
 
+import com.nuvio.app.features.luxo.LuxoCatalogLocalizer
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.FlowPreview
 import com.nuvio.app.core.poster.CustomPosterUrlRepository
 import com.nuvio.app.core.poster.withCustomPosterUrls
 import com.nuvio.app.features.collection.CollectionRepository
@@ -36,9 +40,20 @@ object CatalogRepository {
     private val _uiState = MutableStateFlow(CatalogUiState())
     val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
+
     private var activeJob: Job? = null
     private var activeRequest: CatalogRequest? = null
     private val scrollPositions = linkedMapOf<CatalogRequest, CatalogScrollPosition>()
+
+    @OptIn(FlowPreview::class)
+    private val localizationUpdates = scope.launch {
+        LuxoCatalogLocalizer.revision.debounce(120L).collectLatest {
+            val current = _uiState.value
+            val items = LuxoCatalogLocalizer.cachedItems(current.items)
+            if (_uiState.value === current) _uiState.value = current.copy(items = items)
+        }
+    }
+
 
     fun load(
         target: CatalogTarget,

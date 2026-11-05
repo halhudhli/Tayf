@@ -25,8 +25,10 @@ fun Chip(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shape = RoundedCornerShape(NuvioTokens.Radius.md),
-        color = if (selected) tokens.colors.overlaySelected else Color.Transparent,
+        shape = if (LocalTayfInterface.current) tokens.shapes.chip else RoundedCornerShape(NuvioTokens.Radius.md),
+        color = if (LocalTayfInterface.current) {
+            if (selected) tokens.colors.accent.copy(alpha = .15f) else tokens.colors.surface
+        } else if (selected) tokens.colors.overlaySelected else Color.Transparent,
         contentColor = when {
             !enabled -> tokens.colors.textDisabled
             selected -> tokens.colors.textPrimary

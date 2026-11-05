@@ -1,5 +1,9 @@
 package com.nuvio.app.features.home
 
+import com.nuvio.app.features.luxo.LuxoCatalogLocalizer
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.FlowPreview
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.enabledAddons
@@ -43,6 +47,7 @@ object HomeRepository {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+
     private var activeJob: Job? = null
     private var activeRequestKey: String? = null
     private var currentRequestKey: String? = null
@@ -59,6 +64,14 @@ object HomeRepository {
     private var snapshotSaveJob: Job? = null
     private var lastRefreshAddonSignature: List<String>? = null
     private var collectionHeroResolving: Boolean = false
+
+    @OptIn(FlowPreview::class)
+    private val localizationUpdates = scope.launch {
+        LuxoCatalogLocalizer.revision.debounce(120L).collectLatest {
+            publishCurrentState(isLoading = _uiState.value.isLoading, requestKey = currentRequestKey)
+        }
+    }
+
 
     fun preloadSnapshot() {
         val profileKey = HomeSnapshotStore.currentProfileKey() ?: return
@@ -257,7 +270,7 @@ object HomeRepository {
         fun HomeCatalogSection.withReleaseFilter(): HomeCatalogSection =
             if (todayIsoDate == null) this else filterReleasedItems(todayIsoDate)
         fun HomeCatalogSection.withPosterOverlay(): HomeCatalogSection =
-            copy(items = items.reapplyCustomPosterUrls(posterPattern))
+            copy(items = LuxoCatalogLocalizer.cachedItems(items).reapplyCustomPosterUrls(posterPattern))
 
         val entries = currentDefinitions
             .sortedBy { definition -> preferences[definition.key]?.order ?: Int.MAX_VALUE }
@@ -307,7 +320,7 @@ object HomeRepository {
 
         _uiState.value = HomeUiState(
             isLoading = isLoading,
-            heroItems = heroItems,
+            heroItems = LuxoCatalogLocalizer.cachedItems(heroItems),
             sections = sections,
             errorMessage = if (sections.isEmpty()) lastErrorMessage else null,
         )

@@ -82,6 +82,10 @@ fun luxoAccentColors(): List<Color> {
  */
 @Composable
 fun Modifier.luxoGlass(shape: Shape, glowScale: Float = 1f): Modifier {
+    if (LocalTayfInterface.current) {
+        val colors = MaterialTheme.nuvio.colors
+        return clip(shape).background(colors.surface).border(1.dp, colors.borderSubtle, shape)
+    }
     val glow = glowScale * luxoGlowAmount()
     val tokens = MaterialTheme.nuvio
     val accents = luxoAccentColors()
@@ -194,9 +198,10 @@ fun LuxoSwitch(
 @Composable
 fun Modifier.luxoEnter(enabled: Boolean = true, delayMs: Int = 0): Modifier {
     if (!enabled) return this
+    val tayf = LocalTayfInterface.current
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        progress.animateTo(1f, tween(durationMillis = 420, delayMillis = delayMs))
+        progress.animateTo(1f, tween(durationMillis = if (tayf) 160 else 420, delayMillis = if (tayf) 0 else delayMs))
     }
     return graphicsLayer {
         alpha = progress.value
@@ -220,7 +225,7 @@ fun LuxoAccentBar(modifier: Modifier = Modifier, width: Dp = 34.dp) {
 /** A soft aurora glow pinned to the top of a screen (drawn behind content, doesn't scroll). */
 @Composable
 fun Modifier.luxoAurora(enabled: Boolean): Modifier {
-    if (!enabled) return this
+    if (!enabled || LocalTayfInterface.current) return this
     val baseAccents = luxoAccentColors()
     val glow = luxoGlowAmount()
     if (glow <= 0f) return this
