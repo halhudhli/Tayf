@@ -1,53 +1,53 @@
 name: Restore stable Tayf Android signing
-description: Restore a private PKCS12 key from Secrets outside the checkout and require it for builds.
+description: Restore a private PKCS12 key from one repository Secret outside the checkout.
 inputs:
-  keystore-base64:
+  signing-bundle:
     required: true
-    description: Base64 encoded private PKCS12 keystore
-  store-password:
-    required: true
-    description: Keystore password
-  key-alias:
-    required: true
-    description: Signing key alias
-  key-password:
-    required: true
-    description: Private key password
+    description: Private JSON signing bundle from TAYF_SIGNING_BUNDLE
 runs:
   using: composite
   steps:
-    - name: Restore private key outside the checkout
+    - name: Restore and validate the permanent signing identity
       shell: bash
       env:
-        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
-        TAYF_SIGNING_STORE_PASSWORD: ${{ inputs.store-password }}
-        TAYF_SIGNING_KEY_ALIAS: ${{ inputs.key-alias }}
-        TAYF_SIGNING_KEY_PASSWORD: ${{ inputs.key-password }}
+        TAYF_SIGNING_BUNDLE: ${{ inputs.signing-bundle }}
       run: |
-        set -euo pipefail
-        for name in KEYSTORE_BASE64 TAYF_SIGNING_STORE_PASSWORD TAYF_SIGNING_KEY_ALIAS TAYF_SIGNING_KEY_PASSWORD; do
-          if [[ -z "${!name}" ]]; then
-            echo "Missing signing input: ${name}" >&2
-            exit 1
-          fi
-        done
-        for name in TAYF_SIGNING_STORE_PASSWORD TAYF_SIGNING_KEY_ALIAS TAYF_SIGNING_KEY_PASSWORD; do
-          if [[ "${!name}" == *$'\n'* || "${!name}" == *$'\r'* ]]; then
-            echo "Signing input must be a single line: ${name}" >&2
-            exit 1
-          fi
-        done
-        umask 077
-        key_path="${RUNNER_TEMP}/tayf-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.p12"
-        printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
-        keytool -list -keystore "$key_path" -storetype PKCS12 \
-          -storepass:env TAYF_SIGNING_STORE_PASSWORD -alias "$TAYF_SIGNING_KEY_ALIAS" > /dev/null
-        {
-          printf 'TAYF_SIGNING_STORE_FILE=%s\n' "$key_path"
-          printf 'TAYF_SIGNING_STORE_PASSWORD=%s\n' "$TAYF_SIGNING_STORE_PASSWORD"
-          printf 'TAYF_SIGNING_KEY_ALIAS=%s\n' "$TAYF_SIGNING_KEY_ALIAS"
-          printf 'TAYF_SIGNING_KEY_PASSWORD=%s\n' "$TAYF_SIGNING_KEY_PASSWORD"
-          printf 'TAYF_REQUIRE_SIGNING=true\n'
-          # Seconds since 2020, shared across workflows and within Android's versionCode range.
-          printf 'TAYF_BUILD_VERSION_CODE=%s\n' "$(( $(date -u +%s) - 1577836800 ))"
-        } >> "$GITHUB_ENV"
+        python3 - <<'PY'
+        import base64, hashlib, json, os, pathlib, subprocess, time
+        raw = os.environ.get('TAYF_SIGNING_BUNDLE', '')
+        if not raw:
+            raise SystemExit('Missing TAYF_SIGNING_BUNDLE repository Secret.')
+        data = json.loads(raw)
+        if data.get('version') != 1:
+            raise SystemExit('Unsupported signing bundle version.')
+        fields = {
+            'TAYF_SIGNING_STORE_PASSWORD': data.get('storePassword'),
+            'TAYF_SIGNING_KEY_ALIAS': data.get('alias'),
+            'TAYF_SIGNING_KEY_PASSWORD': data.get('keyPassword'),
+        }
+        for name, value in fields.items():
+            if not isinstance(value, str) or not value or '\n' in value or '\r' in value:
+                raise SystemExit('Missing or invalid signing field: ' + name)
+        # Mask fields derived from the JSON secret before later steps display their environment.
+        for value in list(fields.values()) + [data['keystoreBase64']]:
+            print('::add-mask::' + value)
+        key_path = pathlib.Path(os.environ['RUNNER_TEMP']) / ('tayf-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'] + '.p12')
+        os.umask(0o077)
+        key_path.write_bytes(base64.b64decode(data['keystoreBase64'], validate=True))
+        key_path.chmod(0o600)
+        env = os.environ.copy()
+        env.update(fields)
+        result = subprocess.run(['keytool', '-exportcert', '-keystore', str(key_path), '-storetype', 'PKCS12', '-storepass:env', 'TAYF_SIGNING_STORE_PASSWORD', '-alias', fields['TAYF_SIGNING_KEY_ALIAS']], env=env, capture_output=True)
+        if result.returncode:
+            raise SystemExit('Unable to open the signing key; credentials were not printed.')
+        expected = pathlib.Path('docs/android-signing-certificate.sha256').read_text().strip()
+        if hashlib.sha256(result.stdout).hexdigest() != expected:
+            raise SystemExit('Signing bundle does not match the permanent Tayf certificate.')
+        fields['TAYF_SIGNING_STORE_FILE'] = str(key_path)
+        fields['TAYF_REQUIRE_SIGNING'] = 'true'
+        fields['TAYF_BUILD_VERSION_CODE'] = str(int(time.time()) - 1577836800)
+        with open(os.environ['GITHUB_ENV'], 'a') as output:
+            for name, value in fields.items():
+                output.write(name + '=' + value + '\n')
+        print('Permanent Tayf signing identity restored and certificate verified.')
+        PY

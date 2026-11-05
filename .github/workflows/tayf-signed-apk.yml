@@ -29,10 +29,7 @@ jobs:
       - name: Restore stable signing key
         uses: ./.github/actions/android-signing
         with:
-          keystore-base64: ${{ secrets.TAYF_SIGNING_KEYSTORE_BASE64 }}
-          store-password: ${{ secrets.TAYF_SIGNING_STORE_PASSWORD }}
-          key-alias: ${{ secrets.TAYF_SIGNING_KEY_ALIAS }}
-          key-password: ${{ secrets.TAYF_SIGNING_KEY_PASSWORD }}
+          signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
       - name: Build signed Android APK
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
