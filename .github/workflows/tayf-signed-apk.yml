@@ -3,7 +3,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - androidApp/build.gradle.kts
+      - androidApp/**
+      - composeApp/**
       - .github/actions/android-signing/**
       - .github/workflows/tayf-signed-apk.yml
       - docs/android-signing-certificate.sha256
@@ -33,6 +34,14 @@ jobs:
       - name: Build signed Android APK
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+          PREMIUMIZE_CLIENT_ID: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
+          INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
           LUXO_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN }}

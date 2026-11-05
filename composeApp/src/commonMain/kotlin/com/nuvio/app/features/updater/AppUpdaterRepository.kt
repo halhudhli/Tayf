@@ -37,14 +37,14 @@ internal class NoChannelReleaseException : IllegalStateException()
 /** Luxo: the repo is private, so update checks/downloads use a read-only token baked in at build time. */
 internal fun luxoGitHubHeaders(accept: String): Map<String, String> = buildMap {
     put("Accept", accept)
-    put("User-Agent", "LuxoApp")
+    put("User-Agent", "TayfApp")
     put("X-GitHub-Api-Version", "2022-11-28")
     LuxoUpdateConfig.TOKEN.takeIf { it.isNotBlank() }?.let { put("Authorization", "Bearer $it") }
 }
 
 internal const val GITHUB_API_BASE = "https://api.github.com"
 internal const val GITHUB_OWNER = "halhudhli"
-internal const val GITHUB_REPO = "New-app"
+internal const val GITHUB_REPO = "Tayf"
 
 internal object AppUpdaterRepository {
     private val json = Json {
@@ -69,7 +69,7 @@ internal object AppUpdaterRepository {
             }
             error(
                 if (!tokenSet) {
-                    "ما قدر طيف يشوف الإصدارات: المستودع خاص وهالنسخة انبنت بدون رمز التحديث (LUXO_UPDATE_TOKEN). " +
+                    "ما قدر طيف يشوف الإصدارات: المستودع خاص وهالنسخة انبنت بدون رمز تحديث طيف. " +
                         "نزّل آخر إصدار من صفحة الإصدارات مرة وحدة، وبعدها التحديث يشتغل من داخل التطبيق."
                 } else {
                     "رمز التحديث موجود بس GitHub رفضه (${response.status}). تأكد إن الرمز ما انتهى وإن له صلاحية Contents: Read على المستودع."

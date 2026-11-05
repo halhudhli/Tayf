@@ -1,5 +1,7 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.splash.canShortenIntro
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -169,11 +171,11 @@ internal fun AppGate(
         val total = com.nuvio.app.features.splash.SplashSettingsRepository.introDurationMs()
         val settings = com.nuvio.app.features.splash.SplashSettingsRepository.state.value
         // «موج» tells a story: it may end early only once the word is full and mirrored.
-        val shortenAfter = if (settings.style == com.nuvio.app.features.splash.SplashBackgroundStyle.MAWJ) (total * 0.72).toLong() else 1500L
+        val shortenAfter = 1500L
         var elapsed = 0L
         while (elapsed < total) {
             if (com.nuvio.app.features.splash.SplashSkip.requested) break
-            if (settings.shortenWhenReady && elapsed >= shortenAfter && authState !is AuthState.Loading) break
+            if (settings.canShortenIntro && elapsed >= shortenAfter && authState !is AuthState.Loading) break
             kotlinx.coroutines.delay(100L)
             elapsed += 100L
         }

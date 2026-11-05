@@ -46,14 +46,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.app_logo_wordmark
-import nuvio.composeapp.generated.resources.app_logo_wordmark_arctic_blue
-import nuvio.composeapp.generated.resources.app_logo_wordmark_copper
-import nuvio.composeapp.generated.resources.app_logo_wordmark_emerald
-import nuvio.composeapp.generated.resources.app_logo_wordmark_gold
-import nuvio.composeapp.generated.resources.app_logo_wordmark_graphite
-import nuvio.composeapp.generated.resources.app_logo_wordmark_original
-import nuvio.composeapp.generated.resources.app_logo_wordmark_rose_gold
+import nuvio.composeapp.generated.resources.tayf_wordmark_silver
+import nuvio.composeapp.generated.resources.tayf_wordmark_arctic_blue
+import nuvio.composeapp.generated.resources.tayf_wordmark_copper
+import nuvio.composeapp.generated.resources.tayf_wordmark_emerald
+import nuvio.composeapp.generated.resources.tayf_wordmark_gold
+import nuvio.composeapp.generated.resources.tayf_wordmark_graphite
+import nuvio.composeapp.generated.resources.tayf_wordmark_original
+import nuvio.composeapp.generated.resources.tayf_wordmark_rose_gold
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.PI
@@ -71,14 +71,14 @@ internal fun rgbColor(rgb: Int, alpha: Float = 1f): Color =
     )
 
 internal fun SplashLogoVariant.resource(): DrawableResource = when (this) {
-    SplashLogoVariant.SILVER -> Res.drawable.app_logo_wordmark
-    SplashLogoVariant.ORIGINAL -> Res.drawable.app_logo_wordmark_original
-    SplashLogoVariant.GOLD -> Res.drawable.app_logo_wordmark_gold
-    SplashLogoVariant.ROSE_GOLD -> Res.drawable.app_logo_wordmark_rose_gold
-    SplashLogoVariant.COPPER -> Res.drawable.app_logo_wordmark_copper
-    SplashLogoVariant.EMERALD -> Res.drawable.app_logo_wordmark_emerald
-    SplashLogoVariant.ARCTIC_BLUE -> Res.drawable.app_logo_wordmark_arctic_blue
-    SplashLogoVariant.GRAPHITE -> Res.drawable.app_logo_wordmark_graphite
+    SplashLogoVariant.SILVER -> Res.drawable.tayf_wordmark_silver
+    SplashLogoVariant.ORIGINAL -> Res.drawable.tayf_wordmark_original
+    SplashLogoVariant.GOLD -> Res.drawable.tayf_wordmark_gold
+    SplashLogoVariant.ROSE_GOLD -> Res.drawable.tayf_wordmark_rose_gold
+    SplashLogoVariant.COPPER -> Res.drawable.tayf_wordmark_copper
+    SplashLogoVariant.EMERALD -> Res.drawable.tayf_wordmark_emerald
+    SplashLogoVariant.ARCTIC_BLUE -> Res.drawable.tayf_wordmark_arctic_blue
+    SplashLogoVariant.GRAPHITE -> Res.drawable.tayf_wordmark_graphite
 }
 
 /**

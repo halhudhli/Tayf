@@ -108,7 +108,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
         SettingsSection(title = lx("عام", "General"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 SettingsSwitchRow(
-                    title = lx("إظهار شاشة الدخول", "Show launch screen"),
+                    title = lx("إظهار شاشة البداية", "Show launch screen"),
                     description = lx(
                         "عند الإيقاف يفتح التطبيق على طول بدون الشاشة المتحركة",
                         "When off, the app opens straight away without the animated screen",
@@ -127,7 +127,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = lx("ألوان تتموج داخل الحروف 🌊", "Colours flowing inside the letters 🌊"),
-                    description = lx("مثل أمواج «سمت»: الألوان تتحرك داخل كلمة طيف", "Like Samt's waves: colours move inside the word"),
+                    description = lx("انعكاسات بنفسجية وسماوية داخل شعار طيف", "Purple and cyan reflections inside the Tayf wordmark"),
                     checked = settings.flowingLetters,
                     isTablet = isTablet,
                     onCheckedChange = { checked -> update { it.copy(flowingLetters = checked) } },
@@ -141,13 +141,15 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                     onCheckedChange = { checked -> update { it.copy(tapToSkip = checked) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
+                if (settings.style != SplashBackgroundStyle.MAWJ) {
+                    SettingsSwitchRow(
                     title = lx("الاختصار لو جهز التطبيق", "End early when ready"),
                     description = lx("تنتهي بعد ثانية ونص إذا كان التطبيق جاهز قبل المدة المختارة", "Ends after 1.5 s if the app is ready before the chosen time"),
                     checked = settings.shortenWhenReady,
                     isTablet = isTablet,
                     onCheckedChange = { checked -> update { it.copy(shortenWhenReady = checked) } },
                 )
+                }
             }
         }
 
@@ -281,6 +283,9 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 LuxoBlock(isTablet) {
+                    if (settings.style == SplashBackgroundStyle.MAWJ) {
+                        Text(lx("افتتاحية طيف السينمائية: ٥ ثوانٍ كاملة", "Tayf cinematic intro: 5 full seconds"))
+                    } else {
                     LuxoSlider(
                         title = lx("مدة ظهور الشاشة", "How long it stays"),
                         valueLabel = lx(
@@ -291,6 +296,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                         range = SplashSettings.MIN_DURATION_MS.toFloat()..SplashSettings.MAX_DURATION_MS.toFloat(),
                         onChange = { value -> update { it.copy(durationMs = ((value / 100f).roundToInt() * 100)) } },
                     )
+                    }
                 }
             }
         }
@@ -312,7 +318,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
 
 @Composable
 private fun SplashBackgroundStyle.label(): String = when (this) {
-    SplashBackgroundStyle.MAWJ -> lx("طيف 🌊", "Tayf 🌊")
+    SplashBackgroundStyle.MAWJ -> lx("طيف السينمائي ✨", "Tayf cinematic ✨")
     SplashBackgroundStyle.STARS -> lx("نجوم", "Stars")
     SplashBackgroundStyle.WAVES -> lx("موجات ضوئية", "Light waves")
     SplashBackgroundStyle.PARTICLES -> lx("جزيئات", "Particles")

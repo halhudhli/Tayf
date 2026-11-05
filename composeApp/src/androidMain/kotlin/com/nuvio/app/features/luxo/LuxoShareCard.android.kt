@@ -13,7 +13,7 @@ internal actual fun luxoShareImage(image: ImageBitmap, title: String): Boolean =
     val bitmap = image.asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
     val dir = File(context.cacheDir, "luxo_share").apply { mkdirs() }
     dir.listFiles()?.forEach { it.delete() }
-    val file = File(dir, "luxo-${System.currentTimeMillis()}.png")
+    val file = File(dir, "tayf-${System.currentTimeMillis()}.png")
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     val send = Intent(Intent.ACTION_SEND)

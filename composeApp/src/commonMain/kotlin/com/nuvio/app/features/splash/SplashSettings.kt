@@ -31,7 +31,7 @@ data class SplashSettings(
     val accentColor: Int = 0xA78BFA,
     val logoVariant: SplashLogoVariant = SplashLogoVariant.ORIGINAL,
     /** DEFAULT shows the image wordmark; the others write "Tayf" in that font. */
-    val logoFont: SplashLogoFont = SplashLogoFont.MAWJ,
+    val logoFont: SplashLogoFont = SplashLogoFont.DEFAULT,
     /** 0xRRGGBB — colour of the written "Tayf". */
     val logoTextColor: Int = 0xE8E8EC,
     val logoAnimation: SplashLogoAnimation = SplashLogoAnimation.ZOOM,
@@ -46,7 +46,7 @@ data class SplashSettings(
     /** Luxo: a tap on the splash skips it. */
     val tapToSkip: Boolean = true,
     /** Luxo: end early (after 1.5 s) when the app is already ready. */
-    val shortenWhenReady: Boolean = true,
+    val shortenWhenReady: Boolean = false,
     /** Luxo: the colours flow inside the letters of the written logo. */
     val flowingLetters: Boolean = true,
 ) {
@@ -82,17 +82,18 @@ object SplashSettingsRepository {
             val cur = _state.value
             _state.value = cur.copy(
                 style = SplashBackgroundStyle.MAWJ,
-                logoFont = SplashLogoFont.MAWJ,
+                logoFont = SplashLogoFont.DEFAULT,
                 backgroundColor = 0x0B0D18,
                 accentColor = 0xA78BFA,
-                durationMs = maxOf(cur.durationMs, SplashSettings.DEFAULT_DURATION_MS),
+                durationMs = TAYF_INTRO_DURATION_MS,
+                shortenWhenReady = false,
             ).sanitized()
             LuxoPrefsStorage.save(storageKey, json.encodeToString(SplashSettings.serializer(), _state.value))
             LuxoPrefsStorage.save(TAYF_APPLIED_KEY, "1")
         }
     }
 
-    private const val TAYF_APPLIED_KEY = "tayf_splash_applied_v1"
+    private const val TAYF_APPLIED_KEY = "tayf_cinematic_intro_v2"
 
     fun update(transform: (SplashSettings) -> SplashSettings) {
         ensureLoaded()
@@ -107,13 +108,14 @@ object SplashSettingsRepository {
     fun introDurationMs(): Long {
         ensureLoaded()
         val settings = _state.value
-        return if (settings.enabled) settings.durationMs.toLong() else 0L
+        return settings.effectiveIntroDurationMs()
     }
 
     private fun SplashSettings.sanitized() = copy(
         logoScale = logoScale.coerceIn(0.5f, 1.8f),
         speed = speed.coerceIn(0.25f, 3f),
         density = density.coerceIn(0.2f, 2.5f),
-        durationMs = durationMs.coerceIn(SplashSettings.MIN_DURATION_MS, SplashSettings.MAX_DURATION_MS),
+        durationMs = if (style == SplashBackgroundStyle.MAWJ) TAYF_INTRO_DURATION_MS else durationMs.coerceIn(SplashSettings.MIN_DURATION_MS, SplashSettings.MAX_DURATION_MS),
+        shortenWhenReady = shortenWhenReady && style != SplashBackgroundStyle.MAWJ,
     )
 }
