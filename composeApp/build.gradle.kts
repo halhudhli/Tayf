@@ -285,7 +285,9 @@ val appVersionConfigFile = rootProject.file("iosApp/Configuration/Version.xcconf
 val releaseAppVersionName = providers.gradleProperty("nuvio.app.versionName").orNull
     ?: readXcconfigValue(appVersionConfigFile, "MARKETING_VERSION")
     ?: error("MARKETING_VERSION is missing from ${appVersionConfigFile.path}")
-val releaseAppVersionCode = providers.gradleProperty("nuvio.app.versionCode").orNull?.toIntOrNull()
+// Shared CI code prevents downgrades when switching between Android build workflows.
+val releaseAppVersionCode = providers.environmentVariable("TAYF_BUILD_VERSION_CODE").orNull?.toIntOrNull()
+    ?: providers.gradleProperty("nuvio.app.versionCode").orNull?.toIntOrNull()
     ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")
     ?.toIntOrNull()
     ?: error("CURRENT_PROJECT_VERSION is missing or invalid in ${appVersionConfigFile.path}")

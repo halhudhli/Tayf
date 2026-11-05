@@ -245,8 +245,16 @@ jobs:
             fi
           done
 
+      - name: Restore stable Tayf signing key
+        uses: ./.github/actions/android-signing
+        with:
+          keystore-base64: ${{ secrets.TAYF_SIGNING_KEYSTORE_BASE64 }}
+          store-password: ${{ secrets.TAYF_SIGNING_STORE_PASSWORD }}
+          key-alias: ${{ secrets.TAYF_SIGNING_KEY_ALIAS }}
+          key-password: ${{ secrets.TAYF_SIGNING_KEY_PASSWORD }}
+
       - name: Build full release APKs
-        run: ./gradlew :androidApp:assembleFullRelease -Pnuvio.app.versionName="${RELEASE_VERSION}" --stacktrace
+        run: ./gradlew -Dorg.gradle.configuration-cache=false :androidApp:assembleFullRelease -Pnuvio.app.versionName="${RELEASE_VERSION}" --stacktrace
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v7

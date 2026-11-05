@@ -1,0 +1,53 @@
+name: Restore stable Tayf Android signing
+description: Restore a private PKCS12 key from Secrets outside the checkout and require it for builds.
+inputs:
+  keystore-base64:
+    required: true
+    description: Base64 encoded private PKCS12 keystore
+  store-password:
+    required: true
+    description: Keystore password
+  key-alias:
+    required: true
+    description: Signing key alias
+  key-password:
+    required: true
+    description: Private key password
+runs:
+  using: composite
+  steps:
+    - name: Restore private key outside the checkout
+      shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+        TAYF_SIGNING_STORE_PASSWORD: ${{ inputs.store-password }}
+        TAYF_SIGNING_KEY_ALIAS: ${{ inputs.key-alias }}
+        TAYF_SIGNING_KEY_PASSWORD: ${{ inputs.key-password }}
+      run: |
+        set -euo pipefail
+        for name in KEYSTORE_BASE64 TAYF_SIGNING_STORE_PASSWORD TAYF_SIGNING_KEY_ALIAS TAYF_SIGNING_KEY_PASSWORD; do
+          if [[ -z "${!name}" ]]; then
+            echo "Missing signing input: ${name}" >&2
+            exit 1
+          fi
+        done
+        for name in TAYF_SIGNING_STORE_PASSWORD TAYF_SIGNING_KEY_ALIAS TAYF_SIGNING_KEY_PASSWORD; do
+          if [[ "${!name}" == *$'\n'* || "${!name}" == *$'\r'* ]]; then
+            echo "Signing input must be a single line: ${name}" >&2
+            exit 1
+          fi
+        done
+        umask 077
+        key_path="${RUNNER_TEMP}/tayf-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.p12"
+        printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key_path"
+        keytool -list -keystore "$key_path" -storetype PKCS12 \
+          -storepass:env TAYF_SIGNING_STORE_PASSWORD -alias "$TAYF_SIGNING_KEY_ALIAS" > /dev/null
+        {
+          printf 'TAYF_SIGNING_STORE_FILE=%s\n' "$key_path"
+          printf 'TAYF_SIGNING_STORE_PASSWORD=%s\n' "$TAYF_SIGNING_STORE_PASSWORD"
+          printf 'TAYF_SIGNING_KEY_ALIAS=%s\n' "$TAYF_SIGNING_KEY_ALIAS"
+          printf 'TAYF_SIGNING_KEY_PASSWORD=%s\n' "$TAYF_SIGNING_KEY_PASSWORD"
+          printf 'TAYF_REQUIRE_SIGNING=true\n'
+          # Seconds since 2020, shared across workflows and within Android's versionCode range.
+          printf 'TAYF_BUILD_VERSION_CODE=%s\n' "$(( $(date -u +%s) - 1577836800 ))"
+        } >> "$GITHUB_ENV"
