@@ -42,7 +42,14 @@ object SplashSettingsRepository {
             LuxoPrefsStorage.save(storageKey, json.encodeToString(SplashSettings.serializer(), _state.value))
             LuxoPrefsStorage.save(TAYF_APPLIED_KEY, "1")
         }
+        if (LuxoPrefsStorage.load(STUDIO_APPLIED_KEY) != "1") {
+            _state.value = _state.value.withApprovedStudioIntro(alreadyApplied = false).sanitized()
+            LuxoPrefsStorage.save(storageKey, json.encodeToString(SplashSettings.serializer(), _state.value))
+            LuxoPrefsStorage.save(STUDIO_APPLIED_KEY, "1")
+        }
     }
+
+    private const val STUDIO_APPLIED_KEY = "tayf_approved_cosmic_studio_v1"
 
     private const val TAYF_APPLIED_KEY = "tayf_cinematic_intro_v2"
 

@@ -45,7 +45,7 @@ jobs:
           INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
-          LUXO_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN }}
+          TAYF_UPDATE_REPOSITORY: ${{ vars.TAYF_UPDATE_REPOSITORY || 'halhudhli/Tayf-updates' }}
         run: |
           touch local.properties
           ./gradlew :androidApp:assembleFullDebug \
@@ -80,3 +80,56 @@ jobs:
           if [[ -n "${TAYF_SIGNING_STORE_FILE:-}" ]]; then
             rm -f -- "$TAYF_SIGNING_STORE_FILE"
           fi
+
+  review-release:
+    name: Attach verified APK to a draft release
+    needs: signed-apk
+    if: github.repository == 'halhudhli/Tayf' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Tayf-Stable-Signed-Android
+          path: signed-apk
+      - name: Prepare review notes
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          notes = (
+              'نسخة طيف للمراجعة، بُنيت ووُقّعت وفُحصت شهادتها على GitHub Actions.\n\n'
+              f"التزام المصدر: {os.environ['SOURCE_COMMIT']}\n\n"
+              f"البناء: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}\n\n"
+              'هذه مسودة في المستودع الخاص؛ لا تظهر كتحديث داخل التطبيق. '
+              'التوزيع داخل التطبيق يتطلب إصدارًا منشورًا في مستودع التحديثات العام.\n'
+          )
+          Path('review-notes.md').write_text(notes)
+          PY
+      - name: Create private review draft without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.private')" == true ]] || {
+            echo 'This review workflow requires the private source repository.'
+            exit 1
+          }
+          review_tag="tayf-review-${GITHUB_RUN_ID}"
+          if gh release view "$review_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Review release already exists; leaving its assets unchanged.'
+            exit 0
+          fi
+          shopt -s nullglob
+          apks=(signed-apk/*.apk)
+          [[ ${#apks[@]} -gt 0 ]] || { echo 'No verified APK artifact found.'; exit 1; }
+          gh release create "$review_tag" "${apks[@]}" \
+            --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" \
+            --draft --title "طيف — نسخة مراجعة ${GITHUB_RUN_NUMBER}" \
+            --notes-file review-notes.md

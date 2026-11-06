@@ -110,8 +110,12 @@ fun LuxoSplashScreen(
                 resolvedIntroVariant ?: chooseTayfIntro(settings.tayfIntro, previousPreview)
             }
             androidx.compose.runtime.SideEffect { previousPreview = variant }
-            if (variant == TayfIntroVariant.PRISM) TayfSplashScene(settings, replayKey)
-            else TayfAlternateSplashScene(settings, replayKey, variant)
+            when (variant) {
+                TayfIntroVariant.STUDIO, TayfIntroVariant.COSMIC ->
+                    TayfStudioSplashScene(settings, replayKey, cosmic = variant == TayfIntroVariant.COSMIC)
+                TayfIntroVariant.PRISM -> TayfSplashScene(settings, replayKey)
+                else -> TayfAlternateSplashScene(settings, replayKey, variant)
+            }
             return@Box
         }
         SplashAnimatedBackground(settings)

@@ -15,6 +15,11 @@ val copyProduction by tasks.registering(Copy::class) {
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/SplashSettingsModel.kt")
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/TayfIntroSelection.kt")
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/TayfIntroTiming.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/TayfStudioLayout.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/UpdateDistribution.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/VersionUtils.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/UpdateChannel.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/ReleaseSelector.kt")
     into(layout.buildDirectory.dir("production"))
 }
 kotlin.sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("production")) }

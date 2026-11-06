@@ -36,6 +36,9 @@ on:
         required: false
         type: string
 
+env:
+  TAYF_UPDATE_REPOSITORY: ${{ vars.TAYF_UPDATE_REPOSITORY || 'halhudhli/Tayf-updates' }}
+
 permissions:
   contents: read
 

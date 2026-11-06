@@ -4,6 +4,7 @@ package com.nuvio.app.features.settings
 
 import com.nuvio.app.features.splash.SplashLogoFont
 import com.nuvio.app.features.splash.TayfIntroVariant
+import com.nuvio.app.features.splash.tayfIntroOptions
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.defaultMinSize
@@ -114,14 +115,14 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
         SettingsSection(title = lx("افتتاحيات طيف", "Tayf intros"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 Text(
-                    lx("أربع افتتاحيات، خمس ثوانٍ لكل واحدة. اختر المفضلة أو دع طيف يغيّرها عند كل تشغيل.",
-                        "Four intros, five seconds each. Pick a favourite or let Tayf alternate them at launch."),
+                    lx("كل افتتاحية مدتها خمس ثوانٍ. اختر النسخة الفضائية، أو الأصلية بلا فضاء، أو أحد الأنماط الأخرى.",
+                        "Each intro lasts five seconds. Choose the cosmic version, the original without space, or another style."),
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Column(Modifier.selectableGroup()) {
-                    TayfIntroVariant.entries.forEach { variant ->
+                    tayfIntroOptions.forEach { variant ->
                         TayfIntroChoice(
                             variant = variant,
                             selected = settings.style == SplashBackgroundStyle.MAWJ && settings.tayfIntro == variant,
@@ -194,7 +195,8 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
             }
         }
 
-        // ------------------------------------------------ background
+        val usesApprovedArtwork = settings.style == SplashBackgroundStyle.MAWJ &&
+            settings.tayfIntro in listOf(TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO)
         SettingsSection(title = lx("الخلفية والألوان", "Background & colours"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 LuxoBlock(isTablet) {
@@ -206,25 +208,27 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                         onSelect = { style -> update { it.copy(style = style) } },
                     )
                 }
-                SettingsGroupDivider(isTablet = isTablet)
-                LuxoBlock(isTablet) {
-                    LuxoColorChooser(
-                        title = lx("لون الخلفية", "Background colour"),
-                        color = settings.backgroundColor,
-                        swatches = backgroundSwatches,
-                        pickerIndex = 0,
-                        onColor = { color -> update { it.copy(backgroundColor = color) } },
-                    )
-                }
-                SettingsGroupDivider(isTablet = isTablet)
-                LuxoBlock(isTablet) {
-                    LuxoColorChooser(
-                        title = lx("لون النجوم / الموجات / الجزيئات", "Stars / waves / particles colour"),
-                        color = settings.accentColor,
-                        swatches = accentSwatches,
-                        pickerIndex = 1,
-                        onColor = { color -> update { it.copy(accentColor = color) } },
-                    )
+                if (!usesApprovedArtwork) {
+                    SettingsGroupDivider(isTablet)
+                    LuxoBlock(isTablet) {
+                        LuxoColorChooser(
+                            title = lx("لون الخلفية", "Background colour"),
+                            color = settings.backgroundColor,
+                            swatches = backgroundSwatches,
+                            pickerIndex = 0,
+                            onColor = { color -> update { it.copy(backgroundColor = color) } },
+                        )
+                    }
+                    SettingsGroupDivider(isTablet)
+                    LuxoBlock(isTablet) {
+                        LuxoColorChooser(
+                            title = lx("لون النجوم / الموجات / الجزيئات", "Stars / waves / particles colour"),
+                            color = settings.accentColor,
+                            swatches = accentSwatches,
+                            pickerIndex = 1,
+                            onColor = { color -> update { it.copy(accentColor = color) } },
+                        )
+                    }
                 }
             }
         }
@@ -375,6 +379,8 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
 @Composable
 private fun TayfIntroChoice(variant: TayfIntroVariant, selected: Boolean, onSelect: () -> Unit) {
     val (title, description) = when (variant) {
+        TayfIntroVariant.COSMIC -> lx("طيف الفضائي — التصميم المختار", "Cosmic Tayf — approved artwork") to lx("الصورة الفضائية مع طيف يتحرك حول الاسم ولمعة داخل الحروف", "The approved space artwork with flowing spectral light and letter reflections")
+        TayfIntroVariant.STUDIO -> lx("طيف الأصلي — بلا فضاء", "Original Tayf — no space") to lx("نفس الصورة الأولى وحركة الضوء، للرجوع للتصميم الهادئ", "The original artwork with moving light and no space background")
         TayfIntroVariant.PRISM -> lx("الانكسار السينمائي", "Cinematic prism") to lx("شرائح ضوء تتشكل في كلمة طيف", "Refracted light forms the complete Tayf word")
         TayfIntroVariant.ORBIT -> lx("مدارات طيف", "Tayf orbits") to lx("مدارات ضوئية تتلاقى حول الشعار", "Light orbits converge around the wordmark")
         TayfIntroVariant.HORIZON -> lx("الأفق الضوئي", "Luminous horizon") to lx("خط ضوء يفتح أفقًا وتنهض منه طيف", "A horizon opens and Tayf rises into view")

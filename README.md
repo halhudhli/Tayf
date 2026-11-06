@@ -8,7 +8,7 @@
 
 تطبيق أندرويد يجمع مكتبتك ومصادرك وإضافاتك، مع تجربة مشاهدة عربية وهوية سينمائية بنفسجية وسماوية.
 
-[الإصدارات](../../releases) · [البناء والمعاينات](../../actions) · [إعداد التوقيع](docs/ANDROID_SIGNING.md) · [سجل تغيير الهوية](docs/TAYF_BRAND_AUDIT.md)
+[الإصدارات](../../releases) · [البناء والمعاينات](../../actions) · [إعداد التوقيع](docs/ANDROID_SIGNING.md) · [التحديث داخل التطبيق](docs/TAYF_IN_APP_UPDATES.md) · [سجل تغيير الهوية](docs/TAYF_BRAND_AUDIT.md)
 
 </div>
 

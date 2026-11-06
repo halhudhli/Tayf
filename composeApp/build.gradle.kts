@@ -49,6 +49,9 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val mdbListApiKey: Property<String>
 
+    @get:Input
+    abstract val updateRepository: Property<String>
+
     @TaskAction
     fun generate() {
         val props = Properties()
@@ -162,12 +165,15 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
         outDir.resolve("com/nuvio/app/features/updater").apply {
             mkdirs()
-            resolve("LuxoUpdateConfig.kt").writeText(
+            resolve("LuxoUpdateConfig.kt").delete()
+            val updateRepo = updateRepository.get().trim()
+            require(Regex("[A-Za-z0-9-]+/[A-Za-z0-9][A-Za-z0-9._-]*").matches(updateRepo)) { "Invalid public update repository" }
+            resolve("TayfUpdateConfig.kt").writeText(
                 """
                 |package com.nuvio.app.features.updater
                 |
-                |internal object LuxoUpdateConfig {
-                |    const val TOKEN = "${prop("LUXO_UPDATE_TOKEN", "")}"
+                |internal object TayfUpdateConfig {
+                |    const val REPOSITORY = "$updateRepo"
                 |}
                 """.trimMargin()
             )
@@ -369,6 +375,8 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     localPropertiesFile.set(rootProject.layout.projectDirectory.file("local.properties"))
     appVersionName.set(releaseAppVersionName)
     appVersionCode.set(releaseAppVersionCode)
+    updateRepository.set(providers.environmentVariable("TAYF_UPDATE_REPOSITORY")
+        .orElse(supabaseProps.getProperty("TAYF_UPDATE_REPOSITORY", "halhudhli/Tayf-updates")))
     supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL", "https://api.nuvio.tv"))
     supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY", "sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"))
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL", "https://api-two.nuvioapp.space"))

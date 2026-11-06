@@ -76,7 +76,7 @@ jobs:
           PREMIUMIZE_CLIENT_ID: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
           INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
           # مفتاح قراءة فقط عشان التطبيق يشوف التحديثات (المستودع خاص)
-          LUXO_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN }}
+          TAYF_UPDATE_REPOSITORY: ${{ vars.TAYF_UPDATE_REPOSITORY || 'halhudhli/Tayf-updates' }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
         run: |
           set -o pipefail
@@ -130,7 +130,6 @@ jobs:
         if: success() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          HAS_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN != '' }}
           HAS_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY != '' }}
           HAS_TRAKT_ID: ${{ secrets.TRAKT_CLIENT_ID != '' }}
           HAS_TRAKT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET != '' }}
@@ -142,7 +141,7 @@ jobs:
           cp luxo-out/armeabi-v7a.apk "Tayf-${VERSION}-armeabi-v7a-TV.apk"
           git log -1 --pretty=%B | grep -v '^Co-Authored-By\|^Claude-Session' > notes.txt
           echo "" >> notes.txt
-          echo "<!-- luxo-build update-token=${HAS_UPDATE_TOKEN} gemini-key=${HAS_GEMINI_KEY} trakt-id=${HAS_TRAKT_ID} trakt-secret=${HAS_TRAKT_SECRET} simkl=${HAS_SIMKL} mdblist=${HAS_MDBLIST} -->" >> notes.txt
+          echo "<!-- luxo-build gemini-key=${HAS_GEMINI_KEY} trakt-id=${HAS_TRAKT_ID} trakt-secret=${HAS_TRAKT_SECRET} simkl=${HAS_SIMKL} mdblist=${HAS_MDBLIST} -->" >> notes.txt
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" "Tayf-${VERSION}-arm64-v8a.apk" "Tayf-${VERSION}-armeabi-v7a-TV.apk" --clobber
           else

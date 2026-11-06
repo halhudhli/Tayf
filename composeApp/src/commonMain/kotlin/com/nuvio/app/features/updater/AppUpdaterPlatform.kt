@@ -4,6 +4,8 @@ expect object AppUpdaterPlatform {
     val isSupported: Boolean
     val isDebugBuild: Boolean
 
+    fun getApplicationId(): String?
+
     fun getSupportedAbis(): List<String>
 
     fun getIgnoredTag(): String?

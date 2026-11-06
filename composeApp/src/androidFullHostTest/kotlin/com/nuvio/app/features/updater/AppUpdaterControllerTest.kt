@@ -70,7 +70,10 @@ class AppUpdaterControllerTest {
 
     @Test
     fun channelChangeDiscardsPendingUpdate() {
-        val controller = controller { Result.success(update("999.0.0")) }
+        val controller = controller { channel ->
+            if (channel == UpdateChannel.STABLE) Result.success(update("999.0.0"))
+            else Result.failure(NoChannelReleaseException())
+        }
         controller.checkForUpdates(force = true, showNoUpdateFeedback = false)
         assertTrue(controller.uiState.value.showDialog)
 
@@ -116,7 +119,11 @@ class AppUpdaterControllerTest {
 
     @Test
     fun channelChangeCancelsDebugDownloadAndClearsItsState() {
-        val controller = controller { error("Debug channel changes should not check for updates") }
+        val requestedChannels = mutableListOf<UpdateChannel>()
+        val controller = controller { channel ->
+            requestedChannels += channel
+            Result.failure(NoChannelReleaseException())
+        }
         controller.showDebugTestUpdate()
         controller.downloadUpdate()
         assertTrue(controller.uiState.value.isDownloading)
@@ -124,6 +131,27 @@ class AppUpdaterControllerTest {
         preferences.setChannel(UpdateChannel.BETA)
 
         assertEquals(AppUpdaterUiState(updateChannel = UpdateChannel.BETA), controller.uiState.value)
+        assertEquals(listOf(UpdateChannel.BETA), requestedChannels)
+    }
+
+    @Test
+    fun automaticChecksOfferNewerNumericBuildsInTheSignedDebugApp() {
+        var checks = 0
+        val candidate = update(AppVersionConfig.VERSION_NAME).copy(
+            versionCode = AppVersionConfig.VERSION_CODE.toLong() + 1,
+        )
+        val controller = controller {
+            checks += 1
+            Result.success(candidate)
+        }
+
+        controller.ensureAutoCheckStarted()
+        controller.ensureAutoCheckStarted()
+
+        assertEquals(1, checks)
+        assertEquals(candidate, controller.uiState.value.update)
+        assertTrue(controller.uiState.value.isUpdateAvailable)
+        assertTrue(controller.uiState.value.showDialog)
     }
 
     private fun controller(fetch: suspend (UpdateChannel) -> Result<AppUpdate>) =

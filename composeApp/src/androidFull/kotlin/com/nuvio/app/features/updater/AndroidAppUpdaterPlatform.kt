@@ -3,6 +3,14 @@ package com.nuvio.app.features.updater
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import androidx.core.content.pm.PackageInfoCompat
+import java.security.MessageDigest
+import nuvio.composeapp.generated.resources.updates_invalid_apk
+import nuvio.composeapp.generated.resources.updates_incompatible_package
+import nuvio.composeapp.generated.resources.updates_wrong_signer
+import nuvio.composeapp.generated.resources.updates_older_apk
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -35,7 +43,7 @@ object AndroidAppUpdaterPlatform {
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
-        .followSslRedirects(true)
+        .followSslRedirects(false)
         .build()
 
     private var appContext: Context? = null
@@ -43,6 +51,8 @@ object AndroidAppUpdaterPlatform {
     fun initialize(context: Context) {
         appContext = context.applicationContext
     }
+
+    fun getApplicationId(): String? = appContext?.packageName
 
     fun getSupportedAbis(): List<String> = Build.SUPPORTED_ABIS?.toList().orEmpty()
 
@@ -94,13 +104,8 @@ object AndroidAppUpdaterPlatform {
 
             val request = Request.Builder()
                 .url(assetUrl)
-                .apply {
-                    // Private-repo assets come from the API URL; OkHttp drops the token on the
-                    // redirect to GitHub's file host.
-                    if (assetUrl.startsWith("https://api.github.com/")) {
-                        luxoGitHubHeaders("application/octet-stream").forEach { (name, value) -> header(name, value) }
-                    }
-                }
+                .header("User-Agent", "TayfApp")
+                .header("Accept", "application/octet-stream")
                 .build()
 
             httpClient.newCall(request).execute().use { response ->
@@ -128,6 +133,7 @@ object AndroidAppUpdaterPlatform {
                 }
             }
 
+            verifyInstalledAppUpdate(context, destination)
             destination.absolutePath
         }
     }
@@ -161,6 +167,7 @@ object AndroidAppUpdaterPlatform {
         val apkFile = File(path)
         check(apkFile.exists()) { runBlocking { getString(Res.string.updates_downloaded_file_missing) } }
 
+        verifyInstalledAppUpdate(context, apkFile)
         val apkUri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -173,6 +180,34 @@ object AndroidAppUpdaterPlatform {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         context.startActivity(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyInstalledAppUpdate(context: Context, file: File) {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES
+            else PackageManager.GET_SIGNATURES
+        val archive = context.packageManager.getPackageArchiveInfo(file.absolutePath, flags)
+            ?: error(runBlocking { getString(Res.string.updates_invalid_apk) })
+        check(archive.packageName == context.packageName) {
+            runBlocking { getString(Res.string.updates_incompatible_package) }
+        }
+        val installed = context.packageManager.getPackageInfo(context.packageName, flags)
+        check(PackageInfoCompat.getLongVersionCode(archive) > PackageInfoCompat.getLongVersionCode(installed)) {
+            runBlocking { getString(Res.string.updates_older_apk) }
+        }
+        val currentSigners = installed.signerFingerprints()
+        check(currentSigners.isNotEmpty() && archive.signerFingerprints() == currentSigners) {
+            runBlocking { getString(Res.string.updates_wrong_signer) }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun PackageInfo.signerFingerprints(): Set<String> {
+        val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) signingInfo?.apkContentsSigners else signatures
+        return signers.orEmpty().map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        }.toSet()
     }
 
     private fun preferences() = requireContext().getSharedPreferences(preferencesName, Context.MODE_PRIVATE)

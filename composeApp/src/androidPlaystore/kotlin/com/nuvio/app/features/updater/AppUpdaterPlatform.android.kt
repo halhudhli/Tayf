@@ -9,6 +9,8 @@ actual object AppUpdaterPlatform {
     actual val isSupported: Boolean = false
     actual val isDebugBuild: Boolean = false
 
+    actual fun getApplicationId(): String? = null
+
     actual fun getSupportedAbis(): List<String> = emptyList()
 
     actual fun getIgnoredTag(): String? = null
