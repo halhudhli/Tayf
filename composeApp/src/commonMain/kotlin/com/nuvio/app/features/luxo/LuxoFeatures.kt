@@ -93,6 +93,90 @@ data class LuxoFeatures(
     val becauseWatched: Boolean = true,
     /** Spoiler-free character guide. */
     val characterGuide: Boolean = true,
+    /** «سابقًا في…» before an episode after a long break. */
+    val previouslyOn: Boolean = false,
+    /** «أين قيلت هذه العبارة؟». */
+    val quoteFinder: Boolean = true,
+    /** Saved subtitle lines. */
+    val quotes: Boolean = false,
+    /** Animated clip (GIF) from the player. */
+    val gifClip: Boolean = false,
+    /** Smart source choice. */
+    val smartSource: Boolean = true,
+    /** Phone/tablet as a remote for the TV, and «أكمل على الشاشة». */
+    val remote: Boolean = false,
+    /** Series status alerts (renewed, cancelled, finale). */
+    val seriesStatus: Boolean = true,
+    /** Add episode dates to the device calendar. */
+    val calendarAdd: Boolean = true,
+    /** Identify a title from an image. */
+    val imageSearch: Boolean = true,
+    /** Family choice wheel. */
+    val choiceWheel: Boolean = true,
+    /** Kids profile (age-rating gate). */
+    val kidsProfile: Boolean = true,
+    /** «يوتيوب» hall: the official site inside the app (the official app on TV). */
+    val youtube: Boolean = true,
+    /** «شرح النهاية» in the companion (asks before the spoiler). */
+    val endingExplained: Boolean = true,
+    /** «خريطة تقييم الحلقات» on series pages. */
+    val episodeMap: Boolean = true,
+    /** «ما بدأته ولم يكتمل» hall. */
+    val unfinished: Boolean = true,
+    /** «من في المشهد؟» in the player menu. */
+    val whoInScene: Boolean = false,
+    /** Daily watch-time limit for the kids profile. */
+    val kidsTimeLimit: Boolean = false,
+    /** Voice questions in the companion, with the answer read aloud. */
+    val companionVoice: Boolean = true,
+    /** «حشو» badges on anime episodes. */
+    val fillerGuide: Boolean = true,
+    /** Autoplay passes over filler episodes. */
+    val fillerSkip: Boolean = false,
+    /** «الموسيقى التصويرية» في «المزيد عن العمل» */
+    val soundtrack: Boolean = true,
+    /** «مواقع التصوير» */
+    val filmingLocations: Boolean = true,
+    /** «هل تعلم؟» */
+    val trivia: Boolean = true,
+    /** «بين الرواية والشاشة» */
+    val bookVsScreen: Boolean = true,
+    /** «أين يُعرض رسمياً؟» (TMDB) */
+    val whereToWatch: Boolean = true,
+    /** «دليل المحتوى للأهل» */
+    val parentsGuide: Boolean = true,
+    /** «ملاحظاتي» */
+    val personalNotes: Boolean = true,
+    /** «شاهدته خارج طيف» */
+    val watchedOutside: Boolean = true,
+    /** «كم عندي وقت؟» */
+    val timeBudget: Boolean = true,
+    /** Rating prompt after a movie or a series finale */
+    val rateAfter: Boolean = true,
+    /** Seasonal anime calendar (AniList) */
+    val animeSeason: Boolean = true,
+    /** «ماذا نشاهد معاً؟» */
+    val watchTogether: Boolean = true,
+    /** «اختبار الحلقة» in the player menu */
+    val episodeQuiz: Boolean = false,
+    /** «ذكريات المشاهدة» notifications */
+    val watchMemories: Boolean = true,
+    /** «ترتيبي الخاص» */
+    val tierList: Boolean = true,
+    /** «اقتراح المساء» notification */
+    val eveningPick: Boolean = true,
+    /** Google TV «أكمل المشاهدة» row */
+    val googleTvRow: Boolean = true,
+    /** Nearest upcoming episode on the home-screen widget */
+    val widgetNext: Boolean = true,
+    /** «الشاشة الثانية» on the tablet */
+    val secondScreen: Boolean = false,
+    /** «خلفية من المشهد» in the player menu */
+    val sceneWallpaper: Boolean = false,
+    /** Big downloads split over several connections (much faster on debrid servers). */
+    val fastDownload: Boolean = true,
+    /** «بطاقة عضوية طيف» at the top of the profile page. */
+    val membershipCard: Boolean = true,
 )
 
 object LuxoFeaturesRepository {

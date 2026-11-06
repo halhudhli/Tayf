@@ -31,6 +31,17 @@ object LuxoOverlays {
     var franchise by mutableStateOf<String?>(null)
     var traktDoctor by mutableStateOf(false)
     var guessGame by mutableStateOf(false)
+    var choiceWheel by mutableStateOf(false)
+    var remote by mutableStateOf(false)
+    var kids by mutableStateOf(false)
+    var smartSource by mutableStateOf(false)
+    var youtube by mutableStateOf(false)
+    var unfinished by mutableStateOf(false)
+    var timeBudget by mutableStateOf(false)
+    var animeSeason by mutableStateOf(false)
+    var watchTogether by mutableStateOf(false)
+    var tierList by mutableStateOf(false)
+    var secondScreen by mutableStateOf(false)
 
     fun openMeta(preview: MetaPreview) {
         franchise = null

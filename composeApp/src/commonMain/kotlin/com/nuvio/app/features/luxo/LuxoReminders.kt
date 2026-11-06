@@ -70,7 +70,7 @@ object LuxoReminders {
                 notify(
                     "luxo-movie-$id",
                     "${reminder.title} نزل 🎬",
-                    "صار متوفر للمشاهدة الآن",
+                    "أصبح متاحاً للمشاهدة الآن",
                     com.nuvio.app.core.deeplink.buildMetaDeepLinkUrl("movie", "tmdb:$id"),
                     reminder.backdrop,
                 )
@@ -101,6 +101,10 @@ object LuxoReminders {
                 }
             }
             LuxoPrefsStorage.save(seenKey, ids.joinToString(","))
+        }
+        // «حالة المسلسلات»: renewed, cancelled, ended, finale next.
+        if (LuxoFeaturesRepository.current().seriesStatus) {
+            LuxoSeriesStatus.check({ id -> tmdb("tv/$id") }) { id, title, body, link -> notify(id, title, body, link, null) }
         }
     }
 }

@@ -36,6 +36,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.SettingsRemote
+import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Extension
@@ -215,8 +218,33 @@ internal fun LazyListScope.luxoProfileHubContent(
                     add(LuxoHall(lx("السلاسل", "Franchises"), lx("الأجزاء بترتيب المشاهدة", "Parts in watch order"), Icons.Rounded.Movie, Color(0xFFFF9A5C), { com.nuvio.app.features.luxo.LuxoOverlays.franchise = "" }))
                 }
                 val luxoF = com.nuvio.app.features.luxo.LuxoFeaturesRepository.current()
+                if (luxoF.timeBudget) {
+                    add(LuxoHall(lx("كم عندي وقت؟", "Time budget"), lx("ما ينتهي في الوقت المتاح", "What fits your time"), Icons.Rounded.PlayArrow, Color(0xFF7FC8A9), { com.nuvio.app.features.luxo.LuxoOverlays.timeBudget = true }))
+                }
+                if (luxoF.animeSeason) {
+                    add(LuxoHall(lx("تقويم الأنمي", "Anime season"), lx("أنميات الموسم بأيام العرض", "This season by air day"), Icons.Rounded.PlayArrow, Color(0xFFE08AA8), { com.nuvio.app.features.luxo.LuxoOverlays.animeSeason = true }))
+                }
+                if (luxoF.watchTogether) {
+                    add(LuxoHall(lx("ماذا نشاهد معاً؟", "Watch together"), lx("المشترك بين الملفات", "Shared between profiles"), Icons.Rounded.PlayArrow, Color(0xFF8FB0DA), { com.nuvio.app.features.luxo.LuxoOverlays.watchTogether = true }))
+                }
+                if (luxoF.tierList) {
+                    add(LuxoHall(lx("ترتيبي الخاص", "My tiers"), lx("مراتب لما شوهد", "Rank what you watched"), Icons.Rounded.AutoAwesome, Color(0xFFF08C3A), { com.nuvio.app.features.luxo.LuxoOverlays.tierList = true }))
+                }
+                if (luxoF.unfinished) {
+                    add(LuxoHall(lx("ما بدأته ولم يكتمل", "Unfinished"), lx("أعمال متوقفة منذ مدة", "Paused for a while"), Icons.Rounded.PlayArrow, Color(0xFFB39DDB), { com.nuvio.app.features.luxo.LuxoOverlays.unfinished = true }))
+                }
+                if (luxoF.youtube && !com.nuvio.app.features.luxo.LuxoKids.isOn()) {
+                    add(LuxoHall(lx("يوتيوب", "YouTube"), lx(if (com.nuvio.app.features.luxo.luxoIsTv()) "يُفتح تطبيق يوتيوب الرسمي" else "يوتيوب الرسمي داخل التطبيق", "Official YouTube"), Icons.Rounded.PlayArrow, Color(0xFFFF4E45), { com.nuvio.app.features.luxo.LuxoOverlays.youtube = true }))
+                }
                 if (luxoF.guessGame) {
                     add(LuxoHall(lx("خمّن العمل", "Guess the title"), lx("لقطة مموّهة وأربعة خيارات", "A blurred frame, four choices"), Icons.Rounded.SportsEsports, Color(0xFF5ED6C9), { com.nuvio.app.features.luxo.LuxoOverlays.guessGame = true }))
+                }
+                if (luxoF.choiceWheel) {
+                    add(LuxoHall(lx("عجلة الاختيار", "Choice wheel"), lx("كل فرد يختار، والعجلة تحسم", "Everyone picks, the wheel decides"), Icons.Rounded.Casino, Color(0xFF8FB0DA), { com.nuvio.app.features.luxo.LuxoOverlays.choiceWheel = true }))
+                }
+                if (luxoF.kidsProfile) {
+                    val kidsOn = com.nuvio.app.features.luxo.LuxoKids.isOn()
+                    add(LuxoHall(lx(if (kidsOn) "ملف الأطفال: مفعّل" else "ملف الأطفال", "Kids profile"), lx("الأعمال المناسبة للأطفال فقط", "Kid-rated titles only"), Icons.Rounded.ChildCare, if (kidsOn) Color(0xFF7BE0A3) else Color(0xFF9AA3AD), { com.nuvio.app.features.luxo.LuxoOverlays.kids = true }))
                 }
                 if (luxoF.privateMode) {
                     val on = com.nuvio.app.features.luxo.LuxoPrivateMode.active

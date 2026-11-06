@@ -20,6 +20,7 @@ val copyProduction by tasks.registering(Copy::class) {
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/VersionUtils.kt")
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/UpdateChannel.kt")
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/ReleaseSelector.kt")
+    from("../../../composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/SegmentedDownloadState.kt")
     into(layout.buildDirectory.dir("production"))
 }
 kotlin.sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("production")) }

@@ -225,6 +225,8 @@ private data class StripEntry(
     val epochDay: Long,
     val preview: MetaPreview?,
     val followed: Boolean,
+    /** Shown instead of the days when no date is announced. */
+    val note: String? = null,
 )
 
 internal object LuxoHomeStripPicks {
@@ -280,15 +282,17 @@ private fun rememberStripEntries(): List<StripEntry> {
         }
         val knownNames = (followed + others).map { it.title.lowercase() }.toSet()
         // Shows picked from the TMDB search (anime, Turkish, Korean… anything with an announced episode).
-        val searched = tmdbPicked.values.filter { it.nextDate != null && it.title.lowercase() !in knownNames }.map { sh ->
+        // Picked shows without an announced date stay at the end, marked «لم يُعلن».
+        val searched = tmdbPicked.values.filter { it.title.lowercase() !in knownNames && (it.nextDate != null || (it.status != null && !it.status.startsWith("انتهى") && !it.status.startsWith("أُلغي"))) }.map { sh ->
             StripEntry(
                 key = sh.key,
                 title = sh.title,
                 poster = sh.poster,
                 airMs = null,
-                epochDay = luxoEpochDay(sh.nextDate!!),
+                epochDay = sh.nextDate?.let { luxoEpochDay(it) } ?: (today + 100_000L),
                 preview = MetaPreview(id = sh.key, type = "series", name = sh.title, poster = sh.poster),
                 followed = false,
+                note = if (sh.nextDate == null) "لم يُعلن الموعد" else null,
             )
         }
         (followed + others + searched).sortedBy { it.airMs ?: (it.epochDay * 86_400_000L) }.filter { it.epochDay >= today }
@@ -370,7 +374,7 @@ internal fun LuxoCountdownStrip(onOpen: (MetaPreview) -> Unit, modifier: Modifie
                                 modifier = Modifier.size(82.dp).clip(CircleShape),
                             )
                         }
-                        Text(daysLabel(days), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tokens.colors.textPrimary, maxLines = 1)
+                        Text(entry.note ?: daysLabel(days), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = tokens.colors.textPrimary, maxLines = 1)
                         Text(entry.title, fontSize = 11.sp, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -401,7 +405,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(lx("مسلسلات الشريط في الرئيسية", "Shows on the Home strip"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text(
-                        if (picks.isEmpty()) lx("الحين تلقائي: المتابَعات الأقرب موعداً", "Automatic: your followed shows") else lx("${picks.size} مختار", "${picks.size} chosen"),
+                        if (picks.isEmpty()) lx("تلقائي الآن: المتابَعات الأقرب موعداً", "Automatic: your followed shows") else lx("${picks.size} مختار", "${picks.size} chosen"),
                         fontSize = 12.sp,
                         color = tokens.colors.textMuted,
                     )
@@ -465,7 +469,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                                 Text(sh.title + (sh.year?.let { " ($it)" } ?: ""), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     sh.nextDate?.let { d -> listOfNotNull(sh.nextLabel, daysLabel(luxoEpochDay(d) - luxoTodayEpochDay())).joinToString(" · ") }
-                                        ?: lx("لا توجد حلقة قادمة معلنة", "No upcoming episode announced"),
+                                        ?: sh.status ?: lx("لا توجد حلقة قادمة معلنة", "No upcoming episode announced"),
                                     fontSize = 12.sp,
                                     color = tokens.colors.textMuted,
                                 )
@@ -495,7 +499,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(entry.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                (if (entry.followed) lx("⭐ متابَع · ", "⭐ Following · ") else "") + daysLabel(entry.epochDay - luxoTodayEpochDay()),
+                                (if (entry.followed) lx("⭐ متابَع · ", "⭐ Following · ") else "") + (entry.note ?: daysLabel(entry.epochDay - luxoTodayEpochDay())),
                                 fontSize = 12.sp,
                                 color = tokens.colors.textMuted,
                             )
@@ -698,6 +702,19 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                                         color = tokens.colors.accent,
                                     )
                                 }
+                                if (rememberLuxoFeatures().calendarAdd) {
+                                    Text(
+                                        "📅",
+                                        fontSize = 22.sp,
+                                        modifier = Modifier.clip(CircleShape).clickable {
+                                            luxoAddToCalendar(
+                                                ep.item.name + listOfNotNull(ep.seasonNumber?.let { " · الموسم $it" }, ep.episodeNumber?.let { " الحلقة $it" }).joinToString(""),
+                                                ep.dateIso,
+                                                "موعد حلقة جديدة · طيف",
+                                            )
+                                        }.padding(8.dp),
+                                    )
+                                }
                                 Box(Modifier.size(70.dp), contentAlignment = Alignment.Center) {
                                     CountdownRing(days, Modifier.size(70.dp))
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -763,7 +780,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it.take(24) }, label = { Text(lx("الاسم (مثلاً: صيني، تركي، وثائقي)", "Name")) }, singleLine = true)
-                    OutlinedTextField(value = emoji, onValueChange = { emoji = it.take(2) }, label = { Text(lx("إيموجي", "Emoji")) }, singleLine = true)
+                    OutlinedTextField(value = emoji, onValueChange = { emoji = it.take(2) }, label = { Text(lx("إيطيفي", "Emoji")) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -780,7 +797,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text(lx("حذف قسم «${section.name}»؟", "Delete \"${section.name}\"?")) },
-            text = { Text(lx("الأعمال اللي فيه ترجع لأقسامها التلقائية.", "Its shows go back to their automatic sections.")) },
+            text = { Text(lx("تعود الأعمال التي فيه إلى أقسامها التلقائية.", "Its shows go back to their automatic sections.")) },
             confirmButton = {
                 TextButton(onClick = {
                     LuxoCountdownStore.deleteSection(section.id)
