@@ -60,7 +60,12 @@ jobs:
           assert run['path'] == '.github/workflows/tayf-signed-apk.yml', 'Use the stable signed APK workflow'
           assert run['head_repository']['full_name'] == os.environ['GITHUB_REPOSITORY'], 'Fork builds are not accepted'
           PY
-          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name Tayf-Stable-Signed-Android --dir downloaded
+          review_tag="tayf-review-${SOURCE_RUN}"
+          if gh release view "$review_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$review_tag" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir downloaded
+          else
+            gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name Tayf-Stable-Signed-Android --dir downloaded
+          fi
       - name: Verify permanent certificate and prepare package-specific assets
         run: |
           set -euo pipefail
@@ -79,6 +84,7 @@ jobs:
           Path('release-notes.md').write_text(os.environ['RELEASE_NOTES'])
           PY
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Tayf-Prepared-Update
           path: prepared/

@@ -62,6 +62,7 @@ jobs:
             "${build_flags[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: Tayf-Android-Preview
           path: androidApp/build/outputs/apk/full/debug/*.apk

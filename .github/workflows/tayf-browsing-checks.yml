@@ -26,6 +26,7 @@ jobs:
       - name: Test catalog loading, intro selection, timing and saved-settings compatibility
         run: ./gradlew -p .github/tests/catalog-localization test --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: Tayf-Feature-Regression-Results
