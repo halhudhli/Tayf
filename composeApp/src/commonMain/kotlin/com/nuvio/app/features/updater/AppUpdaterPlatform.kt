@@ -1,6 +1,9 @@
 package com.nuvio.app.features.updater
 
 expect object AppUpdaterPlatform {
+    internal suspend fun requestUpdateMetadata(url: String): UpdateMetadataResponse
+    internal fun getLastUpdateCheck(): Long
+    internal fun setLastUpdateCheck(time: Long)
     val isSupported: Boolean
     val isDebugBuild: Boolean
 

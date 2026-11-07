@@ -1,5 +1,6 @@
 package com.nuvio.app.features.updater
 
+import kotlin.time.Clock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -82,6 +83,9 @@ class AppUpdaterController internal constructor(
         }
 
         if (_uiState.value.isDownloading) return
+        val now = Clock.System.now().toEpochMilliseconds()
+        if (!force && !shouldCheckTaifUpdate(now, AppUpdaterPlatform.getLastUpdateCheck())) return
+        AppUpdaterPlatform.setLastUpdateCheck(now)
         updateCheckJob?.cancel()
         val channel = preferences.channel.value
         updateCheckJob = scope.launch {

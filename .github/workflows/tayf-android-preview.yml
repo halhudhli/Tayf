@@ -41,7 +41,8 @@ jobs:
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
           PREMIUMIZE_CLIENT_ID: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
           INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
-          TAYF_UPDATE_REPOSITORY: ${{ vars.TAYF_UPDATE_REPOSITORY || 'halhudhli/Tayf-updates' }}
+          TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
         run: |
           build_flags=(

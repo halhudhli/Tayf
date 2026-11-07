@@ -7,10 +7,10 @@ import kotlin.test.*
 class TayfDistributionTest {
     private val app = "com.luxo.newapp.debug"
     private val owner = "halhudhli"
-    private val repo = "Tayf-updates"
+    private val repo = "Tayf"
     private fun asset(code: Long, abi: String = "arm64-v8a", id: String = app): GitHubAssetDto {
         val name = "Tayf-$id-$code-$abi.apk"
-        return GitHubAssetDto(name, "https://github.com/$owner/$repo/releases/download/v1.0.0+$code/$name", apiUrl = "https://api.github.com/private-asset")
+        return GitHubAssetDto(name, "https://github.com/$owner/$repo/releases/download/v1.0.0+$code/$name", apiUrl = "https://api.github.com/repos/$owner/$repo/releases/assets/$code")
     }
     private fun release(code: Long, beta: Boolean = false, id: String = app) = GitHubReleaseDto(
         tagName = "v1.0.0${if (beta) "-beta" else ""}+$code", prerelease = beta, assets = listOf(asset(code, id = id)),
@@ -53,12 +53,12 @@ class TayfDistributionTest {
         assertEquals(102L, decode(releases, UpdateChannel.BETA)?.versionCode)
     }
 
-    @Test fun `private API asset URLs and unrelated download hosts are rejected`() {
+    @Test fun `only private asset API URLs in the trusted repository can receive credentials`() {
         val candidate = release(102)
-        assertEquals(candidate.assets.single().browserDownloadUrl, decode(listOf(candidate))?.assetUrl)
-        listOf("https://api.github.com/private-asset", "https://github.com.evil.test/asset.apk", "http://github.com/$owner/$repo/releases/download/x/a.apk",
-            "https://github.com/$owner/$repo/releases/download/../a.apk", "https://github.com/$owner/$repo/releases/download/%2e%2e/a.apk").forEach { url ->
-            assertNull(decode(listOf(candidate.copy(assets = listOf(candidate.assets.single().copy(browserDownloadUrl = url))))))
+        assertEquals(candidate.assets.single().apiUrl, decode(listOf(candidate))?.assetUrl)
+        listOf("https://api.github.com/private-asset", "https://api.github.com.evil.test/asset", "http://api.github.com/repos/$owner/$repo/releases/assets/12",
+            "https://api.github.com/repos/$owner/other/releases/assets/12", "https://api.github.com/repos/$owner/$repo/releases/assets/../12").forEach { url ->
+            assertNull(decode(listOf(candidate.copy(assets = listOf(candidate.assets.single().copy(apiUrl = url))))))
         }
     }
 
@@ -69,8 +69,8 @@ class TayfDistributionTest {
         assertNull(selectTayfUpdateAsset(listOf(asset(102)), "", listOf("arm64-v8a")))
     }
 
-    @Test fun `untrusted preferred asset cannot hide a valid public fallback`() {
-        val unsafe = asset(103).copy(browserDownloadUrl = "https://example.com/update.apk")
+    @Test fun `untrusted preferred asset cannot hide a valid authenticated fallback`() {
+        val unsafe = asset(103).copy(apiUrl = "https://example.com/update.apk")
         val universal = asset(102, "universal")
         val candidate = release(103).copy(assets = listOf(unsafe, universal))
         val selected = decode(listOf(candidate))

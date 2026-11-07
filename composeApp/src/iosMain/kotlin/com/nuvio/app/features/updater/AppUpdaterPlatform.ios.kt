@@ -7,6 +7,9 @@ import nuvio.composeapp.generated.resources.updates_not_available
 import org.jetbrains.compose.resources.getString
 
 actual object AppUpdaterPlatform {
+    internal actual suspend fun requestUpdateMetadata(url: String): UpdateMetadataResponse = error("Updates are not supported on this distribution")
+    internal actual fun getLastUpdateCheck(): Long = 0L
+    internal actual fun setLastUpdateCheck(time: Long) = Unit
     actual val isSupported: Boolean = false
     actual val isDebugBuild: Boolean = false
 

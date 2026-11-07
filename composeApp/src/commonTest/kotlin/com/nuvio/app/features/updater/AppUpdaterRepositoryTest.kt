@@ -8,10 +8,9 @@ class AppUpdaterRepositoryTest {
     private val applicationId = "com.luxo.newapp.debug"
 
     @Test
-    fun bothChannelsReadTheFeedToFindTheInstalledPackage() {
-        UpdateChannel.entries.forEach { channel ->
-            assertEquals("releases?per_page=100", AppUpdaterRepository.releasePath(channel))
-        }
+    fun stableReadsLatestPublishedReleaseAndBetaReadsFeed() {
+        assertEquals("releases/latest", AppUpdaterRepository.releasePath(UpdateChannel.STABLE))
+        assertEquals("releases?per_page=100", AppUpdaterRepository.releasePath(UpdateChannel.BETA))
     }
 
     @Test
@@ -72,7 +71,7 @@ class AppUpdaterRepositoryTest {
 
     private fun asset(code: Long, abi: String = "arm64-v8a"): String {
         val name = "Tayf-$applicationId-$code-$abi.apk"
-        return """{"name":"$name","browser_download_url":"https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases/download/v1.1.0+$code/$name"}"""
+        return """{"name":"$name","url":"https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases/assets/$code"}"""
     }
 
     private fun select(response: String, channel: UpdateChannel): AppUpdate? =

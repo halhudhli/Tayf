@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for helping improve Nuvio.
+Thanks for helping improve Tayf (طيف).
+
+Current Tayf development targets Android phones and tablets. Build APKs and run project tests through GitHub Actions. Use this repository’s Issues for Tayf bug reports and setup help.
 
 ## Strict rules - read before opening anything
 

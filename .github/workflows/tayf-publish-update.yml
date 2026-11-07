@@ -27,6 +27,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare-update:
+    # Private-source builds now contain a read credential and must never go to public APK hosting.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

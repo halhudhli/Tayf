@@ -6,6 +6,8 @@ kotlin { jvmToolchain(17) }
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation(kotlin("test-junit"))
 }
 // Compile production catalog enrichment and pure intro models/selection/timing.
@@ -21,6 +23,7 @@ val copyProduction by tasks.registering(Copy::class) {
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/UpdateChannel.kt")
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/ReleaseSelector.kt")
     from("../../../composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/SegmentedDownloadState.kt")
+    from("../../../composeApp/src/androidFull/kotlin/com/nuvio/app/features/updater/GitHubUpdateRequests.kt")
     into(layout.buildDirectory.dir("production"))
 }
 kotlin.sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("production")) }

@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 
+internal data class UpdateMetadataResponse(val status: Int, val body: String)
+
 @Serializable
 internal data class GitHubReleaseDto(
     @SerialName("tag_name") val tagName: String? = null,
@@ -20,8 +22,8 @@ internal data class GitHubReleaseDto(
 @Serializable
 internal data class GitHubAssetDto(
     val name: String,
-    @SerialName("browser_download_url") val browserDownloadUrl: String,
-    /** Retained GitHub metadata. Downloads use the public browser URL only. */
+    @SerialName("browser_download_url") val browserDownloadUrl: String = "",
+    /** Authenticated asset API URL, including for private repositories. */
     @SerialName("url") val apiUrl: String? = null,
     val size: Long? = null,
     @SerialName("content_type") val contentType: String? = null,
@@ -71,12 +73,19 @@ internal fun isTayfUpdateNewer(remoteCode: Long?, localCode: Long, remoteName: S
     if (remoteCode != null) remoteCode > localCode else VersionUtils.isRemoteNewer(remoteName, localName)
 
 
-/** Update access is public and credential-free. Secrets are confined to publishing CI. */
-internal fun tayfGitHubHeaders(accept: String): Map<String, String> = mapOf(
-    "Accept" to accept,
-    "User-Agent" to "TayfApp",
-    "X-GitHub-Api-Version" to "2022-11-28",
-)
+/** Credentials are attached only to the initial GitHub API request. */
+internal fun tayfGitHubHeaders(accept: String, token: String = TayfUpdateConfig.TOKEN): Map<String, String> = buildMap {
+    put("Accept", accept)
+    put("User-Agent", "TaifApp")
+    put("X-GitHub-Api-Version", "2022-11-28")
+    if (token.isNotBlank()) put("Authorization", "Bearer $token")
+}
+
+internal fun isGitHubUpdateAssetUrl(url: String, owner: String, repository: String): Boolean =
+    Regex("https://api\\.github\\.com/repos/" + Regex.escape(owner) + "/" + Regex.escape(repository) + "/releases/assets/[1-9][0-9]*").matches(url)
+
+internal fun shouldCheckTaifUpdate(now: Long, last: Long): Boolean =
+    last <= 0L || now < last || now - last >= 6L * 60L * 60L * 1000L
 
 private val updateReleaseJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -86,19 +95,24 @@ internal fun decodeTayfUpdate(responseBody: String, channel: UpdateChannel, supp
         updateReleaseJson.decodeFromString<List<GitHubReleaseDto>>(responseBody)
     else listOf(updateReleaseJson.decodeFromString<GitHubReleaseDto>(responseBody))
     return ReleaseSelector.eligibleReleases(releases, channel).mapNotNull { release ->
-        // An invalid preferred-ABI asset must not hide a valid universal fallback.
-        val trustedAssets = release.assets.filter { asset ->
-            isPublicUpdateAssetUrl(asset.browserDownloadUrl, owner, repository) &&
-                asset.browserDownloadUrl.substringAfterLast('/') == asset.name
+        val trusted = release.assets.filter { asset ->
+            asset.apiUrl?.let { isGitHubUpdateAssetUrl(it, owner, repository) } == true && asset.name.endsWith(".apk", true)
         }
-        val compatible = selectTayfUpdateAsset(trustedAssets, applicationId, supportedAbis) ?: return@mapNotNull null
-        val asset = compatible.asset
+        val version = VersionUtils.normalize(release.tagName)
+        val named = trusted.filter { it.name == "Taif-$version.apk" || it.name.startsWith("Taif-$version-") }
+        val asset = supportedAbis.firstNotNullOfOrNull { abi ->
+            named.firstOrNull { it.name.endsWith("-$abi.apk") || it.name.endsWith("-$abi-TV.apk") }
+        } ?: named.firstOrNull { it.name == "Taif-$version.apk" || it.name.endsWith("-universal.apk") }
+            ?: named.firstOrNull()
+        val legacy = if (asset == null) selectTayfUpdateAsset(trusted, applicationId, supportedAbis) else null
+        val selected = asset ?: legacy?.asset ?: return@mapNotNull null
         AppUpdate(
             tag = release.tagName.orEmpty(),
             title = release.name?.takeIf { it.isNotBlank() } ?: release.tagName.orEmpty(),
             notes = release.body.orEmpty(), releaseUrl = release.htmlUrl,
-            assetName = asset.name, assetUrl = asset.browserDownloadUrl,
-            assetSizeBytes = asset.size, versionCode = compatible.identity.versionCode,
+            assetName = selected.name, assetUrl = selected.apiUrl!!,
+            assetSizeBytes = selected.size, versionCode = legacy?.identity?.versionCode,
         )
-    }.maxByOrNull { it.versionCode ?: 0L }
+    }.sortedWith(compareByDescending<AppUpdate> { VersionUtils.parse(it.tag) }
+        .thenByDescending { it.versionCode ?: 0L }).firstOrNull()
 }

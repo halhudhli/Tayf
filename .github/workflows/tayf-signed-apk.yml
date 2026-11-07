@@ -30,6 +30,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
       - name: Restore stable signing key
         uses: ./.github/actions/android-signing
         with:
@@ -47,7 +49,8 @@ jobs:
           INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
-          TAYF_UPDATE_REPOSITORY: ${{ vars.TAYF_UPDATE_REPOSITORY || 'halhudhli/Tayf-updates' }}
+          TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
         run: |
           touch local.properties
           ./gradlew :androidApp:assembleFullDebug \
@@ -82,7 +85,7 @@ jobs:
               f"التزام المصدر: {os.environ['SOURCE_COMMIT']}\n\n"
               f"البناء: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}\n\n"
               'هذه مسودة في المستودع الخاص؛ لا تظهر كتحديث داخل التطبيق. '
-              'التوزيع داخل التطبيق يتطلب إصدارًا منشورًا في مستودع التحديثات العام.\n'
+              'التحديث يعتمد على إصدار منشور في Releases للمستودع الخاص ورمز القراءة المضمن وقت البناء.\n'
           )
           Path('review-notes.md').write_text(notes)
           PY

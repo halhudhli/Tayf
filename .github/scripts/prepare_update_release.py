@@ -25,7 +25,7 @@ for apk in sorted(Path(args.directory).rglob("*.apk")):
         dex = b"".join(archive.read(name) for name in dex_files)
         if not dex or b"LuxoUpdateConfig" in dex:
             raise SystemExit("Build a fresh APK with the token-free updater before publication")
-        if re.search(rb"(?:gh[pousr]_[A-Za-z0-9]{20,255}|github_pat_[A-Za-z0-9_]{30,255})", dex):
+        if re.search(rb"(?:gh[pousr]_[A-Za-z0-9]{20,255}|github[_]pat[_][A-Za-z0-9_]{30,255})", dex):
             raise SystemExit("Refusing an APK containing a GitHub credential; no credential values are logged")
         target_repo = os.environ.get("TARGET_REPOSITORY", "")
         if not target_repo or target_repo.encode() not in dex:

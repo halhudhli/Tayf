@@ -7,6 +7,9 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import androidx.core.content.pm.PackageInfoCompat
 import java.security.MessageDigest
+import nuvio.composeapp.generated.resources.updates_rate_limited
+import nuvio.composeapp.generated.resources.updates_invalid_token
+import nuvio.composeapp.generated.resources.updates_source_unavailable
 import nuvio.composeapp.generated.resources.updates_invalid_apk
 import nuvio.composeapp.generated.resources.updates_incompatible_package
 import nuvio.composeapp.generated.resources.updates_wrong_signer
@@ -37,14 +40,23 @@ object AndroidAppUpdaterPlatform {
     private const val updateChannelKey = "update_channel"
     private const val whatsNewCacheKey = "whats_new_cache"
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = createGitHubUpdateClient().newBuilder()
         .dns(com.nuvio.app.core.network.NuvioDns)
-        .connectTimeout(60, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .followSslRedirects(false)
         .build()
+
+    internal fun getLastUpdateCheck(): Long = preferences().getLong("last_update_check", 0L)
+    internal fun setLastUpdateCheck(time: Long) { preferences().edit().putLong("last_update_check", time).apply() }
+
+    internal suspend fun requestUpdateMetadata(url: String): UpdateMetadataResponse = withContext(Dispatchers.IO) {
+        val request = githubUpdateRequest(url, "application/vnd.github+json")
+        httpClient.newCall(request).execute().use { response ->
+            currentCoroutineContext().ensureActive()
+            val body = response.body ?: return@use UpdateMetadataResponse(response.code, "")
+            val buffer = body.source()
+            check(!buffer.request(2L * 1024L * 1024L + 1L)) { "Update metadata is too large" }
+            UpdateMetadataResponse(response.code, buffer.readUtf8())
+        }
+    }
 
     private var appContext: Context? = null
 
@@ -102,15 +114,18 @@ object AndroidAppUpdaterPlatform {
                 destination.delete()
             }
 
-            val request = Request.Builder()
-                .url(assetUrl)
-                .header("User-Agent", "TayfApp")
-                .header("Accept", "application/octet-stream")
-                .build()
+            val request = githubUpdateRequest(assetUrl, "application/octet-stream")
 
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    error(runBlocking { getString(Res.string.updates_download_failed_http, response.code) })
+                    val message = when {
+                        response.code == 429 || (response.code == 403 && response.header("X-RateLimit-Remaining") == "0") ->
+                            runBlocking { getString(Res.string.updates_rate_limited) }
+                        response.code == 401 || response.code == 403 -> runBlocking { getString(Res.string.updates_invalid_token) }
+                        response.code == 404 -> runBlocking { getString(Res.string.updates_source_unavailable) }
+                        else -> runBlocking { getString(Res.string.updates_download_failed_http, response.code) }
+                    }
+                    error(message)
                 }
 
                 val body = response.body ?: error(runBlocking { getString(Res.string.updates_empty_download_body) })
@@ -128,6 +143,7 @@ object AndroidAppUpdaterPlatform {
                             downloadedBytes += read
                             onProgress(downloadedBytes, totalBytes)
                         }
+                        check(totalBytes == null || downloadedBytes == totalBytes) { "Incomplete update download" }
                         output.flush()
                     }
                 }
@@ -144,8 +160,7 @@ object AndroidAppUpdaterPlatform {
             try {
                 context.packageManager.canRequestPackageInstalls()
             } catch (_: SecurityException) {
-            
-                true
+                false
             }
         } else {
             true

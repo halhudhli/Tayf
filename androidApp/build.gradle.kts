@@ -55,11 +55,13 @@ val sentryOrg = envOrLocalProperty("SENTRY_ORG")
 val sentryProject = envOrLocalProperty("SENTRY_PROJECT")
 val sentryMappingUploadEnabled = sentryAuthToken != null && sentryOrg != null && sentryProject != null
 val appVersionConfigFile = rootProject.file("iosApp/Configuration/Version.xcconfig")
-val releaseAppVersionName = providers.gradleProperty("nuvio.app.versionName").orNull
+val releaseAppVersionName = providers.gradleProperty("taif.versionName").orNull
+    ?: providers.gradleProperty("nuvio.app.versionName").orNull
     ?: readXcconfigValue(appVersionConfigFile, "MARKETING_VERSION")
     ?: error("MARKETING_VERSION is missing from ${appVersionConfigFile.path}")
 // Shared CI code prevents downgrades when switching between Android build workflows.
-val releaseAppVersionCode = providers.environmentVariable("TAYF_BUILD_VERSION_CODE").orNull?.toIntOrNull()
+val releaseAppVersionCode = providers.gradleProperty("taif.versionCode").orNull?.toIntOrNull()
+    ?: providers.environmentVariable("TAYF_BUILD_VERSION_CODE").orNull?.toIntOrNull()
     ?: providers.gradleProperty("nuvio.app.versionCode").orNull?.toIntOrNull()
     ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")
     ?.toIntOrNull()
