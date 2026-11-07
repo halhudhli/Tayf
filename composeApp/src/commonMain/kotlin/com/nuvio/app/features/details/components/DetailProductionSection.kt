@@ -109,9 +109,10 @@ private fun ProductionChip(
     logoHeight: androidx.compose.ui.unit.Dp,
     onClick: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(observatory.shape(12.dp))
             .background(color = ProductionChipBackground)
             .then(
                 if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier

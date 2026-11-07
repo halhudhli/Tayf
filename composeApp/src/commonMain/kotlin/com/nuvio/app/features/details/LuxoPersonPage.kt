@@ -1,5 +1,8 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.nuvio
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -162,7 +165,7 @@ internal fun LuxoPersonPage(
     }
 
     BoxWithConstraints(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        val wide = maxWidth >= 840.dp
+        val wide = com.nuvio.app.core.ui.tayfObservatoryLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).useTwoPanes
         val side = if (wide) 32.dp else 18.dp
         // Ambient backdrop of their best-known work.
         backdrop?.let {
@@ -175,14 +178,14 @@ internal fun LuxoPersonPage(
             Box(
                 Modifier.fillMaxWidth().height(if (wide) 520.dp else 420.dp).background(
                     Brush.verticalGradient(
-                        listOf(Color.Black.copy(alpha = 0.55f), MaterialTheme.colorScheme.background.copy(alpha = 0.85f), MaterialTheme.colorScheme.background),
+                        listOf(MaterialTheme.colorScheme.background.copy(alpha = 0.86f), MaterialTheme.colorScheme.background.copy(alpha = 0.85f), MaterialTheme.colorScheme.background),
                     ),
                 ),
             )
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(if (wide) 138.dp else 112.dp),
+            columns = GridCells.Adaptive(com.nuvio.app.core.ui.tayfObservatoryLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).minimumPosterWidth.dp),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = side, end = side, bottom = 40.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -273,13 +276,13 @@ internal fun LuxoPersonPage(
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("الترتيب", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
+                        Text("الترتيب", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(LuxoCreditSort.entries) { s -> Chip(s.label, sort == s, small = true) { sort = s } }
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("المشاهدة", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
+                        Text("المشاهدة", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(LuxoWatchFilter.entries) { w -> Chip(w.label, watchFilter == w, small = true) { watchFilter = w } }
                         }
@@ -289,7 +292,7 @@ internal fun LuxoPersonPage(
                         .entries.sortedByDescending { it.key }.associate { it.key to it.value }
                     if (years.isNotEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("المسيرة", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
+                            Text("المسيرة", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 item { Chip("كل السنين", yearFilter == null, small = true) { yearFilter = null } }
                                 items(years.entries.toList(), key = { it.key }) { (y, n) ->
@@ -299,7 +302,7 @@ internal fun LuxoPersonPage(
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("التقييم", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
+                        Text("التقييم", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.width(56.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(LuxoRatingFloor.entries) { f -> Chip(if (f == LuxoRatingFloor.ANY) f.label else "★ ${f.label}", floor == f, small = true) { floor = f } }
                         }
@@ -310,21 +313,21 @@ internal fun LuxoPersonPage(
             if (extras == null) {
                 full {
                     Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = Color.White)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
                     }
                 }
             } else {
                 if (kind != LuxoCreditKind.SERIES) creditGrid("الأفلام", movies, today, isWatched, birthYear, ::open)
                 if (kind != LuxoCreditKind.MOVIES) creditGrid("المسلسلات", series, today, isWatched, birthYear, ::open)
                 if (filtered.isEmpty()) {
-                    full { Text("لا توجد أعمال بهذا الفلتر", color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(12.dp)) }
+                    full { Text("لا توجد أعمال بهذا الفلتر", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), modifier = Modifier.padding(12.dp)) }
                 }
             }
         }
 
         if (opening) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Color.White)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
             }
         }
     }
@@ -346,7 +349,7 @@ private fun LazyGridScope.creditGrid(
 ) {
     if (list.isEmpty()) return
     full {
-        Text("$title · ${list.size}", color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+        Text("$title · ${list.size}", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
     }
     items(list, key = { "$title:${it.mediaType}:${it.id}" }) { credit -> CreditCard(credit, today, isWatched(credit), birthYear) { onOpen(credit) } }
 }
@@ -365,151 +368,92 @@ private fun PersonHero(
     followed: Boolean = false,
     onFollow: () -> Unit = {},
 ) {
+    val colors = MaterialTheme.nuvio.colors
     val photos = extras?.photos.orEmpty()
-    val photo = photos.firstOrNull()?.url("h632") ?: person.profilePhoto
     val name = arabicName ?: person.name
     val secondName = listOfNotNull(extras?.englishName, person.name).firstOrNull { it != name }
     val credits = extras?.credits.orEmpty()
     val rated = credits.filter { it.votes >= 20 }
     val avg = if (rated.isEmpty()) null else rated.sumOf { it.rating } / rated.size
-    val photoView: @Composable (Modifier) -> Unit = { m ->
-        Box(
-            m
-                .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color.White.copy(alpha = 0.06f))
-                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(28.dp))
-                .clickable(enabled = photos.isNotEmpty()) { onPhoto(photos, 0) },
-        ) {
-            AsyncImage(model = photo, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            if (photos.size > 1) {
-                Text(
-                    "📷 ${photos.size}",
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
-                )
+    Column(Modifier.fillMaxWidth().tayfPrism().padding(if (wide) 28.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (wide) 28.dp else 18.dp)) {
+            Box(Modifier.width(if (wide) 190.dp else 102.dp).aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 8.dp, bottomEnd = 24.dp, bottomStart = 8.dp))
+                .background(colors.surfaceElevated).clickable(enabled = photos.isNotEmpty()) { onPhoto(photos, 0) }) {
+                AsyncImage(photos.firstOrNull()?.url("h632") ?: person.profilePhoto, name,
+                    Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(name, style = MaterialTheme.typography.headlineLarge, color = colors.textPrimary, fontWeight = FontWeight.Bold)
+                secondName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary) }
+                com.nuvio.app.core.ui.Chip(
+                    label = com.nuvio.app.features.luxo.lx(if (followed) "تتم متابعته" else "متابعة الممثل", if (followed) "Following" else "Follow artist"),
+                    selected = followed, onClick = onFollow)
             }
         }
-    }
-    val info: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(name, color = Color.White, fontSize = if (wide) 34.sp else 28.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 40.sp)
-            secondName?.let { Text(it, color = Color.White.copy(alpha = 0.55f), fontSize = 15.sp) }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                person.knownFor?.let { Fact(departmentArabic(it)) }
-                person.birthday?.let { b -> Fact(ageLine(b, person.deathday, today)) }
-                person.placeOfBirth?.let { Fact("📍 ${it.substringAfterLast(", ").ifBlank { it }}") }
-                val m = credits.count { it.mediaType == "movie" }
-                val s = credits.count { it.mediaType == "tv" }
-                if (m > 0) Fact("🎬 $m فيلم")
-                if (s > 0) Fact("📺 $s مسلسل")
-                avg?.let { Fact("★ ${(it * 10).toInt() / 10.0} متوسط أعماله") }
-                if (credits.isNotEmpty()) Fact("✅ تمت مشاهدة $watchedCount من ${credits.size}")
-            }
-            Text(
-                if (followed) "🔔 تتم متابعته" else "🔔 متابعة الممثل",
-                color = Color.White,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(
-                        if (followed) Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.12f)))
-                        else Brush.horizontalGradient(listOf(PAccent1, PAccent2)),
-                    )
-                    .clickable(onClick = onFollow)
-                    .padding(horizontal = 18.dp, vertical = 9.dp),
-            )
-            bio?.takeIf { it.isNotBlank() }?.let { text ->
-                var expanded by remember(text) { mutableStateOf(false) }
-                Text(
-                    text,
-                    color = Color.White.copy(alpha = 0.82f),
-                    fontSize = 15.sp,
-                    lineHeight = 24.sp,
-                    maxLines = if (expanded) Int.MAX_VALUE else 6,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.animateContentSize().clickable { expanded = !expanded },
-                )
-                Text(if (expanded) "أقل" else "المزيد", color = PAccent1, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { expanded = !expanded })
-            }
-            if (photos.size > 1) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(photos.drop(1).take(20), key = { _, it -> it.path }) { index, img ->
-                        AsyncImage(
-                            model = img.url("w185"),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.width(64.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).clickable { onPhoto(photos, index + 1) },
-                        )
-                    }
-                }
-            }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            person.knownFor?.let { Fact(departmentArabic(it)) }
+            if (photos.size > 1) Fact("📷 ${photos.size}")
+            person.birthday?.let { Fact(ageLine(it, person.deathday, today)) }
+            person.placeOfBirth?.let { Fact("📍 ${it.substringAfterLast(", ").ifBlank { it }}") }
+            val movies = credits.count { it.mediaType == "movie" }
+            val series = credits.count { it.mediaType == "tv" }
+            if (movies > 0) Fact(com.nuvio.app.features.luxo.lx("$movies فيلم", "$movies movies"))
+            if (series > 0) Fact(com.nuvio.app.features.luxo.lx("$series مسلسل", "$series series"))
+            avg?.let { Fact("★ ${(it * 10).toInt() / 10.0}") }
+            if (credits.isNotEmpty()) Fact(com.nuvio.app.features.luxo.lx("شاهدت $watchedCount من ${credits.size}", "Watched $watchedCount of ${credits.size}"))
         }
-    }
-    if (wide) {
-        Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            photoView(Modifier.width(300.dp))
-            Box(Modifier.weight(1f).padding(top = 8.dp)) { info() }
+        bio?.takeIf { it.isNotBlank() }?.let { text ->
+            var expanded by remember(text) { mutableStateOf(false) }
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = colors.textSecondary,
+                maxLines = if (expanded) Int.MAX_VALUE else 5, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.animateContentSize().clickable { expanded = !expanded })
+            Text(com.nuvio.app.features.luxo.lx(if (expanded) "قراءة أقل" else "قراءة السيرة", if (expanded) "Read less" else "Read biography"),
+                color = colors.accent, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 10.dp))
         }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { photoView(Modifier.width(240.dp)) }
-            info()
+        if (photos.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            itemsIndexed(photos.drop(1).take(20), key = { _, image -> image.path }) { index, image ->
+                AsyncImage(image.url("w185"), name, Modifier.width(64.dp).aspectRatio(2f / 3f)
+                    .clip(RoundedCornerShape(14.dp)).clickable { onPhoto(photos, index + 1) }, contentScale = ContentScale.Crop)
+            }
         }
     }
 }
 
 @Composable
 private fun Header(text: String) {
-    Text(text, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+    com.nuvio.app.core.ui.TayfSectionHeading(text, Modifier.padding(top = 10.dp))
 }
 
 @Composable
 private fun Fact(text: String) {
     Text(
         text,
-        color = Color.White,
+        color = MaterialTheme.colorScheme.onBackground,
         fontSize = 13.sp,
         modifier = Modifier
-            .background(Color.White.copy(alpha = 0.09f), RoundedCornerShape(50))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.09f), RoundedCornerShape(50))
+            .border(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f), RoundedCornerShape(50))
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
 }
 
 @Composable
 private fun Chip(text: String, selected: Boolean, small: Boolean = false, onClick: () -> Unit) {
-    Text(
-        text,
-        color = Color.White,
-        fontSize = if (small) 13.sp else 14.sp,
-        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(
-                if (selected) Brush.horizontalGradient(listOf(PAccent1, PAccent2))
-                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))),
-            )
-            .border(1.dp, Color.White.copy(alpha = if (selected) 0.4f else 0.12f), RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = if (small) 12.dp else 16.dp, vertical = if (small) 6.dp else 8.dp),
-    )
+    com.nuvio.app.core.ui.Chip(label = text, selected = selected, onClick = onClick)
 }
 
 @Composable
 private fun KnownForCard(credit: LuxoCredit, wide: Boolean, onClick: () -> Unit) {
     Column(Modifier.width(if (wide) 280.dp else 230.dp).clickable(onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.06f))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f))) {
             AsyncImage(model = credit.backdrop ?: credit.poster, contentDescription = credit.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))))
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
-                Text(credit.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(credit.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(credit.year, credit.role?.let { "بدور $it" }).joinToString(" · "),
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -527,22 +471,22 @@ private fun CollaboratorCard(c: LuxoCollaborator, name: String, onClick: () -> U
             model = c.photo,
             contentDescription = name,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.06f)),
+            modifier = Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f)),
         )
         Spacer(Modifier.height(6.dp))
-        Text(name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("${c.count} أعمال معاً · ${c.role}", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1)
+        Text(name, color = MaterialTheme.colorScheme.onBackground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${c.count} أعمال معاً · ${c.role}", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1)
     }
 }
 
 @Composable
 private fun CreditCard(credit: LuxoCredit, today: String, watched: Boolean = false, birthYear: Int? = null, onClick: () -> Unit) {
     Column(Modifier.clickable(onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f))) {
             if (credit.poster != null) {
                 AsyncImage(model = credit.poster, contentDescription = credit.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Text(credit.title, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.align(Alignment.Center).padding(8.dp))
+                Text(credit.title, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.align(Alignment.Center).padding(8.dp))
             }
             if (credit.rating > 0 && credit.votes >= 5) RatingBadge(credit.rating, Modifier.align(Alignment.TopEnd).padding(6.dp))
             if (watched) {
@@ -559,7 +503,7 @@ private fun CreditCard(credit: LuxoCredit, today: String, watched: Boolean = fal
             if (age != null) {
                 Text(
                     "عمره $age",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 10.sp,
                     modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)
                         .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
@@ -568,7 +512,7 @@ private fun CreditCard(credit: LuxoCredit, today: String, watched: Boolean = fal
             if ((credit.date ?: "") > today) {
                 Text(
                     "قريباً",
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
@@ -578,10 +522,10 @@ private fun CreditCard(credit: LuxoCredit, today: String, watched: Boolean = fal
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(credit.title, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
+        Text(credit.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
         Text(
             listOfNotNull(credit.year, credit.role, credit.episodes?.takeIf { it > 1 }?.let { "$it حلقة" }).joinToString(" · "),
-            color = Color.White.copy(alpha = 0.5f),
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
             fontSize = 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -635,7 +579,7 @@ private fun YearChip(year: String, count: Int, max: Int, selected: Boolean, birt
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (selected) Brush.verticalGradient(listOf(PAccent1, PAccent2))
-                else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.07f))),
+                else Brush.verticalGradient(listOf(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.07f), MaterialTheme.colorScheme.onBackground.copy(alpha = 0.07f))),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -647,11 +591,11 @@ private fun YearChip(year: String, count: Int, max: Int, selected: Boolean, birt
                 .width(18.dp)
                 .height((6 + 22f * count / max.coerceAtLeast(1)).dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(Color.White.copy(alpha = if (selected) 0.9f else 0.45f)),
+                .background(MaterialTheme.colorScheme.onBackground.copy(alpha = if (selected) 0.9f else 0.45f)),
         )
         Spacer(Modifier.height(4.dp))
-        Text(year, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text(if (age != null && age in 3..110) "$count · $age سنة" else "$count", color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+        Text(year, color = MaterialTheme.colorScheme.onBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(if (age != null && age in 3..110) "$count · $age سنة" else "$count", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), fontSize = 10.sp)
     }
 }
 
@@ -663,11 +607,11 @@ private fun RatingCurve(points: Map<String, Double>) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
+            .border(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
             .padding(16.dp),
     ) {
-        best?.let { Text("أقوى سنة: ${it.key} · ★ ${(it.value * 10).toInt() / 10.0}", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp) }
+        best?.let { Text("أقوى سنة: ${it.key} · ★ ${(it.value * 10).toInt() / 10.0}", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f), fontSize = 13.sp) }
         Spacer(Modifier.height(10.dp))
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(140.dp)) {
             val minV = 4.0
@@ -676,20 +620,20 @@ private fun RatingCurve(points: Map<String, Double>) {
             fun y(v: Double) = size.height * (1f - ((v.coerceIn(minV, maxV) - minV) / (maxV - minV)).toFloat())
             // guide lines at 6, 7, 8
             listOf(6.0, 7.0, 8.0).forEach { g ->
-                drawLine(Color.White.copy(alpha = 0.08f), androidx.compose.ui.geometry.Offset(0f, y(g)), androidx.compose.ui.geometry.Offset(size.width, y(g)), 1.5f)
+                drawLine(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f), androidx.compose.ui.geometry.Offset(0f, y(g)), androidx.compose.ui.geometry.Offset(size.width, y(g)), 1.5f)
             }
             val path = androidx.compose.ui.graphics.Path()
             entries.forEachIndexed { i, e -> if (i == 0) path.moveTo(x(i), y(e.value)) else path.lineTo(x(i), y(e.value)) }
             drawPath(path, Brush.horizontalGradient(listOf(PAccent1, PAccent2)), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
             entries.forEachIndexed { i, e ->
-                drawCircle(if (e == best) PAccent2 else Color.White, radius = if (e == best) 8f else 4.5f, center = androidx.compose.ui.geometry.Offset(x(i), y(e.value)))
+                drawCircle(if (e == best) PAccent2 else MaterialTheme.colorScheme.onBackground, radius = if (e == best) 8f else 4.5f, center = androidx.compose.ui.geometry.Offset(x(i), y(e.value)))
             }
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
-            Text(entries.first().key, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
+            Text(entries.first().key, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
-            Text(entries.last().key, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
+            Text(entries.last().key, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 11.sp)
         }
     }
 }
@@ -713,8 +657,8 @@ private fun AwardsBlock(wins: List<com.nuvio.app.features.luxo.LuxoAward>, nomin
                         .padding(12.dp),
                 ) {
                     Text("🏆 " + (a.year ?: ""), color = Color(0xFFFFD27B), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(a.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    a.forWork?.let { Text("عن: $it", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    Text(a.name, color = MaterialTheme.colorScheme.onBackground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    a.forWork?.let { Text("عن: $it", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }

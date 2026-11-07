@@ -75,11 +75,12 @@ internal fun LuxoTonightCard(
     onOpen: (MetaPreview) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var open by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
             .background(
                 Brush.horizontalGradient(
                     listOf(Color(0xFF7B5CFF).copy(alpha = 0.35f), Color(0xFFFF4F7B).copy(alpha = 0.25f), Color(0xFFFFC46B).copy(alpha = 0.18f)),
@@ -92,11 +93,11 @@ internal fun LuxoTonightCard(
     ) {
         Text("✨", style = MaterialTheme.typography.headlineSmall)
         Column(modifier = Modifier.weight(1f)) {
-            Text(lx("وش أشوف الليلة؟", "What should I watch tonight?"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+            Text(lx("وش أشوف الليلة؟", "What should I watch tonight?"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.observatory.ink(Color.White))
             Text(
                 lx("اختيار المزاج يعطي اقتراحات من الكتالوج", "Pick a mood and get picks from your catalog"),
                 style = MaterialTheme.typography.bodySmall,
-                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                color = androidx.compose.ui.graphics.observatory.ink(Color.White).copy(alpha = 0.75f),
             )
         }
     }
@@ -113,18 +114,19 @@ internal fun LuxoTonightCard(
 
 @Composable
 private fun TonightChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Text(
         label,
-        color = Color.White,
+        color = observatory.ink(Color.White),
         fontSize = 14.sp,
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(
                 if (selected) Brush.linearGradient(LuxoAssistantColors.take(2))
-                else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.06f))),
+                else Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.06f), observatory.ink(Color.White).copy(alpha = 0.06f))),
             )
-            .border(1.dp, if (selected) Color.Transparent else Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .border(1.dp, if (selected) Color.Transparent else observatory.ink(Color.White).copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     )
@@ -132,6 +134,7 @@ private fun TonightChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 internal fun LuxoTonightSheet(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var mood by remember { mutableStateOf(TonightMood.LIGHT) }
     var time by remember { mutableStateOf(TonightTime.ANY) }
     var busy by remember { mutableStateOf(false) }
@@ -155,7 +158,7 @@ internal fun LuxoTonightSheet(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Un
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = LuxoAssistantSheetColor,
-        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.3f)) },
+        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle(color = observatory.ink(Color.White).copy(alpha = 0.3f)) },
     ) {
         Column(
             modifier = Modifier
@@ -171,11 +174,11 @@ internal fun LuxoTonightSheet(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Un
                 subtitle = if (busy) "جاري البحث عن اقتراح مناسب…" else "اختيار مزاج أو كتابة وصف للمطلوب",
                 thinking = busy,
             )
-            Text("المزاج", color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Bold)
+            Text("المزاج", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontWeight = FontWeight.Bold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TonightMood.entries.forEach { option -> TonightChip(option.label, mood == option) { mood = option } }
             }
-            Text("المطلوب", color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Bold)
+            Text("المطلوب", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontWeight = FontWeight.Bold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TonightTime.entries.forEach { option -> TonightChip(option.label, time == option) { time = option } }
             }
@@ -187,7 +190,7 @@ internal fun LuxoTonightSheet(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Un
                     .clickable(enabled = !busy) { run(null) }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("اقترح لي ✨", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp) }
+            ) { Text("اقترح لي ✨", color = observatory.ink(Color.White), fontWeight = FontWeight.Black, fontSize = 16.sp) }
 
             LuxoAskBar(
                 value = wish,
@@ -213,9 +216,9 @@ internal fun LuxoTonightSheet(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Un
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.04f))))
-                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+                            .clip(observatory.shape(20.dp))
+                            .background(Brush.verticalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.04f))))
+                            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), observatory.shape(20.dp))
                             .clickable { onOpen(pick.item) }
                             .padding(10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -225,13 +228,13 @@ internal fun LuxoTonightSheet(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Un
                             model = luxoHighResImage(pick.item.poster ?: pick.item.rawPosterUrl),
                             contentDescription = pick.item.name,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 70.dp, height = 105.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.size(width = 70.dp, height = 105.dp).clip(observatory.shape(12.dp)),
                         )
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(pick.item.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(pick.item.name, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             val meta = listOfNotNull(pick.item.releaseInfo, pick.item.imdbRating?.let { "★ $it" }).joinToString(" · ")
-                            if (meta.isNotBlank()) Text(meta, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-                            pick.reason?.let { Text(it, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp) }
+                            if (meta.isNotBlank()) Text(meta, color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
+                            pick.reason?.let { Text(it, color = observatory.ink(Color.White).copy(alpha = 0.85f), fontSize = 13.sp) }
                         }
                     }
                 }

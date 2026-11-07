@@ -225,6 +225,7 @@ fun HomeSkeletonRow(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 0.dp,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val brush = rememberHomeSkeletonBrush()
     val posterCardStyle = rememberPosterCardStyleUiState()
     val skeletonWidth = if (posterCardStyle.catalogLandscapeModeEnabled) {
@@ -246,7 +247,7 @@ fun HomeSkeletonRow(
             modifier = Modifier
                 .width(140.dp)
                 .height(18.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(observatory.shape(14.dp))
                 .background(brush),
         )
         Row(

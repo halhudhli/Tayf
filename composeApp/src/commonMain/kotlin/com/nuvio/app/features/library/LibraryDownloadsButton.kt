@@ -35,6 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun LibraryDownloadsButton(onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val downloads by remember {
         DownloadsRepository.ensureLoaded()
         DownloadsRepository.uiState
@@ -46,7 +47,7 @@ internal fun LibraryDownloadsButton(onClick: () -> Unit) {
             downloads.items.any { it.status == DownloadStatus.Downloading } -> FlowingDownloadIcon()
             hasUnseenCompleted -> DownloadIcon(
                 modifier = Modifier.gradientMask(MaterialTheme.themePalette.accentBrush()),
-                tint = Color.White,
+                tint = observatory.ink(Color.White),
             )
             else -> DownloadIcon(tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -55,6 +56,7 @@ internal fun LibraryDownloadsButton(onClick: () -> Unit) {
 
 @Composable
 private fun FlowingDownloadIcon() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val palette = MaterialTheme.themePalette
     val dimAlpha = MaterialTheme.nuvio.opacity.overlayLight
     val colors = palette.accentGradient.takeIf { it.size >= 2 }
@@ -81,7 +83,7 @@ private fun FlowingDownloadIcon() {
                     blendMode = BlendMode.SrcIn,
                 )
             },
-        tint = Color.White,
+        tint = observatory.ink(Color.White),
     )
 }
 

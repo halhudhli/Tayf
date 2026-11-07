@@ -78,6 +78,7 @@ fun LuxoEpisodeMapChip(title: String, tmdbId: String?, mediaType: String?) {
 
 @Composable
 private fun LuxoEpisodeMapDialog(title: String, tmdbId: String, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var seasons by remember { mutableStateOf<List<List<EpCell>>?>(null) }
     var picked by remember { mutableStateOf<EpCell?>(null) }
     LaunchedEffect(tmdbId) {
@@ -93,18 +94,18 @@ private fun LuxoEpisodeMapDialog(title: String, tmdbId: String, onDismiss: () ->
         }
     }
     IDialog("🟩 خريطة تقييم الحلقات", onDismiss) {
-        Text(title, color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+        Text(title, color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
         val data = seasons
         when {
             data == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            data.isEmpty() -> Text("لا تتوفر تقييمات الحلقات لهذا العمل", color = Color.White.copy(alpha = 0.7f))
+            data.isEmpty() -> Text("لا تتوفر تقييمات الحلقات لهذا العمل", color = observatory.ink(Color.White).copy(alpha = 0.7f))
             else -> {
                 val all = data.flatten().mapNotNull { it.rating }
                 if (all.isNotEmpty()) {
                     val best = data.flatten().filter { it.rating != null }.maxBy { it.rating!! }
                     Text(
                         "متوسط الحلقات ${fmt1(all.average())} · الأعلى: م${best.season} ح${best.episode} (${fmt1(best.rating!!)})",
-                        color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp,
+                        color = observatory.ink(Color.White).copy(alpha = 0.75f), fontSize = 12.sp,
                     )
                 }
                 Column(
@@ -113,16 +114,16 @@ private fun LuxoEpisodeMapDialog(title: String, tmdbId: String, onDismiss: () ->
                 ) {
                     data.forEach { season ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("م${season.first().season}", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.width(34.dp))
+                            Text("م${season.first().season}", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.width(34.dp))
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 season.forEach { cell ->
                                     Box(
-                                        Modifier.size(34.dp).clip(RoundedCornerShape(7.dp)).background(ratingColor(cell.rating))
-                                            .then(if (picked == cell) Modifier.border(2.dp, Color.White, RoundedCornerShape(7.dp)) else Modifier)
+                                        Modifier.size(34.dp).clip(observatory.shape(7.dp)).background(ratingColor(cell.rating))
+                                            .then(if (picked == cell) Modifier.border(2.dp, observatory.ink(Color.White), observatory.shape(7.dp)) else Modifier)
                                             .clickable { picked = cell },
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text(cell.rating?.let { fmt1(it) } ?: "–", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(cell.rating?.let { fmt1(it) } ?: "–", color = observatory.ink(Color.White), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -132,14 +133,14 @@ private fun LuxoEpisodeMapDialog(title: String, tmdbId: String, onDismiss: () ->
                 picked?.let { c ->
                     Text(
                         "الموسم ${c.season} · الحلقة ${c.episode}" + (if (c.name.isNotBlank()) " — ${c.name}" else "") + (c.rating?.let { " · ★ ${fmt1(it)}" } ?: ""),
-                        color = Color.White, fontSize = 13.sp,
+                        color = observatory.ink(Color.White), fontSize = 13.sp,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     listOf("9+" to 9.5, "8" to 8.5, "7" to 7.5, "6" to 6.5, "أقل" to 5.0).forEach { (label, v) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(ratingColor(v)))
-                            Text(" $label", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                            Box(Modifier.size(12.dp).clip(observatory.shape(3.dp)).background(ratingColor(v)))
+                            Text(" $label", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 11.sp)
                         }
                     }
                 }
@@ -168,6 +169,7 @@ object LuxoUnfinished {
 
 @Composable
 fun LuxoUnfinishedDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val state by remember { WatchProgressRepository.ensureLoaded(); WatchProgressRepository.uiState }.collectAsState()
     val hidden = LuxoUnfinished.hidden()
     val now = luxoNowMs()
@@ -180,9 +182,9 @@ fun LuxoUnfinishedDialog(onDismiss: () -> Unit) {
             .sortedByDescending { it.lastUpdatedEpochMs }
     }
     IDialog("⏸️ ما بدأته ولم يكتمل", onDismiss) {
-        Text("أعمال لم تُفتح منذ أكثر من ثلاثة أسابيع. يمكن إكمالها أو إخفاؤها من هذه القائمة.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+        Text("أعمال لم تُفتح منذ أكثر من ثلاثة أسابيع. يمكن إكمالها أو إخفاؤها من هذه القائمة.", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 13.sp)
         if (list.isEmpty()) {
-            Text("لا توجد أعمال متوقفة 👏", color = Color.White, modifier = Modifier.padding(vertical = 16.dp))
+            Text("لا توجد أعمال متوقفة 👏", color = observatory.ink(Color.White), modifier = Modifier.padding(vertical = 16.dp))
             return@IDialog
         }
         LazyColumn(Modifier.heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -190,16 +192,16 @@ fun LuxoUnfinishedDialog(onDismiss: () -> Unit) {
                 val days = ((now - e.lastUpdatedEpochMs) / 86_400_000L).toInt()
                 val pct = if (e.durationMs > 0) (e.lastPositionMs * 100 / e.durationMs).toInt().coerceIn(0, 100) else 0
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(8.dp),
+                    Modifier.fillMaxWidth().clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.width(52.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                    Box(Modifier.width(52.dp).aspectRatio(2f / 3f).clip(observatory.shape(8.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                         (e.poster ?: e.background)?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(e.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(e.title, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val where = if (e.seasonNumber != null && e.episodeNumber != null) "الموسم ${e.seasonNumber} · الحلقة ${e.episodeNumber}" else "فيلم"
-                        Text("$where · $pct٪ · منذ $days يوماً", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                        Text("$where · $pct٪ · منذ $days يوماً", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         IButton("إكمال") {
@@ -207,7 +209,7 @@ fun LuxoUnfinishedDialog(onDismiss: () -> Unit) {
                             com.nuvio.app.core.deeplink.handleAppUrl(com.nuvio.app.core.deeplink.buildMetaDeepLinkUrl(type, e.parentMetaId))
                             onDismiss()
                         }
-                        Text("إخفاء", color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp, modifier = Modifier.clickable { LuxoUnfinished.hide(e.parentMetaId) }.padding(4.dp))
+                        Text("إخفاء", color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 12.sp, modifier = Modifier.clickable { LuxoUnfinished.hide(e.parentMetaId) }.padding(4.dp))
                     }
                 }
             }

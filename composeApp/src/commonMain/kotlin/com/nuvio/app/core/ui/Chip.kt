@@ -1,6 +1,8 @@
 package com.nuvio.app.core.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -23,11 +25,11 @@ fun Chip(
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.then(if (LocalTayfInterface.current) Modifier.heightIn(min = 44.dp) else Modifier),
         enabled = enabled,
         shape = if (LocalTayfInterface.current) tokens.shapes.chip else RoundedCornerShape(NuvioTokens.Radius.md),
         color = if (LocalTayfInterface.current) {
-            if (selected) tokens.colors.accent.copy(alpha = .15f) else tokens.colors.surface
+            if (selected) tokens.colors.accent.copy(alpha = .24f) else tokens.colors.surfaceElevated
         } else if (selected) tokens.colors.overlaySelected else Color.Transparent,
         contentColor = when {
             !enabled -> tokens.colors.textDisabled

@@ -139,12 +139,13 @@ internal fun LuxoDiscoveryCard(
     onOpen: (MetaPreview) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().discoveryQueue) return
     var open by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
             .background(
                 Brush.horizontalGradient(
                     listOf(Color(0xFF2BD1C4).copy(alpha = 0.30f), Color(0xFF4F7BFF).copy(alpha = 0.22f), Color(0xFF8FB0DA).copy(alpha = 0.16f)),
@@ -157,11 +158,11 @@ internal fun LuxoDiscoveryCard(
     ) {
         Text("🧭", style = MaterialTheme.typography.headlineSmall)
         Column(modifier = Modifier.weight(1f)) {
-            Text(lx("طابور الاستكشاف", "Discovery queue"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+            Text(lx("طابور الاستكشاف", "Discovery queue"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.observatory.ink(Color.White))
             Text(
                 lx("السحب يميناً للإعجاب ويساراً للتخطي", "Swipe right to keep, left to skip"),
                 style = MaterialTheme.typography.bodySmall,
-                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                color = androidx.compose.ui.graphics.observatory.ink(Color.White).copy(alpha = 0.75f),
             )
         }
     }
@@ -178,6 +179,7 @@ internal fun LuxoDiscoveryCard(
 
 @Composable
 internal fun LuxoDiscoveryQueueDialog(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var queue by remember { mutableStateOf<List<MetaPreview>?>(null) }
     var kept by remember { mutableStateOf(0) }
     var round by remember { mutableStateOf(0) }
@@ -208,7 +210,7 @@ internal fun LuxoDiscoveryQueueDialog(onDismiss: () -> Unit, onOpen: (MetaPrevie
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF0B0F1A), Color(0xFF120B1F))))
+                .background(Brush.verticalGradient(listOf(observatory.surface(Color(0xFF0B0F1A)), observatory.surface(Color(0xFF120B1F)))))
                 .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
                 .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         ) {
@@ -223,14 +225,14 @@ internal fun LuxoDiscoveryQueueDialog(onDismiss: () -> Unit, onOpen: (MetaPrevie
             Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(lx("طابور الاستكشاف 🧭", "Discovery queue 🧭"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        Text(lx("طابور الاستكشاف 🧭", "Discovery queue 🧭"), color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, fontSize = 20.sp)
                         Text(
                             lx("انحفظ $kept في «$DISCOVERY_LIST_NAME»", "$kept saved to \"$DISCOVERY_LIST_NAME\""),
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = observatory.ink(Color.White).copy(alpha = 0.6f),
                             fontSize = 12.sp,
                         )
                     }
-                    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White)) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Box(Modifier.weight(1f).fillMaxWidth().widthIn(max = 460.dp), contentAlignment = Alignment.Center) {
@@ -244,7 +246,7 @@ internal fun LuxoDiscoveryQueueDialog(onDismiss: () -> Unit, onOpen: (MetaPrevie
                             Text("🎉", fontSize = 42.sp)
                             Text(
                                 lx("خلص الطابور! ارجع بعدين لأعمال جديدة.", "Queue finished! Come back later for more."),
-                                color = Color.White,
+                                color = observatory.ink(Color.White),
                             )
                             Spacer(Modifier.height(12.dp))
                             Text(
@@ -303,6 +305,7 @@ private fun LuxoRoundButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
 
 @Composable
 private fun LuxoSwipeCard(item: MetaPreview, depth: Int, onDecide: (Boolean) -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val offsetX = remember { Animatable(0f) }
@@ -310,7 +313,7 @@ private fun LuxoSwipeCard(item: MetaPreview, depth: Int, onDecide: (Boolean) -> 
     val threshold = with(density) { 110.dp.toPx() }
     val flyOut = with(density) { 600.dp.toPx() }
     val progress = (offsetX.value / threshold).coerceIn(-1f, 1f)
-    val shape = RoundedCornerShape(28.dp)
+    val shape = observatory.shape(28.dp)
 
     Box(
         modifier = Modifier
@@ -328,7 +331,7 @@ private fun LuxoSwipeCard(item: MetaPreview, depth: Int, onDecide: (Boolean) -> 
                 rotationZ = offsetX.value / 28f
             }
             .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = 0.1f), shape)
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), shape)
             .then(
                 if (depth == 0) {
                     Modifier.pointerInputDrag(
@@ -359,12 +362,12 @@ private fun LuxoSwipeCard(item: MetaPreview, depth: Int, onDecide: (Boolean) -> 
             model = luxoHighResImage(item.poster),
             contentDescription = item.name,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().background(Color(0xFF1A1F2B)),
+            modifier = Modifier.fillMaxSize().background(observatory.surface(Color(0xFF1A1F2B))),
         )
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.92f))),
+                .background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to observatory.background(Color.Black).copy(alpha = 0.92f))),
         )
         if (depth == 0 && abs(progress) > 0.15f) {
             val like = progress > 0
@@ -377,21 +380,21 @@ private fun LuxoSwipeCard(item: MetaPreview, depth: Int, onDecide: (Boolean) -> 
                     .align(Alignment.TopCenter)
                     .padding(top = 28.dp)
                     .graphicsLayer { alpha = abs(progress) }
-                    .border(3.dp, if (like) Color(0xFF4CE0A0) else Color(0xFFFF6B6B), RoundedCornerShape(12.dp))
+                    .border(3.dp, if (like) Color(0xFF4CE0A0) else Color(0xFFFF6B6B), observatory.shape(12.dp))
                     .padding(horizontal = 14.dp, vertical = 6.dp),
             )
         }
         Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
-            Text(item.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.name, color = observatory.ink(Color.White), fontWeight = FontWeight.Black, fontSize = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val meta = listOfNotNull(
                 item.releaseInfo?.takeIf { it.isNotBlank() },
                 item.imdbRating?.takeIf { it.isNotBlank() }?.let { "★ $it" },
                 item.genres.take(3).joinToString(" · ").takeIf { it.isNotBlank() },
             ).joinToString("   ")
-            if (meta.isNotBlank()) Text(meta, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+            if (meta.isNotBlank()) Text(meta, color = observatory.ink(Color.White).copy(alpha = 0.75f), fontSize = 13.sp)
             item.description?.takeIf { it.isNotBlank() }?.let {
                 Spacer(Modifier.height(6.dp))
-                Text(it, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(it, color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }
     }

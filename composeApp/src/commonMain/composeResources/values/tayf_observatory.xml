@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tayf_observatory_home_title">Your next story</string>
+    <string name="tayf_observatory_home_eyebrow">Tayf · Discover</string>
+    <string name="tayf_observatory_home_subtitle">Begin something new, or return to a story you love.</string>
+    <string name="tayf_observatory_search_eyebrow">A world to explore</string>
+    <string name="tayf_observatory_search_subtitle">Find titles and the people behind them.</string>
+    <string name="tayf_observatory_library_eyebrow">Your collection</string>
+    <string name="tayf_observatory_library_count">Saved titles: %d</string>
+    <string name="tayf_observatory_completed">Completed</string>
+</resources>

@@ -1023,10 +1023,12 @@ fun HomeScreen(
                 autoHidesNativeTabBar = true,
             ) {
                 item(key = "tayf_home_header") {
-                    com.nuvio.app.core.ui.NuvioScreenHeader(
-                        title = com.nuvio.app.features.luxo.lx("مساحتك للمشاهدة", "Your viewing space"),
+                    com.nuvio.app.core.ui.TayfPageIntro(
+                        title = stringResource(Res.string.tayf_observatory_home_title),
                         modifier = Modifier.padding(horizontal = homeSectionPadding),
                         includeStatusBarPadding = showHeroSlot,
+                        eyebrow = stringResource(Res.string.tayf_observatory_home_eyebrow),
+                        subtitle = stringResource(Res.string.tayf_observatory_home_subtitle),
                     )
                 }
                 if (showHeroSlot) {

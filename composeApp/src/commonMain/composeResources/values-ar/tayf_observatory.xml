@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tayf_observatory_home_title">حكايتك التالية</string>
+    <string name="tayf_observatory_home_eyebrow">طيف · مساحة للاكتشاف</string>
+    <string name="tayf_observatory_home_subtitle">ابدأ شيئًا جديدًا، أو أكمل ما تحب.</string>
+    <string name="tayf_observatory_search_eyebrow">احتمالات بلا حدود</string>
+    <string name="tayf_observatory_search_subtitle">اعثر على الأعمال والأشخاص.</string>
+    <string name="tayf_observatory_library_eyebrow">مكتبتك، بصمتك</string>
+    <string name="tayf_observatory_library_count">أعمال محفوظة: %d</string>
+    <string name="tayf_observatory_completed">مكتملة</string>
+</resources>

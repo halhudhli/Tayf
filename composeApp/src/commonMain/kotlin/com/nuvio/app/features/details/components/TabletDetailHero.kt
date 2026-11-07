@@ -102,7 +102,7 @@ fun TabletDetailBackdrop(
             onHeroTrailerReady = onHeroTrailerReady,
             onHeroTrailerFinished = onHeroTrailerFinished,
         )
-        if (cinematic) {
+        if (cinematic && !com.nuvio.app.core.ui.LocalTayfInterface.current) {
             BackdropArtwork(
                 meta = meta,
                 gradientColor = backgroundColor,

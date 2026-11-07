@@ -54,6 +54,7 @@ internal fun TrackingDeviceCodeSheet(
     onCancel: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
@@ -109,7 +110,7 @@ internal fun TrackingDeviceCodeSheet(
                 Text(
                     text = userCode,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(observatory.shape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                         .padding(horizontal = 24.dp, vertical = 14.dp),
                     style = MaterialTheme.typography.headlineMedium,

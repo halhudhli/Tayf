@@ -1,5 +1,8 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.nuvio
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -196,7 +199,7 @@ internal fun LuxoCompanyPage(
 
     val cover = works.firstOrNull { it.backdrop != null }?.backdrop
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        val wide = maxWidth >= 840.dp
+        val wide = com.nuvio.app.core.ui.tayfObservatoryLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).useTwoPanes
         val side = if (wide) 32.dp else 18.dp
         cover?.let {
             AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(380.dp))
@@ -207,7 +210,7 @@ internal fun LuxoCompanyPage(
             )
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(if (wide) 138.dp else 112.dp),
+            columns = GridCells.Adaptive(com.nuvio.app.core.ui.tayfObservatoryLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).minimumPosterWidth.dp),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = side, end = side, bottom = 40.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -215,35 +218,29 @@ internal fun LuxoCompanyPage(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(56.dp)) }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Box(
-                        Modifier
-                            .width(260.dp)
-                            .height(110.dp)
-                            .clip(RoundedCornerShape(26.dp))
-                            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f))))
-                            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(26.dp))
-                            .padding(18.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val logo = header?.logo
-                        if (logo != null) LuxoSmartLogo(logo, header?.name ?: fallbackName, Modifier.fillMaxSize())
-                        else Text(header?.name ?: fallbackName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Column(Modifier.fillMaxWidth().tayfPrism().padding(if (wide) 30.dp else 22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        Box(Modifier.width(if (wide) 160.dp else 100.dp).height(88.dp)
+                            .clip(RoundedCornerShape(20.dp)).background(MaterialTheme.nuvio.colors.surfaceElevated).padding(14.dp), contentAlignment = Alignment.Center) {
+                            val logo = header?.logo
+                            if (logo != null) LuxoSmartLogo(logo, header?.name ?: fallbackName, Modifier.fillMaxSize())
+                            else com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(56.dp))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text(header?.name ?: fallbackName, color = MaterialTheme.nuvio.colors.textPrimary,
+                                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                            header?.country?.let { Text("${luxoFlag(it)} $it", color = MaterialTheme.nuvio.colors.textSecondary, style = MaterialTheme.typography.bodyMedium) }
+                        }
                     }
-                    Spacer(Modifier.height(14.dp))
-                    Text(header?.name ?: fallbackName, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                    val facts = listOfNotNull(
-                        header?.country?.let { "${luxoFlag(it)} $it" },
-                        header?.headquarters,
-                        header?.parent?.let { "تابعة لـ $it" },
-                        totals[CompanyTab.MOVIES]?.takeIf { it > 0 }?.let { "🎬 $it فيلم" },
-                        totals[CompanyTab.SERIES]?.takeIf { it > 0 }?.let { "📺 $it مسلسل" },
-                    )
-                    Text(facts.joinToString(" · "), color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+                    val facts = listOfNotNull(header?.headquarters, header?.parent?.let { "تابعة لـ $it" })
+                    if (facts.isNotEmpty()) Text(facts.joinToString(" · "), color = MaterialTheme.nuvio.colors.textSecondary, style = MaterialTheme.typography.bodyMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        totals[CompanyTab.MOVIES]?.takeIf { it > 0 }?.let { com.nuvio.app.core.ui.TayfMetric(it.toString(), com.nuvio.app.features.luxo.lx("أفلام", "Movies"), Modifier.weight(1f)) }
+                        totals[CompanyTab.SERIES]?.takeIf { it > 0 }?.let { com.nuvio.app.core.ui.TayfMetric(it.toString(), com.nuvio.app.features.luxo.lx("مسلسلات", "Series"), Modifier.weight(1f)) }
+                    }
                     val watched = works.count(isWatched)
-                    if (watched > 0) {
-                        Text("✅ تمت مشاهدة $watched من المعروض", color = Color(0xFF3DDC97), fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
-                    }
+                    if (watched > 0) Text(com.nuvio.app.features.luxo.lx("شاهدت $watched من المعروض", "Watched $watched of the displayed titles"),
+                        color = MaterialTheme.nuvio.colors.accent, style = MaterialTheme.typography.labelLarge)
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -278,7 +275,7 @@ internal fun LuxoCompanyPage(
                         )
                     },
                 ) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f))) {
                         AsyncImage(model = credit.poster, contentDescription = credit.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         if (credit.rating > 0 && credit.votes >= 5) {
                             Text(
@@ -299,15 +296,15 @@ internal fun LuxoCompanyPage(
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text(credit.title, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    credit.year?.let { Text(it, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp) }
+                    Text(credit.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    credit.year?.let { Text(it, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 11.sp) }
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                     when {
-                        loading -> CircularProgressIndicator(color = Color.White)
-                        works.isEmpty() -> Text("لا توجد أعمال بهذا الفلتر", color = Color.White.copy(alpha = 0.6f))
+                        loading -> CircularProgressIndicator(color = MaterialTheme.colorScheme.onBackground)
+                        works.isEmpty() -> Text("لا توجد أعمال بهذا الفلتر", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                         works.size < total -> CChip("عرض المزيد (${works.size} من $total)", false) { loadMore() }
                     }
                 }
@@ -323,26 +320,12 @@ internal fun LuxoCompanyPage(
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = Color.White)
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = MaterialTheme.colorScheme.onBackground)
         }
     }
 }
 
 @Composable
 private fun CChip(text: String, selected: Boolean, small: Boolean = false, onClick: () -> Unit) {
-    Text(
-        text,
-        color = Color.White,
-        fontSize = if (small) 13.sp else 14.sp,
-        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(
-                if (selected) Brush.horizontalGradient(listOf(CAccent1, CAccent2))
-                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))),
-            )
-            .border(1.dp, Color.White.copy(alpha = if (selected) 0.4f else 0.12f), RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .padding(horizontal = if (small) 12.dp else 16.dp, vertical = if (small) 6.dp else 8.dp),
-    )
+    com.nuvio.app.core.ui.Chip(label = text, selected = selected, onClick = onClick)
 }

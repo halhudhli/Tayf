@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Confirm video player files are unchanged
         run: python .github/tests/browsing-boundaries/check.py
+      - name: Verify full Observatory route and settings coverage
+        run: python .github/tests/observatory-coverage/check.py
       - name: Verify original and cosmic approved artwork
         run: python .github/tests/studio-assets/check.py
       - uses: actions/setup-java@v4

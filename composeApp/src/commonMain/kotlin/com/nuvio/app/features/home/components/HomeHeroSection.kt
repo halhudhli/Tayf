@@ -781,12 +781,49 @@ internal fun HomeHeroReservedSpace(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun HeroContentBlock(
     item: MetaPreview,
     layout: HomeHeroLayout,
     onItemClick: ((MetaPreview) -> Unit)?,
 ) {
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.35f
+        var logoError by remember(item.type, item.id, item.logo) { mutableStateOf(false) }
+        val state = remember(item.type, item.id) { mutableStateOf(MetaDetailsRepository.peek(item.type, item.id)) }
+        LaunchedEffect(item.type, item.id) { if (state.value == null) state.value = runCatching { MetaDetailsRepository.fetch(item.type, item.id) }.getOrNull() }
+        val details = state.value
+        Row(Modifier.fillMaxWidth().clickable(enabled = onItemClick != null) { onItemClick?.invoke(item) },
+            verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            if (!largeText) AsyncImage(item.poster ?: item.rawPosterUrl ?: item.banner, item.name,
+                Modifier.width(if (layout.isTablet) 110.dp else 80.dp).aspectRatio(2f / 3f)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 6.dp, bottomEnd = 20.dp, bottomStart = 6.dp)),
+                contentScale = ContentScale.Crop)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                if (item.logo?.isNotBlank() == true && !logoError) AsyncImage(item.logo, item.name,
+                    Modifier.fillMaxWidth().height(if (layout.isTablet) 64.dp else 48.dp), alignment = Alignment.CenterStart,
+                    contentScale = ContentScale.Fit, onError = { logoError = true })
+                else Text(item.name, style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    (item.imdbRating ?: details?.imdbRating)?.takeIf { it.toDoubleOrNull()?.let { n -> n > 0 } == true }?.let { HeroMetaText("★ $it") }
+                    (item.releaseInfo ?: details?.releaseInfo)?.takeIf { it.isNotBlank() }?.let { HeroMetaText(formatReleaseDateForDisplay(it)) }
+                    if (!largeText) {
+                        (item.genres.firstOrNull() ?: details?.genres?.firstOrNull())?.let { HeroMetaText(it) }
+                        details?.ageRating?.takeIf { it.isNotBlank() }?.let { HeroMetaText(it) }
+                    }
+                }
+                if (!largeText) (item.description ?: details?.description)?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        return
+    }
+
     var logoLoadError by remember(item.type, item.id, item.logo) {
         mutableStateOf(false)
     }

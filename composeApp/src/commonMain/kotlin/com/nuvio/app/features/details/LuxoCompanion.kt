@@ -143,6 +143,7 @@ internal fun LuxoCompanionSheet(
     questionLabel: String,
     onDismiss: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     var key by remember { mutableStateOf(LuxoCompanionApi.loadKey()) }
@@ -188,7 +189,7 @@ internal fun LuxoCompanionSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = com.nuvio.app.features.luxo.LuxoAssistantSheetColor,
-        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.3f)) },
+        dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle(color = observatory.ink(Color.White).copy(alpha = 0.3f)) },
     ) {
         Column(
             modifier = Modifier
@@ -208,7 +209,7 @@ internal fun LuxoCompanionSheet(
             if (key == null) {
                 Text(
                     "يحتاج مفتاح Gemini مرة وحدة: افتح aistudio.google.com ← Get API key ← انسخ المفتاح والصقه هنا. المفتاح ينحفظ على هذا الجهاز فقط.",
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = observatory.ink(Color.White).copy(alpha = 0.8f),
                 )
                 com.nuvio.app.features.luxo.LuxoAskBar(
                     value = keyDraft,
@@ -235,7 +236,7 @@ internal fun LuxoCompanionSheet(
                     item {
                         Text(
                             "أهلاً! يمكن اختيار سؤال جاهز أو كتابة سؤال تحت 👇",
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = observatory.ink(Color.White).copy(alpha = 0.6f),
                             modifier = Modifier.padding(vertical = 8.dp),
                         )
                     }
@@ -281,18 +282,18 @@ internal fun LuxoCompanionSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "🎙️ سؤال بالصوت",
-                        color = Color.White,
+                        color = observatory.ink(Color.White),
                         fontSize = 14.sp,
                         modifier = Modifier
                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(observatory.ink(Color.White).copy(alpha = 0.08f))
                             .clickable(enabled = !busy) { com.nuvio.app.features.luxo.luxoStopSpeaking(); voice() }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                     if (speakReplies) {
                         Text(
                             "⏹ إيقاف القراءة",
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = observatory.ink(Color.White).copy(alpha = 0.6f),
                             fontSize = 13.sp,
                             modifier = Modifier.clickable { com.nuvio.app.features.luxo.luxoStopSpeaking(); speakReplies = false }.padding(6.dp),
                         )
@@ -313,7 +314,7 @@ internal fun LuxoCompanionSheet(
             )
             Text(
                 "تغيير المفتاح",
-                color = Color.White.copy(alpha = 0.4f),
+                color = observatory.ink(Color.White).copy(alpha = 0.4f),
                 fontSize = 12.sp,
                 modifier = Modifier
                     .align(Alignment.End)

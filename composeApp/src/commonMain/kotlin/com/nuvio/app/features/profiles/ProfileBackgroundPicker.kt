@@ -124,8 +124,9 @@ private fun ProfileBackgroundItem(
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val palette = MaterialTheme.themePalette
-    val shape = RoundedCornerShape(12.dp)
+    val shape = observatory.shape(12.dp)
     Column(
         modifier = Modifier
             .width(144.dp)

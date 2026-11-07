@@ -81,6 +81,7 @@ private const val SEASON_DISMISSED_KEY = "season_dismissed_day"
 /** A decorated greeting on Home while an occasion is on. Can be closed for the day. */
 @Composable
 internal fun LuxoSeasonBanner(modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().seasonalThemes) return
     val today = remember { CurrentDateProvider.todayIsoDate().take(10) }
     val season = remember(today) { LuxoSeason.current(today) } ?: return
@@ -97,7 +98,7 @@ internal fun LuxoSeasonBanner(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(118.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(observatory.shape(22.dp))
             .background(Brush.linearGradient(season.colors, start = Offset.Zero, end = Offset(1400f, 400f))),
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -108,8 +109,8 @@ internal fun LuxoSeasonBanner(modifier: Modifier = Modifier) {
             }
         }
         Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 20.dp)) {
-            Text(lx(season.greetingAr, season.greetingEn), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp)
-            Text(lx(season.subtitleAr, season.subtitleEn), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+            Text(lx(season.greetingAr, season.greetingEn), color = observatory.ink(Color.White), fontWeight = FontWeight.Black, fontSize = 22.sp)
+            Text(lx(season.subtitleAr, season.subtitleEn), color = observatory.ink(Color.White).copy(alpha = 0.8f), fontSize = 13.sp)
         }
         IconButton(
             onClick = {
@@ -118,7 +119,7 @@ internal fun LuxoSeasonBanner(modifier: Modifier = Modifier) {
             },
             modifier = Modifier.align(Alignment.TopEnd).size(36.dp),
         ) {
-            Icon(Icons.Rounded.Close, contentDescription = null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Close, contentDescription = null, tint = observatory.ink(Color.White).copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
         }
     }
 }

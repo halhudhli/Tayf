@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.nuvio.app.core.ui.tayfPrism
 import com.nuvio.app.core.ui.LocalTayfInterface
 import com.nuvio.app.core.ui.nuvio
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +29,8 @@ fun DetailSection(
     Column(
         modifier = modifier.fillMaxWidth().then(
             if (LocalTayfInterface.current) Modifier
-                .background(MaterialTheme.nuvio.colors.surface, RoundedCornerShape(20.dp))
-                .border(1.dp, MaterialTheme.nuvio.colors.borderSubtle, RoundedCornerShape(20.dp))
-                .padding(20.dp) else Modifier,
+                .tayfPrism()
+                .padding(22.dp) else Modifier,
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -47,6 +47,11 @@ fun DetailSectionTitle(
     fullWidth: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalTayfInterface.current && fullWidth) {
+        com.nuvio.app.core.ui.TayfSectionHeading(title, modifier)
+        return
+    }
+
     val titleModifier = if (fullWidth) modifier.fillMaxWidth() else modifier
     BoxWithConstraints(modifier = titleModifier) {
         val titleSize = if (maxWidth >= 720.dp) 22.sp else 20.sp

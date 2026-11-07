@@ -340,6 +340,7 @@ private fun MetaSectionRow(
     onTabGroupChange: (Int?) -> Unit,
     dragHandleScope: ReorderableCollectionItemScope,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val horizontalPadding = if (isTablet) 20.dp else 16.dp
     val verticalPadding = if (isTablet) 18.dp else 16.dp
     val hapticFeedback = LocalHapticFeedback.current
@@ -390,7 +391,7 @@ private fun MetaSectionRow(
                         Box(
                             modifier = Modifier
                                 .size(4.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(observatory.shape(2.dp))
                                 .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
                         )
                         Text(
@@ -527,6 +528,7 @@ private fun MetaEpisodeCardStyleOption(
     isTablet: Boolean,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -536,7 +538,7 @@ private fun MetaEpisodeCardStyleOption(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = observatory.shape(12.dp),
     ) {
         Column(
             modifier = Modifier
@@ -620,9 +622,10 @@ private val MetaScreenSectionKey.descriptionRes: StringResource
 private fun MetaEpisodeCardStylePreview(
     style: MetaEpisodeCardStyle,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(observatory.shape(12.dp))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -634,7 +637,7 @@ private fun MetaEpisodeCardStylePreview(
                     modifier = Modifier
                         .width(128.dp)
                         .height(80.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(observatory.shape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)),
                 ) {
                     Box(
@@ -650,7 +653,7 @@ private fun MetaEpisodeCardStylePreview(
                             .height(7.dp)
                             .align(Alignment.TopStart)
                             .padding(start = 6.dp, top = 6.dp)
-                            .clip(RoundedCornerShape(3.dp))
+                            .clip(observatory.shape(3.dp))
                             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.26f)),
                     )
                     Box(
@@ -659,7 +662,7 @@ private fun MetaEpisodeCardStylePreview(
                             .height(6.dp)
                             .align(Alignment.BottomStart)
                             .padding(start = 8.dp, bottom = 8.dp)
-                            .clip(RoundedCornerShape(3.dp))
+                            .clip(observatory.shape(3.dp))
                             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)),
                     )
                 }
@@ -670,7 +673,7 @@ private fun MetaEpisodeCardStylePreview(
                     modifier = Modifier
                         .width(132.dp)
                         .height(78.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(observatory.shape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)),
                 ) {
                     Box(
@@ -689,21 +692,21 @@ private fun MetaEpisodeCardStylePreview(
                             modifier = Modifier
                                 .fillMaxWidth(0.82f)
                                 .height(8.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .clip(observatory.shape(3.dp))
                                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f)),
                         )
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(0.52f)
                                 .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .clip(observatory.shape(3.dp))
                                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)),
                         )
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(4.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(observatory.shape(2.dp))
                                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
                         )
                     }

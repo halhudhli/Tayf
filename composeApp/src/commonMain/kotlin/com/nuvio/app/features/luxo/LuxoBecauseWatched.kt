@@ -48,6 +48,7 @@ private object LuxoBecauseCache {
 /** «لأنه تمت مشاهدة …»: TMDB recommendations for the last titles watched, without what was already seen. */
 @Composable
 internal fun LuxoBecauseWatchedRows(onOpen: (MetaPreview) -> Unit, modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().becauseWatched) return
     val watched by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsState()
     val lite = luxoLiteMode()
@@ -100,8 +101,8 @@ internal fun LuxoBecauseWatchedRows(onOpen: (MetaPreview) -> Unit, modifier: Mod
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(row.items, key = { it.id }) { p ->
-                        Column(Modifier.width(if (lite) 104.dp else 118.dp).clip(RoundedCornerShape(14.dp)).clickable { onOpen(p) }) {
-                            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                        Column(Modifier.width(if (lite) 104.dp else 118.dp).clip(observatory.shape(14.dp)).clickable { onOpen(p) }) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                                 AsyncImage(p.poster, p.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             }
                             Text(p.name, color = tokens.colors.textPrimary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))

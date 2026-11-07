@@ -91,6 +91,7 @@ internal fun LuxoMediaHub(
     onTrailerClick: (MetaTrailer) -> Unit,
     showHeader: Boolean = true,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().mediaHub) return
     var bundle by remember(meta.id) { mutableStateOf<LuxoMediaBundle?>(null) }
     LaunchedEffect(meta.id) {
@@ -138,16 +139,16 @@ internal fun LuxoMediaHub(
                 val on = tab == selected
                 Text(
                     text = if (count >= 0) "${tab.label} · $count" else tab.label,
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontSize = 14.sp,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(
                             if (on) Brush.horizontalGradient(listOf(Accent1, Accent2))
-                            else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))),
+                            else Brush.horizontalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.08f))),
                         )
-                        .border(1.dp, Color.White.copy(alpha = if (on) 0.4f else 0.12f), RoundedCornerShape(50))
+                        .border(1.dp, observatory.ink(Color.White).copy(alpha = if (on) 0.4f else 0.12f), RoundedCornerShape(50))
                         .clickable { selectedState = tab }
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -186,6 +187,7 @@ private fun ImageRow(
     fit: Boolean = false,
     onOpen: (Int) -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     LazyRow(
         modifier = Modifier.nuvioHorizontalScrollBleed(padding).fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = padding),
@@ -196,8 +198,8 @@ private fun ImageRow(
                 Modifier
                     .width(width)
                     .aspectRatio(ratio)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (fit) Brush.linearGradient(listOf(Color(0xFF2A2F3A), Color(0xFF151821))) else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.06f))))
+                    .clip(observatory.shape(14.dp))
+                    .background(if (fit) Brush.linearGradient(listOf(observatory.surface(Color(0xFF2A2F3A)), observatory.surface(Color(0xFF151821)))) else Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.06f), observatory.ink(Color.White).copy(alpha = 0.06f))))
                     .clickable { onOpen(index) },
             ) {
                 AsyncImage(
@@ -209,13 +211,13 @@ private fun ImageRow(
                 image.language?.let { lang ->
                     Text(
                         lang.uppercase(),
-                        color = Color.White,
+                        color = observatory.ink(Color.White),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(6.dp)
-                            .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                            .background(observatory.background(Color.Black).copy(alpha = 0.55f), observatory.shape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
@@ -226,12 +228,13 @@ private fun ImageRow(
 
 @Composable
 private fun VideoRows(videos: List<MetaTrailer>, padding: Dp, onTrailerClick: (MetaTrailer) -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val groups = remember(videos) { videos.groupBy { it.type } }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         groups.forEach { (type, list) ->
             Text(
                 "${luxoVideoTypeArabic(type)} · ${list.size}",
-                color = Color.White.copy(alpha = 0.75f),
+                color = observatory.ink(Color.White).copy(alpha = 0.75f),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -242,7 +245,7 @@ private fun VideoRows(videos: List<MetaTrailer>, padding: Dp, onTrailerClick: (M
             ) {
                 items(list, key = { it.id }) { video ->
                     Column(Modifier.width(240.dp).clickable { onTrailerClick(video) }) {
-                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                             AsyncImage(
                                 model = "https://img.youtube.com/vi/${video.key}/hqdefault.jpg",
                                 contentDescription = null,
@@ -250,15 +253,15 @@ private fun VideoRows(videos: List<MetaTrailer>, padding: Dp, onTrailerClick: (M
                                 modifier = Modifier.fillMaxSize(),
                             )
                             Box(
-                                Modifier.align(Alignment.Center).size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)),
+                                Modifier.align(Alignment.Center).size(44.dp).clip(CircleShape).background(observatory.background(Color.Black).copy(alpha = 0.55f)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
+                                Icon(Icons.Rounded.PlayArrow, null, tint = observatory.ink(Color.White))
                             }
                         }
                         Spacer(Modifier.height(6.dp))
-                        Text(video.name, color = Color.White, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        video.publishedAt?.take(4)?.let { Text(it, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp) }
+                        Text(video.name, color = observatory.ink(Color.White), fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        video.publishedAt?.take(4)?.let { Text(it, color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 11.sp) }
                     }
                 }
             }
@@ -268,6 +271,7 @@ private fun VideoRows(videos: List<MetaTrailer>, padding: Dp, onTrailerClick: (M
 
 @Composable
 private fun SoundtrackPanel(meta: MetaDetails, data: LuxoMediaBundle, padding: Dp) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val uri = LocalUriHandler.current
     val title = data.englishTitle ?: meta.name
     var loaded by remember(meta.id) { mutableStateOf(false) }
@@ -322,26 +326,26 @@ private fun SoundtrackPanel(meta: MetaDetails, data: LuxoMediaBundle, padding: D
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
             !loaded -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = observatory.ink(Color.White))
                 Spacer(Modifier.width(10.dp))
-                Text("يتم البحث في Deezer و Apple Music و MusicBrainz و AnimeThemes…", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                Text("يتم البحث في Deezer و Apple Music و MusicBrainz و AnimeThemes…", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp)
             }
             result.isEmpty -> Text(
                 "لم يتم العثور على موسيقى تصويرية رسمية مؤكدة لهذا العمل. يمكن البحث عنها من هنا:",
-                color = Color.White.copy(alpha = 0.7f),
+                color = observatory.ink(Color.White).copy(alpha = 0.7f),
                 fontSize = 13.sp,
             )
             else -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${all.size} مقطوعة بدون تكرار · من ${(result.albums.map { it.source } + (if (result.themes.isNotEmpty()) listOf("AnimeThemes") else emptyList())).distinct().joinToString(" و ")}",
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = observatory.ink(Color.White).copy(alpha = 0.6f),
                         fontSize = 12.sp,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
                         if (playAll) "⏹ إيقاف" else "▶ تشغيل الكل",
-                        color = Color.White,
+                        color = observatory.ink(Color.White),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
@@ -414,12 +418,13 @@ private fun TrackGroup(
     onHeaderClick: (() -> Unit)? = null,
     onVideo: ((String) -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
+            .background(observatory.ink(Color.White).copy(alpha = 0.05f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), observatory.shape(18.dp))
             .padding(vertical = 8.dp),
     ) {
         Row(
@@ -427,12 +432,12 @@ private fun TrackGroup(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (cover != null) {
-                AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)))
+                AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(52.dp).clip(observatory.shape(10.dp)))
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(header, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(sub, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(header, color = observatory.ink(Color.White), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(sub, color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         tracks.forEach { track ->
@@ -450,17 +455,17 @@ private fun TrackGroup(
                         .clip(CircleShape)
                         .background(
                             if (isPlaying) Brush.linearGradient(listOf(Accent1, Accent2))
-                            else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.1f), Color.White.copy(alpha = 0.1f))),
+                            else Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.1f), observatory.ink(Color.White).copy(alpha = 0.1f))),
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (track.previewUrl == null) Icon(Icons.Rounded.MusicNote, null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
-                    else Icon(if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    if (track.previewUrl == null) Icon(Icons.Rounded.MusicNote, null, tint = observatory.ink(Color.White).copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
+                    else Icon(if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null, tint = observatory.ink(Color.White), modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(track.title, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (track.artist.isNotBlank()) Text(track.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(track.title, color = observatory.ink(Color.White), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (track.artist.isNotBlank()) Text(track.artist, color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (track.videoUrl != null && onVideo != null) {
                     Text(
@@ -471,7 +476,7 @@ private fun TrackGroup(
                 } else if (track.durationSec > 0) {
                     Text(
                         "${track.durationSec / 60}:${(track.durationSec % 60).toString().padStart(2, '0')}",
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = observatory.ink(Color.White).copy(alpha = 0.5f),
                         fontSize = 12.sp,
                     )
                 }
@@ -482,18 +487,19 @@ private fun TrackGroup(
 
 @Composable
 private fun LinkChip(label: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .background(observatory.ink(Color.White).copy(alpha = 0.08f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.MusicNote, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.MusicNote, null, tint = observatory.ink(Color.White), modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, color = Color.White, fontSize = 13.sp)
+        Text(label, color = observatory.ink(Color.White), fontSize = 13.sp)
     }
 }
 
@@ -501,12 +507,13 @@ private fun LinkChip(label: String, onClick: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (images.size - 1).coerceAtLeast(0))) { images.size }
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(Modifier.fillMaxSize().background(observatory.background(Color.Black))) {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                 val image = images[page]
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -530,17 +537,17 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
             ) {
                 Text(
                     "${pager.currentPage + 1} / ${images.size}",
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontSize = 14.sp,
-                    modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.background(observatory.background(Color.Black).copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
                 Spacer(Modifier.weight(1f))
                 images.getOrNull(pager.currentPage)?.let { img ->
                     if (img.width > 0) Text(
                         "${img.width}×${img.height}",
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = observatory.ink(Color.White).copy(alpha = 0.8f),
                         fontSize = 12.sp,
-                        modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.background(observatory.background(Color.Black).copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 6.dp),
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -550,12 +557,12 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
                     var saveState by remember { mutableStateOf<Boolean?>(null) }
                     Text(
                         when (saveState) { true -> "✅ تم الحفظ"; false -> "تعذّر الحفظ"; null -> "⬇ حفظ" },
-                        color = Color.White,
+                        color = observatory.ink(Color.White),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Color.Black.copy(alpha = 0.5f))
+                            .background(observatory.background(Color.Black).copy(alpha = 0.5f))
                             .clickable {
                                 val img = images.getOrNull(pager.currentPage) ?: return@clickable
                                 scope.launch { saveState = com.nuvio.app.features.luxo.luxoSaveImageFromUrl(img.url("original"), "طيف") }
@@ -566,10 +573,10 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
                     Spacer(Modifier.width(8.dp))
                 }
                 Box(
-                    Modifier.size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.5f)).clickable(onClick = onDismiss),
+                    Modifier.size(40.dp).clip(CircleShape).background(observatory.background(Color.Black).copy(alpha = 0.5f)).clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Close, null, tint = Color.White)
+                    Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White))
                 }
             }
         }
@@ -580,6 +587,7 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
 /** «هذا الجزء ٣ من ٥ في سلسلة X» → opens the franchise page. */
 @Composable
 private fun LuxoFranchiseBanner(data: LuxoMediaBundle) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().franchises) return
     val key = data.collectionId?.let { "collection:$it" }
         ?: data.tmdbId?.toIntOrNull()?.let { id -> data.mediaType?.let { com.nuvio.app.features.luxo.LuxoFranchiseRepository.groupForTmdb(it, id) } }
@@ -594,17 +602,17 @@ private fun LuxoFranchiseBanner(data: LuxoMediaBundle) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(observatory.shape(16.dp))
             .background(Brush.horizontalGradient(listOf(Accent1.copy(alpha = 0.25f), Accent2.copy(alpha = 0.15f))))
-            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(16.dp))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.15f), observatory.shape(16.dp))
             .clickable { com.nuvio.app.features.luxo.LuxoOverlays.franchise = key }
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("🎞️", fontSize = 18.sp)
         Spacer(Modifier.width(10.dp))
-        Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text("عرض السلسلة ←", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text("عرض السلسلة ←", color = observatory.ink(Color.White).copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -612,6 +620,7 @@ private fun LuxoFranchiseBanner(data: LuxoMediaBundle) {
 /** «⏰ نبهني لما ينزل»: for movies not out yet, or only in cinemas (released in the last 4 months). */
 @Composable
 private fun LuxoReleaseReminderChip(meta: MetaDetails, data: LuxoMediaBundle) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().releaseReminders || data.mediaType != "movie") return
     val id = data.tmdbId ?: return
     val date = data.releaseDate ?: return
@@ -629,15 +638,15 @@ private fun LuxoReleaseReminderChip(meta: MetaDetails, data: LuxoMediaBundle) {
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (set) Brush.horizontalGradient(listOf(Accent1, Accent2)) else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .background(if (set) Brush.horizontalGradient(listOf(Accent1, Accent2)) else Brush.horizontalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.08f))))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable { com.nuvio.app.features.luxo.LuxoReminders.toggleMovie(id, meta.name, data.backdrops.firstOrNull()?.url("w780")) }
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             if (set) "⏰ سيتم التنبيه عند نزوله رقمياً" else if (date > today) "⏰ نبهني لما ينزل" else "⏰ نبهني لما ينزل رقمياً",
-            color = Color.White,
+            color = observatory.ink(Color.White),
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -647,19 +656,20 @@ private fun LuxoReleaseReminderChip(meta: MetaDetails, data: LuxoMediaBundle) {
 /** Saved moments of this title (from the player), with their notes. */
 @Composable
 private fun LuxoBookmarksBlock(meta: MetaDetails) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().bookmarks) return
     val marks = com.nuvio.app.features.luxo.LuxoBookmarks.all.filter { it.title == meta.name }
     if (marks.isEmpty()) return
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
+            .background(observatory.ink(Color.White).copy(alpha = 0.05f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), observatory.shape(18.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("🔖 العلامات المحفوظة · ${marks.size}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("🔖 العلامات المحفوظة · ${marks.size}", color = observatory.ink(Color.White), fontSize = 15.sp, fontWeight = FontWeight.Bold)
         marks.sortedWith(compareBy({ it.season ?: 0 }, { it.episode ?: 0 }, { it.positionMs })).forEach { m ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -669,10 +679,10 @@ private fun LuxoBookmarksBlock(meta: MetaDetails) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.width(120.dp),
                 )
-                Text(m.note.ifBlank { "—" }, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text("✕", color = Color.White.copy(alpha = 0.5f), modifier = Modifier.clickable { com.nuvio.app.features.luxo.LuxoBookmarks.remove(m) }.padding(6.dp))
+                Text(m.note.ifBlank { "—" }, color = observatory.ink(Color.White).copy(alpha = 0.8f), fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text("✕", color = observatory.ink(Color.White).copy(alpha = 0.5f), modifier = Modifier.clickable { com.nuvio.app.features.luxo.LuxoBookmarks.remove(m) }.padding(6.dp))
             }
         }
-        Text("الرجوع لأي علامة يتم من قائمة المشغل ← «العلامات»", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp)
+        Text("الرجوع لأي علامة يتم من قائمة المشغل ← «العلامات»", color = observatory.ink(Color.White).copy(alpha = 0.45f), fontSize = 11.sp)
     }
 }

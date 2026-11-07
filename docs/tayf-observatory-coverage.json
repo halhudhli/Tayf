@@ -1,0 +1,670 @@
+{
+  "base": "c5b00bb75140158118ea400d2725ff246f635bd6",
+  "direction": "Tayf Observatory / مرصد طيف",
+  "routes": [
+    "TabsRoute",
+    "DetailRoute",
+    "PersonDetailRoute",
+    "EntityBrowseRoute",
+    "SettingsPageRoute",
+    "HomescreenSettingsRoute",
+    "MetaScreenSettingsRoute",
+    "ContinueWatchingSettingsRoute",
+    "PartyRoute",
+    "DownloadsRoute",
+    "DownloadShowRoute",
+    "AddonsSettingsRoute",
+    "PluginsSettingsRoute",
+    "AccountSettingsRoute",
+    "SupportersContributorsSettingsRoute",
+    "LicensesAttributionsSettingsRoute",
+    "WhatsNewSettingsRoute",
+    "ProfileEditRoute",
+    "CollectionsRoute",
+    "CollectionEditorRoute",
+    "CollectionEditorPageRoute",
+    "FolderDetailRoute",
+    "StreamRoute",
+    "CatalogRoute"
+  ],
+  "settingsPages": [
+    "Root",
+    "Account",
+    "Profile",
+    "SupportersContributors",
+    "LicensesAttributions",
+    "WhatsNew",
+    "Playback",
+    "Appearance",
+    "Streams",
+    "Advanced",
+    "DebugLogs",
+    "Notifications",
+    "Downloads",
+    "ContinueWatching",
+    "PosterCustomization",
+    "LuxoSplash",
+    "LuxoFonts",
+    "ContentDiscovery",
+    "Addons",
+    "Plugins",
+    "MediaServers",
+    "MediaServer",
+    "Homescreen",
+    "MetaScreen",
+    "Integrations",
+    "TmdbEnrichment",
+    "MdbListRatings",
+    "Omdb",
+    "Debrid",
+    "LiveTv",
+    "DiscordRpc"
+  ],
+  "entryPoints": [
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt",
+      "composables": [
+        "AddonsScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/auth/AuthScreen.kt",
+      "composables": [
+        "AuthScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/auth/ServerConnectionDialogs.kt",
+      "composables": [
+        "ServerConnectionSheet",
+        "ServerTrustDialog",
+        "OfficialServerDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt",
+      "composables": [
+        "CatalogScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/collection/CollectionEditorScreen.kt",
+      "composables": [
+        "CollectionEditorScreen",
+        "FolderEditorPage",
+        "CatalogPickerScreen",
+        "TmdbSourcePickerScreen",
+        "TraktSourcePickerScreen",
+        "GenrePickerSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/collection/CollectionManagementScreen.kt",
+      "composables": [
+        "CollectionManagementScreen",
+        "ImportDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/collection/FolderDetailScreen.kt",
+      "composables": [
+        "FolderDetailScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoCompanion.kt",
+      "composables": [
+        "LuxoCompanionSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoCompanyPage.kt",
+      "composables": [
+        "LuxoCompanyPage"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoPersonPage.kt",
+      "composables": [
+        "LuxoPersonPage"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/TmdbEntityBrowseScreen.kt",
+      "composables": [
+        "TmdbEntityBrowseScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/CommentDetailSheet.kt",
+      "composables": [
+        "CommentDetailSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailEpisodeNavigator.kt",
+      "composables": [
+        "EpisodeGoToSheet",
+        "EpisodeSortSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/EpisodeWatchedActionSheet.kt",
+      "composables": [
+        "EpisodeWatchedActionSheet",
+        "SeasonWatchedActionSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/downloads/DownloadsScreen.kt",
+      "composables": [
+        "DownloadsScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt",
+      "composables": [
+        "HomeScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryListManagementDialog.kt",
+      "composables": [
+        "LibraryListManagementDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt",
+      "composables": [
+        "LibraryScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvEpgUi.kt",
+      "composables": [
+        "LiveTvEpgGuideSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvFilterPanelRow.kt",
+      "composables": [
+        "LiveTvCategoryOptionsSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvScreen.kt",
+      "composables": [
+        "LiveTvScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoAboutWork.kt",
+      "composables": [
+        "LuxoAboutWorkDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCompare.kt",
+      "composables": [
+        "LuxoCompareDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCountdown.kt",
+      "composables": [
+        "LuxoCountdownPage"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCrashReport.kt",
+      "composables": [
+        "LuxoCrashReportDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDescribeSearch.kt",
+      "composables": [
+        "LuxoDescribeSearchDialog",
+        "LuxoImageSearchDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDetailsActions.kt",
+      "composables": [
+        "LuxoRatingSheet",
+        "LuxoAddToListSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDetailsExtras.kt",
+      "composables": [
+        "XDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDiscoveryQueue.kt",
+      "composables": [
+        "LuxoDiscoveryQueueDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFranchisePage.kt",
+      "composables": [
+        "LuxoFranchiseDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoIdeas4.kt",
+      "composables": [
+        "IDialog",
+        "LuxoSmartSourceDialog",
+        "LuxoChoiceWheelDialog",
+        "LuxoKidsDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoIdeas5.kt",
+      "composables": [
+        "LuxoEpisodeMapDialog",
+        "LuxoUnfinishedDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoIdeas7.kt",
+      "composables": [
+        "LuxoTimeBudgetDialog",
+        "LuxoAnimeSeasonDialog",
+        "LuxoWatchTogetherDialog",
+        "LuxoQuizDialog",
+        "LuxoTierListDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoListsScreen.kt",
+      "composables": [
+        "LuxoListsScreen",
+        "LuxoTitlesSheet",
+        "LuxoRenameListSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoRelease3.kt",
+      "composables": [
+        "LuxoGuessGameDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoSceneShare.kt",
+      "composables": [
+        "LuxoSceneShareDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoShareCard.kt",
+      "composables": [
+        "LuxoShareCardDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTonightPicker.kt",
+      "composables": [
+        "LuxoTonightSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTraktDoctor.kt",
+      "composables": [
+        "LuxoTraktDoctorDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTypeBrowseScreen.kt",
+      "composables": [
+        "LuxoTypeBrowseScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.kt",
+      "composables": [
+        "LuxoYoutubeDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/p2p/P2pConsentDialog.kt",
+      "composables": [
+        "P2pConsentDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/party/PartyCompanionScreen.kt",
+      "composables": [
+        "PartyCompanionScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/party/PartyDetails.kt",
+      "composables": [
+        "ConfirmDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/party/PartyScreen.kt",
+      "composables": [
+        "PartyScreen",
+        "PartyPage"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/profiles/PinEntryDialog.kt",
+      "composables": [
+        "PinEntryDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/profiles/ProfileEditScreen.kt",
+      "composables": [
+        "ProfileEditScreen",
+        "PinSetupDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/profiles/ProfileSelectionScreen.kt",
+      "composables": [
+        "ProfileSelectionScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/ratings/UserRatingSheet.kt",
+      "composables": [
+        "UserRatingSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchScreen.kt",
+      "composables": [
+        "SearchScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt",
+      "composables": [
+        "DnsProviderDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AppIconPicker.kt",
+      "composables": [
+        "AppIconPickerBottomSheet",
+        "AppIconPickerDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AppearanceSettingsPage.kt",
+      "composables": [
+        "AppearanceLanguageBottomSheet",
+        "TabBarBehaviorBottomSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AutoSkipSegmentSelectionDialog.kt",
+      "composables": [
+        "AutoSkipSegmentSelectionDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContinueWatchingSettingsPage.kt",
+      "composables": [
+        "ContinueWatchingSortModeDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DebridSettingsPage.kt",
+      "composables": [
+        "DebridStreamPreferenceDialog",
+        "DebridIntChoiceDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRpcSettingsPage.kt",
+      "composables": [
+        "DiscordLoginDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DownloadsSettingsScreen.kt",
+      "composables": [
+        "DownloadsSettingsScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LicensesAttributionsPage.kt",
+      "composables": [
+        "LicensesAttributionsSettingsScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoJournal.kt",
+      "composables": [
+        "LuxoDiaryDialog",
+        "LuxoWrappedDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/MdbListLibraryListsPicker.kt",
+      "composables": [
+        "MdbListLibraryListsBottomSheet",
+        "MdbListLibraryListsDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/NavigationBarSettingsSheet.kt",
+      "composables": [
+        "NavigationBarSettingsSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackSettingsPage.kt",
+      "composables": [
+        "SkipSecondsDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PosterCustomizationSettingsPage.kt",
+      "composables": [
+        "CardDepthFineTuneSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ProfileInsightsSettingsPage.kt",
+      "composables": [
+        "ProfileInsightCollectionSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ServerSignInSheet.kt",
+      "composables": [
+        "ServerSignInSheet"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsFullScreenPages.kt",
+      "composables": [
+        "HomescreenSettingsScreen",
+        "MetaScreenSettingsScreen",
+        "ContinueWatchingSettingsScreen",
+        "AddonsSettingsScreen",
+        "PluginsSettingsScreen",
+        "AccountSettingsScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt",
+      "composables": [
+        "SettingsScreen",
+        "MobileSettingsScreen",
+        "TabletSettingsScreen"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SimklSyncInfoDialog.kt",
+      "composables": [
+        "SimklSyncInfoDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SubtitleFontDialog.kt",
+      "composables": [
+        "SubtitleFontDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SupportersContributorsPage.kt",
+      "composables": [
+        "SupportersContributorsSettingsScreen",
+        "CommunityDetailsDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingDeviceCodeSheet.kt",
+      "composables": [
+        "TrackingDeviceCodeSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt",
+      "composables": [
+        "TrackingDisconnectDialog"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/shuffle/EpisodeShuffleSheet.kt",
+      "composables": [
+        "EpisodeShuffleSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/LuxoSplashScreen.kt",
+      "composables": [
+        "LuxoSplashScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/ProviderFilterRow.kt",
+      "composables": [
+        "StreamSourcePinSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt",
+      "composables": [
+        "StreamsScreen",
+        "StreamActionsSheet"
+      ],
+      "coverage": "custom-layout-or-surface-adaptation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/AppUpdaterBanner.kt",
+      "composables": [
+        "ReleaseNotesDialog",
+        "UnknownSourcesDialog"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/whatsnew/WhatsNewScreen.kt",
+      "composables": [
+        "WhatsNewSettingsScreen"
+      ],
+      "coverage": "scoped-theme-and-shared-controls"
+    }
+  ],
+  "protected": [
+    "**/features/player/**",
+    "**/PlayerDestination.kt",
+    "**/features/trailer/**",
+    "**/LuxoInlineVideo.kt",
+    "**/P2pPlayerOverlays.kt",
+    "**/TrailerPlayerPopup.kt"
+  ],
+  "exceptions": {
+    "colorPickers": "Actual color samples and persisted theme selections retain their intended colors; surrounding shared controls receive the new style.",
+    "artwork": "Both approved PNGs and the five-second launch timing are retained.",
+    "video": "Player and auxiliary video renderers are excluded."
+  }
+}

@@ -165,18 +165,20 @@ fun LuxoSearchExtrasRow(onVoiceText: (String) -> Unit, onOpen: (MetaPreview) -> 
 
 @Composable
 private fun ExtraChip(text: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.07f))
+            .background(observatory.ink(Color.White).copy(alpha = 0.07f))
             .border(1.dp, Brush.horizontalGradient(listOf(DAccent1.copy(alpha = 0.6f), DAccent2.copy(alpha = 0.6f))), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
-    ) { Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+    ) { Text(text, color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
 fun LuxoDescribeSearchDialog(onOpen: (MetaPreview) -> Unit, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var text by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -202,17 +204,17 @@ fun LuxoDescribeSearchDialog(onOpen: (MetaPreview) -> Unit, onDismiss: () -> Uni
                 .fillMaxWidth()
                 .heightIn(max = 720.dp)
                 .padding(16.dp)
-                .clip(RoundedCornerShape(26.dp))
-                .background(Color(0xFF14121C))
+                .clip(observatory.shape(26.dp))
+                .background(observatory.surface(Color(0xFF14121C)))
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("🔮 البحث بالوصف", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Text("يُكتب وصف القصة أو مشهد يُتذكّر، ويتم إيجاد العمل", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text("🔮 البحث بالوصف", color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text("يُكتب وصف القصة أو مشهد يُتذكّر، ويتم إيجاد العمل", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
                 }
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White)) }
             }
             OutlinedTextField(
                 value = text,
@@ -233,7 +235,7 @@ fun LuxoDescribeSearchDialog(onOpen: (MetaPreview) -> Unit, onDismiss: () -> Uni
                     .background(Brush.horizontalGradient(listOf(DAccent1, DAccent2)))
                     .clickable { run() }
                     .padding(horizontal = 22.dp, vertical = 10.dp),
-            ) { Text(if (loading) "جارٍ البحث…" else "بحث", color = Color.White, fontWeight = FontWeight.Bold) }
+            ) { Text(if (loading) "جارٍ البحث…" else "بحث", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold) }
             when {
                 loading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = DAccent1) }
                 error != null -> Text(error!!, color = Color(0xFFFFB4A9), fontSize = 13.sp)
@@ -255,18 +257,19 @@ fun LuxoDescribeSearchDialog(onOpen: (MetaPreview) -> Unit, onDismiss: () -> Uni
 
 @Composable
 private fun HitCard(hit: LuxoDescribeHit, onClick: () -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    Column(Modifier.clip(observatory.shape(14.dp)).clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
             if (hit.preview.poster != null) {
                 AsyncImage(model = hit.preview.poster, contentDescription = hit.preview.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Text(hit.preview.name, color = Color.White, modifier = Modifier.align(Alignment.Center).padding(8.dp), fontSize = 12.sp)
+                Text(hit.preview.name, color = observatory.ink(Color.White), modifier = Modifier.align(Alignment.Center).padding(8.dp), fontSize = 12.sp)
             }
         }
-        Text(hit.preview.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(hit.preview.name, color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         val sub = listOfNotNull(hit.year, if (hit.preview.type == "movie") "فيلم" else "مسلسل").joinToString(" · ")
-        Text(sub, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
-        if (hit.why.isNotBlank()) Text(hit.why, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(sub, color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 11.sp)
+        if (hit.why.isNotBlank()) Text(hit.why, color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -274,6 +277,7 @@ private fun HitCard(hit: LuxoDescribeHit, onClick: () -> Unit) {
 
 @Composable
 fun LuxoImageSearchDialog(bytes: ByteArray, mime: String, onOpen: (MetaPreview) -> Unit, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var hits by remember(bytes) { mutableStateOf<List<LuxoDescribeHit>?>(null) }
     var error by remember(bytes) { mutableStateOf<String?>(null) }
     LaunchedEffect(bytes) {
@@ -285,12 +289,12 @@ fun LuxoImageSearchDialog(bytes: ByteArray, mime: String, onOpen: (MetaPreview) 
         com.nuvio.app.features.luxo.LuxoIdleBusy()
         Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth().heightIn(max = 720.dp).padding(16.dp)
-                .clip(RoundedCornerShape(26.dp)).background(Color(0xFF14121C)).padding(18.dp),
+                .clip(observatory.shape(26.dp)).background(observatory.surface(Color(0xFF14121C))).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🖼️ البحث بصورة", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
+                Text("🖼️ البحث بصورة", color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White)) }
             }
             val list = hits
             when {

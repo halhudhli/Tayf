@@ -75,6 +75,7 @@ internal fun TabletStreamsLayout(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val streamsPanelBackdrop = rememberNuvioBackdrop()
     val tabletBackdrop = remember(background, poster) {
         background ?: poster
@@ -132,9 +133,9 @@ internal fun TabletStreamsLayout(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color.Black.copy(alpha = 0.2f),
-                                Color.Black.copy(alpha = 0.4f),
-                                Color.Black.copy(alpha = 0.6f),
+                                observatory.background(Color.Black).copy(alpha = 0.2f),
+                                observatory.background(Color.Black).copy(alpha = 0.4f),
+                                observatory.background(Color.Black).copy(alpha = 0.6f),
                             ),
                         ),
                     ),
@@ -179,17 +180,17 @@ internal fun TabletStreamsLayout(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(observatory.shape(24.dp))
                             .liquidGlassSurface(
                                 backdrop = streamsPanelBackdrop,
-                                shape = RoundedCornerShape(24.dp),
+                                shape = observatory.shape(24.dp),
                                 tint = Color.Transparent,
                                 fallback = Color.Transparent,
                                 blurRadius = 56.dp,
                                 refractionHeight = 20.dp,
                                 refractionAmount = 40.dp,
                             )
-                            .background(Color.Black.copy(alpha = 0.36f)),
+                            .background(observatory.background(Color.Black).copy(alpha = 0.36f)),
                     ) {
                         Column(
                             modifier = Modifier
@@ -254,6 +255,7 @@ private fun TabletMovieInfoPanel(
     logo: String?,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var logoLoadError by remember(logo) { mutableStateOf(false) }
     val logoUrl = logo?.takeIf { it.isNotBlank() }
 
@@ -280,7 +282,7 @@ private fun TabletMovieInfoPanel(
                     fontWeight = FontWeight.Black,
                     letterSpacing = (-0.5).sp,
                     shadow = Shadow(
-                        color = Color.Black.copy(alpha = 0.8f),
+                        color = observatory.background(Color.Black).copy(alpha = 0.8f),
                         offset = Offset(0f, 2f),
                         blurRadius = 4f,
                     ),
@@ -313,10 +315,11 @@ private fun TabletEpisodeInfoPanel(
     showTitle: String,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var logoLoadError by remember(logo) { mutableStateOf(false) }
     val logoUrl = logo?.takeIf { it.isNotBlank() }
     val textShadow = Shadow(
-        color = Color.Black,
+        color = observatory.background(Color.Black),
         offset = Offset(0f, 0f),
         blurRadius = 4f,
     )
@@ -379,6 +382,7 @@ private fun ActiveScrapersStatusBlock(
     groups: List<AddonStreamGroup>,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val activeScrapers = remember(groups) {
         groups.filter { it.isLoading }.map { it.addonName }.distinct()
     }
@@ -407,7 +411,7 @@ private fun ActiveScrapersStatusBlock(
             activeScrapers.forEach { addonName ->
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(observatory.shape(6.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 ) {

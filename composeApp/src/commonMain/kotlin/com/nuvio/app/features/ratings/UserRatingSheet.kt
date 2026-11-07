@@ -145,10 +145,11 @@ fun UserRatingPlayerOverlay(
     subtitle: String?,
     onDismiss: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.65f))
+            .background(observatory.background(Color.Black).copy(alpha = 0.65f))
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -165,7 +166,7 @@ fun UserRatingPlayerOverlay(
                     interactionSource = remember { MutableInteractionSource() },
                     onClick = {},
                 ),
-            shape = RoundedCornerShape(24.dp),
+            shape = observatory.shape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
         ) {

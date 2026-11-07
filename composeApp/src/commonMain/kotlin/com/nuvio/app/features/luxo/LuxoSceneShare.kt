@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 /** «🎬 شارك المشهد مع الترجمة»: the frame, the line on screen, the title and the Luxo mark. */
 @Composable
 fun LuxoSceneShareDialog(frame: ImageBitmap, subtitle: String, title: String, label: String, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val layer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     var line by remember { mutableStateOf(subtitle.trim()) }
@@ -59,26 +60,26 @@ fun LuxoSceneShareDialog(frame: ImageBitmap, subtitle: String, title: String, la
                         layer.record { this@drawWithContent.drawContent() }
                         drawLayer(layer)
                     }
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Color.Black),
+                    .clip(observatory.shape(22.dp))
+                    .background(observatory.background(Color.Black)),
             ) {
                 Image(bitmap = frame, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.85f)))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, observatory.background(Color.Black).copy(alpha = 0.85f)))))
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (line.isNotBlank()) {
                         Text(
                             line,
-                            color = Color.White,
+                            color = observatory.ink(Color.White),
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
-                            style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 12f)),
+                            style = TextStyle(shadow = Shadow(observatory.background(Color.Black), blurRadius = 12f)),
                         )
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            if (label.isNotBlank()) Text(label, color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
+                            Text(title, color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            if (label.isNotBlank()) Text(label, color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 11.sp)
                         }
                         Text("طيف", style = TextStyle(brush = Brush.horizontalGradient(listOf(Color(0xFF6F8FBF), Color(0xFF9DB1CF)))), fontSize = 20.sp, fontWeight = FontWeight.Black)
                     }
@@ -109,11 +110,12 @@ fun LuxoSceneShareDialog(frame: ImageBitmap, subtitle: String, title: String, la
 
 @Composable
 private fun ShareButton(text: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
             .background(Brush.horizontalGradient(listOf(Color(0xFF6F8FBF), Color(0xFF9DB1CF))))
             .clickable(onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 11.dp),
-    ) { Text(text, color = Color.White, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold) }
 }

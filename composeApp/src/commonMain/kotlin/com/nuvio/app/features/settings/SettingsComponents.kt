@@ -11,6 +11,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import com.nuvio.app.core.ui.tayfPrism
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,10 +90,7 @@ private fun SettingsCard(
 ) {
     val tokens = MaterialTheme.nuvio
     if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
-        Surface(modifier = modifier.fillMaxWidth(), color = tokens.colors.surface,
-            shape = tokens.shapes.card, border = BorderStroke(1.dp, tokens.colors.borderSubtle)) {
-            Column(content = content)
-        }
+        Column(modifier.fillMaxWidth().tayfPrism().padding(8.dp), content = content)
         return
     }
     if (com.nuvio.app.core.ui.luxoDesignOn()) {
@@ -132,6 +132,12 @@ internal fun SettingsGroup(
 
 @Composable
 internal fun SettingsGroupDivider(isTablet: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        Spacer(Modifier.height(8.dp))
+        return
+    }
+
     val tokens = MaterialTheme.nuvio
     if (com.nuvio.app.core.ui.luxoDesignOn()) {
         val accents = com.nuvio.app.core.ui.luxoAccentColors()
@@ -142,7 +148,7 @@ internal fun SettingsGroupDivider(isTablet: Boolean) {
                 .height(1.dp)
                 .background(
                     Brush.horizontalGradient(
-                        listOf(Color.Transparent, accents.first().copy(alpha = 0.22f), Color.White.copy(alpha = 0.06f), Color.Transparent),
+                        listOf(Color.Transparent, accents.first().copy(alpha = 0.22f), observatory.ink(Color.White).copy(alpha = 0.06f), Color.Transparent),
                     ),
                 ),
         )
@@ -282,6 +288,14 @@ internal fun SettingsSection(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            com.nuvio.app.core.ui.TayfSectionHeading(title, actions = actions)
+            content()
+        }
+        return
+    }
+
     val tokens = MaterialTheme.nuvio
     Column {
         Row(
@@ -341,6 +355,31 @@ internal fun SettingsNavigationRow(
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        val colors = MaterialTheme.nuvio.colors
+        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp)
+            .tayfPrism(MaterialTheme.nuvio.shapes.compactCard)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(16.dp).alpha(if (enabled) 1f else .45f),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (icon != null || iconPainter != null) {
+                Box(Modifier.size(46.dp).tayfPrism(observatory.shape(16.dp)), contentAlignment = Alignment.Center) {
+                    if (iconPainter != null) androidx.compose.foundation.Image(iconPainter, null, Modifier.size(26.dp), contentScale = ContentScale.Fit)
+                    else if (icon != null) Icon(icon, null, Modifier.size(24.dp), tint = colors.accent)
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = colors.textPrimary)
+                if (!description.isNullOrBlank()) Text(description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+            if (trailingContent != null) trailingContent.invoke(this)
+            else Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
+                Modifier.size(20.dp), tint = colors.accent.copy(alpha = .72f))
+        }
+        return
+    }
+
     val tokens = MaterialTheme.nuvio
     val iconSize = if (isTablet) 42.dp else 36.dp
     val verticalPadding = if (isTablet) 16.dp else 14.dp
@@ -446,6 +485,25 @@ internal fun SettingsSwitchRow(
     horizontalPadding: Dp = if (isTablet) 20.dp else 16.dp,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        val colors = MaterialTheme.nuvio.colors
+        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp)
+            .tayfPrism(MaterialTheme.nuvio.shapes.compactCard, if (checked) colors.accent else colors.borderDefault)
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 16.dp, vertical = 18.dp).alpha(if (enabled) 1f else .45f),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.width(3.dp).height(28.dp).clip(CircleShape).background(if (checked) colors.accent else colors.borderDefault))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                if (!description.isNullOrBlank()) Text(description, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+            }
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled,
+                colors = SwitchDefaults.colors(checkedTrackColor = colors.accent, checkedThumbColor = colors.onAccent,
+                    uncheckedTrackColor = colors.surfaceElevated, uncheckedBorderColor = colors.borderDefault))
+        }
+        return
+    }
+
     val tokens = MaterialTheme.nuvio
     val verticalPadding = if (isTablet) 16.dp else 14.dp
 

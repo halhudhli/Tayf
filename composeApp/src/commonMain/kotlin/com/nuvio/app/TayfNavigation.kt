@@ -44,7 +44,7 @@ internal fun TayfTabsDestination(
     onAddProfileRequested: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= 840.dp
+        val wide = tayfObservatoryLayout(maxWidth.value, LocalDensity.current.fontScale).useRail
         val tabActions = remember(actions, wide) { actions(wide) }
         var tonightOpen by remember { mutableStateOf(false) }
         val items = mainFloatingNavigationItems(
@@ -100,21 +100,19 @@ internal fun TayfNavigation(
 ) {
     val colors = MaterialTheme.nuvio.colors
     if (rail) {
-        Column(
-            modifier.width(104.dp).fillMaxHeight().background(colors.surface)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
-                .verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AppBrandWordmark(Modifier.height(36.dp))
-            Spacer(Modifier.height(20.dp))
+        Column(modifier.width(148.dp).fillMaxHeight().background(colors.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
+            .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TayfOrbitalMark(Modifier.size(52.dp))
+            AppBrandWordmark(Modifier.height(28.dp))
+            Spacer(Modifier.height(18.dp))
             items.forEach { TayfNavigationItem(it, rail = true, modifier = Modifier.fillMaxWidth()) }
         }
     } else {
-        BoxWithConstraints(modifier.fillMaxWidth().background(colors.surface)
-            .windowInsetsPadding(WindowInsets.navigationBars)) {
-            val itemWidth = (maxWidth / items.size.coerceAtLeast(1)).coerceIn(64.dp, 100.dp)
+        BoxWithConstraints(modifier.fillMaxWidth().background(colors.background)
+            .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 10.dp, vertical = 4.dp)) {
+            val itemWidth = ((maxWidth - 16.dp) / items.size.coerceAtLeast(1)).coerceIn(62.dp, 104.dp)
             val scroll = rememberScrollState()
             val selected = items.indexOfFirst { it.selected }.coerceAtLeast(0)
             val density = LocalDensity.current
@@ -123,10 +121,9 @@ internal fun TayfNavigation(
                 val target = with(density) { (itemWidth * selected + itemWidth / 2 - viewport / 2).roundToPx() }
                 scroll.animateScrollTo(target.coerceAtLeast(0))
             }
-            Row(
-                Modifier.align(Alignment.Center).horizontalScroll(scroll).padding(horizontal = 8.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            Row(Modifier.fillMaxWidth().tayfPrism(RoundedCornerShape(28.dp)).horizontalScroll(scroll)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 items.forEach { TayfNavigationItem(it, rail = false, modifier = Modifier.width(itemWidth)) }
             }
         }
@@ -138,30 +135,37 @@ internal fun TayfNavigation(
 private fun TayfNavigationItem(item: FloatingNavigationItem, rail: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.nuvio.colors
     val tint = if (item.selected) colors.accent else colors.textSecondary
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier.clip(shape).background(if (item.selected) colors.accent.copy(alpha = 0.12f) else Color.Transparent)
-            .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
-            .padding(horizontal = 4.dp, vertical = if (rail) 12.dp else 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+    val shape = RoundedCornerShape(20.dp)
+    val backdrop = if (item.selected) Modifier.tayfPrism(shape) else Modifier.clip(shape)
+    val hit = modifier.then(backdrop)
+        .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
+        .padding(horizontal = if (rail) 12.dp else 3.dp, vertical = if (rail) 10.dp else 6.dp)
+    val graphic: @Composable () -> Unit = {
+        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
             when {
                 item.content != null -> item.content.invoke(item.onClick, tint)
-                item.icon != null -> Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
-                item.drawable != null -> Icon(painterResource(item.drawable), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                item.icon != null -> Icon(item.icon, null, tint = tint, modifier = Modifier.size(24.dp))
+                item.drawable != null -> Icon(painterResource(item.drawable), null, tint = tint, modifier = Modifier.size(24.dp))
             }
-            if (item.badge > 0) Text(
-                text = if (item.badge > 99) "99+" else item.badge.toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onAccent,
-                modifier = Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(6.dp)).background(colors.accent).padding(horizontal = 3.dp),
-            )
+            if (item.badge > 0) Text(if (item.badge > 99) "99+" else item.badge.toString(),
+                style = MaterialTheme.typography.labelSmall, color = colors.onAccent,
+                modifier = Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(6.dp)).background(colors.accent).padding(horizontal = 3.dp))
         }
-        Text(item.label, style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
-            color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    if (rail) {
+        Row(hit.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            graphic()
+            Text(item.label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                color = tint, fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    } else {
+        Column(hit.heightIn(min = 50.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            graphic()
+            Text(item.label, style = MaterialTheme.typography.labelSmall, color = tint,
+                fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -177,7 +181,7 @@ internal fun BoxScope.TayfSettingsNavigation(
 ) {
     val items = mainFloatingNavigationItems(AppScreenTab.Settings, showLiveTv, onTabSelected, onProfileSelected, onAddProfileRequested, null)
     val density = LocalDensity.current
-    SideEffect { onStartOverlayChanged(if (wide) 104.dp else 0.dp) }
+    SideEffect { onStartOverlayChanged(if (wide) 148.dp else 0.dp) }
     TayfInterface(modifier = Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomCenter).onSizeChanged {
         onBottomOverlayChanged(if (wide) 0.dp else with(density) { it.height.toDp() })
     }) {

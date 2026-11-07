@@ -226,11 +226,12 @@ fun CommentDetailSheet(
 
 @Composable
 private fun CommentDetailChip(text: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(999.dp),
+                shape = observatory.shape(999.dp),
             )
             .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {

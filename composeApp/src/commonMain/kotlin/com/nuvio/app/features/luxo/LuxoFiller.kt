@@ -174,6 +174,7 @@ fun LuxoFillerLoader(meta: MetaDetails) {
 /** «حشو» / «مختلط» next to the episode number. */
 @Composable
 fun LuxoFillerBadge(videoId: String, textSize: TextUnit, modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val kind = LuxoFiller.kind(videoId) ?: return
     val (label, color) = when (kind) {
         LuxoFiller.Kind.Filler -> "حشو" to Color(0xFFE0565B)
@@ -181,9 +182,9 @@ fun LuxoFillerBadge(videoId: String, textSize: TextUnit, modifier: Modifier = Mo
     }
     Text(
         label,
-        color = Color.White,
+        color = observatory.ink(Color.White),
         fontSize = textSize,
         fontWeight = FontWeight.Bold,
-        modifier = modifier.clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.9f)).padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier = modifier.clip(observatory.shape(6.dp)).background(color.copy(alpha = 0.9f)).padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

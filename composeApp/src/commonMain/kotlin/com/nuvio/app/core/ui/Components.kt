@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -99,7 +100,8 @@ fun NuvioScreen(
         modifier = modifier
             .fillMaxSize()
             .background(screenBackground)
-            .luxoAurora(luxoDesignOn() && screenBackground != Color.Transparent),
+            .luxoAurora(luxoDesignOn() && screenBackground != Color.Transparent)
+            .then(if (!LocalDynamicArtworkBackgroundActive.current) Modifier.tayfObservatoryBackdrop() else Modifier),
         contentPadding = PaddingValues(
             start = horizontalPadding,
             top = topPadding ?: tokens.spacing.screenTop + statusBarTop + nuvioPlatformExtraTopPadding,
@@ -130,9 +132,7 @@ fun NuvioSurfaceCard(
 ) {
     val tokens = MaterialTheme.nuvio
     if (LocalTayfInterface.current) {
-        Surface(modifier = modifier.fillMaxWidth(), color = tokens.colors.surface, shape = tokens.shapes.card, border = androidx.compose.foundation.BorderStroke(1.dp, tokens.colors.borderSubtle)) {
-            Column(Modifier.padding(tokens.spacing.cardPadding), content = content)
-        }
+        Column(modifier.fillMaxWidth().tayfPrism().padding(tokens.spacing.cardPadding), content = content)
         return
     }
     if (luxoDesignOn()) {
@@ -168,6 +168,12 @@ fun NuvioScreenHeader(
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    if (LocalTayfInterface.current && onBack == null && !LocalUseNativeNavigation.current) {
+        val inset = topPadding ?: if (includeStatusBarPadding) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() else 0.dp
+        TayfPageIntro(title, modifier.padding(top = inset, bottom = 12.dp), actions = actions)
+        return
+    }
+
     val tokens = MaterialTheme.nuvio
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val nativeDetailNavigation = LocalUseNativeNavigation.current &&
@@ -182,6 +188,19 @@ fun NuvioScreenHeader(
             verticalAlignment = Alignment.CenterVertically,
             content = actions,
         )
+        return
+    }
+    if (LocalTayfInterface.current) {
+        Column(modifier.fillMaxWidth().padding(top = topPadding ?: if (includeStatusBarPadding) statusBarTop else 0.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (onBack != null) NuvioBackButton(onClick = onBack, buttonSize = 48.dp, shape = tokens.shapes.button)
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold, color = tokens.colors.textPrimary)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(tokens.colors.accent.copy(alpha = .52f), tokens.colors.borderSubtle, Color.Transparent))))
+        }
         return
     }
     val resolvedTopPadding = topPadding ?: if (includeStatusBarPadding) statusBarTop else NuvioTokens.Space.none
@@ -258,6 +277,15 @@ fun NuvioSectionLabel(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalTayfInterface.current) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.width(3.dp).height(20.dp).clip(CircleShape).background(MaterialTheme.nuvio.colors.accent))
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                color = MaterialTheme.nuvio.colors.textPrimary)
+        }
+        return
+    }
+
     if (luxoDesignOn()) {
         val accents = luxoAccentColors()
         Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -386,12 +414,12 @@ fun NuvioPrimaryButton(
         palette.accentBrush(alpha = tokens.opacity.disabled)
     }
     val luxoLook = luxoDesignOn()
-    val buttonShape = if (luxoLook) RoundedCornerShape(50) else tokens.shapes.button
+    val buttonShape = if (LocalTayfInterface.current) tokens.shapes.button else if (luxoLook) RoundedCornerShape(50) else tokens.shapes.button
     Button(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4)
+            .then(if (LocalTayfInterface.current) Modifier.heightIn(min = 56.dp) else Modifier.height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4))
             .then(
                 if (luxoLook && enabled && luxoGlowAmount() > 0.5f) {
                     Modifier.shadow(10.dp, buttonShape, ambientColor = luxoAccentColors().first(), spotColor = luxoAccentColors().first())
@@ -441,7 +469,7 @@ fun NuvioInputField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = if (LocalTayfInterface.current) RoundedCornerShape(14.dp) else if (luxoLook) RoundedCornerShape(50) else RoundedCornerShape(NuvioTokens.Radius.lg),
+        shape = if (LocalTayfInterface.current) tokens.shapes.compactCard else if (luxoLook) RoundedCornerShape(50) else RoundedCornerShape(NuvioTokens.Radius.lg),
         placeholder = {
             Text(
                 text = placeholder,

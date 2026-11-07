@@ -85,6 +85,12 @@ internal fun TayfStudioSplashScene(settings: SplashSettings, replayKey: Int, cos
         val frame = tayfStudioFrame(size.width, size.height, image.width, image.height, settings.logoScale)
         if (frame.width <= 0f) return@Canvas
         val t = progress.value
+        val railWidth = (size.width * .28f).coerceAtMost(200f)
+        val railY = size.height - 24f
+        val railStart = (size.width - railWidth) / 2f
+        drawLine(Color.White.copy(alpha = .09f), Offset(railStart, railY), Offset(railStart + railWidth, railY), strokeWidth = 2f)
+        drawLine(Brush.horizontalGradient(listOf(TayfPurple, TayfCyan)), Offset(railStart, railY),
+            Offset(railStart + railWidth * t.coerceIn(0f, 1f), railY), strokeWidth = 2f)
         val entrance = studioStage(t, 0f, .16f)
         val motion = studioStage(t, .06f, .20f) * (1f - studioStage(t, .82f, .96f))
         val w = image.width.toFloat()

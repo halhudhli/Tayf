@@ -35,6 +35,7 @@ expect fun LuxoYoutubeWeb(modifier: Modifier, onBackHandler: ((() -> Boolean)) -
 /** «يوتيوب»: the official site inside Tayf on tablets; the official app on TV. No key is needed. */
 @Composable
 fun LuxoYoutubeDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tv = luxoIsTv()
     var appMissing by remember { mutableStateOf(false) }
     if (tv) {
@@ -48,14 +49,14 @@ fun LuxoYoutubeDialog(onDismiss: () -> Unit) {
         onDismissRequest = { if (webBack?.invoke() != true) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF0F0F0F))) {
+        Column(Modifier.fillMaxSize().background(observatory.surface(Color(0xFF0F0F0F)))) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     lx("يوتيوب", "YouTube"),
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),

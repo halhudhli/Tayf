@@ -46,12 +46,13 @@ internal object AutoSyncSyncedSubtitle {
 /** "Auto synced" chip for the selected add-on subtitle in the subtitle panel; empty otherwise. */
 @Composable
 internal fun AutoSyncedChip(subtitleUrl: String, selected: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val syncedUrl by AutoSyncSyncedSubtitle.url.collectAsState()
     if (!selected || syncedUrl != subtitleUrl) return
 
     val tokens = MaterialTheme.nuvio
     val contentColor = tokens.colors.onAccent.copy(alpha = 0.9f)
-    val shape = RoundedCornerShape(999.dp)
+    val shape = observatory.shape(999.dp)
     Row(
         modifier = Modifier
             .clip(shape)

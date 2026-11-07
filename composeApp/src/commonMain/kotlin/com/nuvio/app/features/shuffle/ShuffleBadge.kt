@@ -17,7 +17,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ShuffleBadge(modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Icon(Icons.Default.Shuffle, contentDescription = stringResource(Res.string.shuffle_badge),
-        tint = Color.White, modifier = modifier.background(Color.Black.copy(alpha = 0.8f), CircleShape)
+        tint = observatory.ink(Color.White), modifier = modifier.background(observatory.background(Color.Black).copy(alpha = 0.8f), CircleShape)
             .padding(6.dp).size(16.dp))
 }

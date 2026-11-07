@@ -411,7 +411,7 @@ fun SettingsScreen(
 
         if (isSelectedTab || page == SettingsPage.Root) {
             pageStateHolder.SaveableStateProvider("content") {
-                if (maxWidth >= 768.dp) {
+                if (maxWidth >= 840.dp && maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale >= 650f) {
                     TabletSettingsScreen(
                         page = page,
                         scrollToTopRequests = scrollToTopRequests,

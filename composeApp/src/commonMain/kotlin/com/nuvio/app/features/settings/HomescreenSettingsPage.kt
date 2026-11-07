@@ -329,6 +329,7 @@ private fun HeroStyleOption(
     title: String,
     description: String,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val selected = selectedStyle == style
     val containerColor = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
@@ -340,7 +341,7 @@ private fun HeroStyleOption(
         modifier = modifier
             .heightIn(min = if (selected) 92.dp else 88.dp)
             .clickable { HomeCatalogSettingsRepository.setHeroStyle(style) },
-        shape = RoundedCornerShape(14.dp),
+        shape = observatory.shape(14.dp),
         color = containerColor,
     ) {
         Column(

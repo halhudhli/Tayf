@@ -463,6 +463,7 @@ private fun MobileStreamsLayout(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val streamsGlassBackdrop = rememberNuvioBackdrop()
     val streamsGlassEnabled = backgroundMode == StreamBackgroundMode.Cinematic && heroArtwork != null
     Box(modifier = modifier.fillMaxSize()) {
@@ -479,7 +480,7 @@ private fun MobileStreamsLayout(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = if (isEpisode) 0.72f else 0.62f)),
+                    .background(observatory.background(Color.Black).copy(alpha = if (isEpisode) 0.72f else 0.62f)),
             )
         }
 
@@ -599,6 +600,7 @@ internal fun ResumeBanner(
     progressFraction: Float? = null,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val resumeText = when {
         progressFraction != null && progressFraction > 0f -> stringResource(
             Res.string.streams_resume_from_percent,
@@ -613,9 +615,9 @@ internal fun ResumeBanner(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
             .ambientLiquidGlass(
-                shape = RoundedCornerShape(18.dp),
+                shape = observatory.shape(18.dp),
                 tint = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
                 fallback = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
             )
@@ -692,6 +694,7 @@ private fun EpisodeHeroBlock(
     showTitle: String,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val heroBlendColor = MaterialTheme.colorScheme.background
 
     Box(
@@ -714,7 +717,7 @@ private fun EpisodeHeroBlock(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.1f)),
+                .background(observatory.background(Color.Black).copy(alpha = 0.1f)),
         )
 
         // Gradient overlay bottom-up
@@ -726,7 +729,7 @@ private fun EpisodeHeroBlock(
                         colorStops = arrayOf(
                             0.0f to Color.Transparent,
                             0.58f to Color.Transparent,
-                            0.8f to Color.Black.copy(alpha = 0.42f),
+                            0.8f to observatory.background(Color.Black).copy(alpha = 0.42f),
                             0.93f to heroBlendColor.copy(alpha = 0.84f),
                             1.0f to heroBlendColor,
                         ),
@@ -1512,6 +1515,7 @@ internal fun StreamSearchField(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val trailingContent: (@Composable () -> Unit)? = if (query.isEmpty()) null else {
         {
             IconButton(onClick = { onQueryChange("") }) {
@@ -1541,7 +1545,7 @@ internal fun StreamSearchField(
             .clip(fieldShape)
             .ambientLiquidGlass(
                 shape = fieldShape,
-                tint = Color.White.copy(alpha = 0.05f).compositeOver(Color.Black.copy(alpha = StreamGlassTintAlpha)),
+                tint = observatory.ink(Color.White).copy(alpha = 0.05f).compositeOver(observatory.background(Color.Black).copy(alpha = StreamGlassTintAlpha)),
                 fallback = tokens.colors.surfaceCard,
                 blurRadius = 14.dp,
                 refractionHeight = 8.dp,
@@ -1564,7 +1568,7 @@ internal fun StreamSearchField(
             trailingIcon = trailingContent,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = tokens.colors.borderFocus,
-                unfocusedBorderColor = Color.White.copy(alpha = 0.12f),
+                unfocusedBorderColor = observatory.ink(Color.White).copy(alpha = 0.12f),
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,
                 cursorColor = tokens.colors.accent,

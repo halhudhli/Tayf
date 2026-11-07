@@ -1,5 +1,8 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.nuvio
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -74,13 +77,13 @@ internal fun StreamCard(
     outlined: Boolean = false,
 ) {
     val partyLabel = if (isCurrent) null else LocalStreamHighlight.current(stream)
-    val cardShape = RoundedCornerShape(14.dp)
+    val cardShape = if (com.nuvio.app.core.ui.LocalTayfInterface.current) MaterialTheme.nuvio.shapes.card else RoundedCornerShape(14.dp)
     val badgeImages = stream.badges.filter { it.imageURL.isNotBlank() }
     val hasBadges = badgeImages.isNotEmpty() || (showFileSizeBadges && stream.behaviorHints.videoSize != null)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 68.dp)
+            .heightIn(min = if (com.nuvio.app.core.ui.LocalTayfInterface.current) 92.dp else 68.dp)
             .shadow(
                 elevation = 2.dp,
                 shape = cardShape,
@@ -88,7 +91,9 @@ internal fun StreamCard(
                 spotColor = Color.Black.copy(alpha = 0.04f),
             )
             .clip(cardShape)
-            .ambientLiquidGlass(
+            .then(if (com.nuvio.app.core.ui.LocalTayfInterface.current)
+                Modifier.tayfPrism(cardShape, if (isCurrent) MaterialTheme.nuvio.colors.accent else MaterialTheme.nuvio.colors.borderDefault)
+                else Modifier.ambientLiquidGlass(
                 shape = cardShape,
                 tint = if (isCurrent) {
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -101,7 +106,7 @@ internal fun StreamCard(
                     Color.White.copy(alpha = 0.05f)
                 },
                 blurRadius = 18.dp,
-            )
+            ))
             .then(
                 if (isCurrent || outlined) {
                     Modifier.border(
@@ -118,9 +123,13 @@ internal fun StreamCard(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(14.dp),
+            .padding(if (com.nuvio.app.core.ui.LocalTayfInterface.current) 18.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+            Box(Modifier.width(3.dp).height(44.dp).background(MaterialTheme.nuvio.colors.accent, RoundedCornerShape(4.dp)))
+            Spacer(Modifier.width(14.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             if (hasBadges && badgePlacement == StreamBadgePlacement.TOP) {
                 StreamCardBadgeRow(

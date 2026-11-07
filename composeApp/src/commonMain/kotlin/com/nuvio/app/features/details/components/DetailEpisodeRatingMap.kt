@@ -143,6 +143,7 @@ fun DetailEpisodeRatingMap(
     onEpisodeLongPress: (MetaVideo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!episodeRatingsVisibility.showRatings) return
 
     val seasons: List<RatingMapSeason> = remember(meta.videos, episodeRatingsVisibility, isEpisodeWatched) {
@@ -295,7 +296,7 @@ fun DetailEpisodeRatingMap(
                         Box(
                             modifier = Modifier
                                 .size(10.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .clip(observatory.shape(3.dp))
                                 .background(tier.fill),
                         )
                         Text(
@@ -310,7 +311,7 @@ fun DetailEpisodeRatingMap(
             if (selectedCell != null) {
                 RatingMapSelectionPanel(
                     cell = selectedCell,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = observatory.shape(16.dp),
                     onPlay = { onEpisodeClick(selectedCell.video) },
                 )
             } else {
@@ -398,12 +399,13 @@ fun DetailEpisodeRatingMap(
 
 @Composable
 private fun RatingMapAverageBadge(average: Double?) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val colorScheme = MaterialTheme.colorScheme
     val tier = average?.let(::tierFor)
     Box(
         modifier = Modifier
             .width(44.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(observatory.shape(8.dp))
             .background(tier?.fill ?: colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .padding(vertical = 6.dp),
         contentAlignment = Alignment.Center,
@@ -427,8 +429,9 @@ private fun RatingMapCellView(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val colorScheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(6.dp)
+    val shape = observatory.shape(6.dp)
     val rating = cell.visibleRating
     val tier = rating?.let(::tierFor)
     val fill = tier?.fill ?: colorScheme.surfaceVariant.copy(alpha = 0.55f)
@@ -472,6 +475,7 @@ private fun RatingMapSelectionPanel(
     shape: RoundedCornerShape,
     onPlay: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val colorScheme = MaterialTheme.colorScheme
     val code = localizedSeasonEpisodeCode(cell.season, cell.episode).orEmpty()
     val title = cell.video.title.takeIf { it.isNotBlank() }
@@ -496,7 +500,7 @@ private fun RatingMapSelectionPanel(
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(observatory.shape(10.dp))
                     .background(tier.fill),
                 contentAlignment = Alignment.Center,
             ) {
@@ -530,7 +534,7 @@ private fun RatingMapSelectionPanel(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(observatory.shape(20.dp))
                 .background(colorScheme.primary)
                 .clickable(onClick = onPlay),
             contentAlignment = Alignment.Center,
@@ -551,9 +555,10 @@ private fun RatingMapHighlightChip(
     tier: RatingMapTier,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(observatory.shape(8.dp))
             .background(tier.fill.copy(alpha = 0.18f))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -563,7 +568,7 @@ private fun RatingMapHighlightChip(
         Box(
             modifier = Modifier
                 .size(8.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(observatory.shape(2.dp))
                 .background(tier.fill),
         )
         Text(

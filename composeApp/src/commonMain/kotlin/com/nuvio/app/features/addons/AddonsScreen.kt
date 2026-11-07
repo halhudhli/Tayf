@@ -248,27 +248,12 @@ private fun SectionHeader(text: String) {
 @Composable
 private fun OverviewCard(overview: AddonOverview) {
     NuvioSurfaceCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OverviewStat(
-                value = overview.totalAddons.toString(),
-                label = stringResource(Res.string.addons_overview_addons),
-                modifier = Modifier.weight(1f),
-            )
-            VerticalSeparator()
-            OverviewStat(
-                value = overview.activeAddons.toString(),
-                label = stringResource(Res.string.addons_overview_active),
-                modifier = Modifier.weight(1f),
-            )
-            VerticalSeparator()
-            OverviewStat(
-                value = overview.totalCatalogs.toString(),
-                label = stringResource(Res.string.addons_overview_catalogs),
-                modifier = Modifier.weight(1f),
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                com.nuvio.app.core.ui.TayfMetric(overview.totalAddons.toString(), stringResource(Res.string.addons_overview_addons), Modifier.weight(1f))
+                com.nuvio.app.core.ui.TayfMetric(overview.activeAddons.toString(), stringResource(Res.string.addons_overview_active), Modifier.weight(1f))
+            }
+            com.nuvio.app.core.ui.TayfMetric(overview.totalCatalogs.toString(), stringResource(Res.string.addons_overview_catalogs), Modifier.fillMaxWidth())
         }
     }
 }
@@ -611,6 +596,7 @@ private fun AddonIconBadge(
     icon: ImageVector,
     tint: Color,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val luxoLook = com.nuvio.app.core.ui.luxoDesignOn()
     val accents = com.nuvio.app.core.ui.luxoAccentColors()
     Box(
@@ -619,13 +605,13 @@ private fun AddonIconBadge(
             .then(
                 if (luxoLook) {
                     Modifier
-                        .border(1.5.dp, androidx.compose.ui.graphics.Brush.linearGradient(accents), RoundedCornerShape(22.dp))
+                        .border(1.5.dp, androidx.compose.ui.graphics.Brush.linearGradient(accents), observatory.shape(22.dp))
                         .padding(3.dp)
                 } else {
                     Modifier
                 },
             )
-            .clip(RoundedCornerShape(20.dp))
+            .clip(observatory.shape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {

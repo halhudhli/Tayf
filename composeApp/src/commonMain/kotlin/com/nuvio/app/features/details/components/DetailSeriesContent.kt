@@ -584,20 +584,21 @@ private fun SeasonViewModeToggle(
     sizing: SeriesContentSizing,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val isPosters = mode == SeasonViewMode.Posters
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(observatory.shape(8.dp))
             .ambientLiquidGlass(
-                shape = RoundedCornerShape(8.dp),
+                shape = observatory.shape(8.dp),
                 tint = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                 fallback = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
                 refractionHeight = 6.dp,
             )
             .border(
                 width = 1.dp,
-                color = Color.White.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(8.dp),
+                color = observatory.ink(Color.White).copy(alpha = 0.2f),
+                shape = observatory.shape(8.dp),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -766,6 +767,7 @@ private fun SeasonPosterButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier = Modifier
             .width(sizing.seasonPosterWidth)
@@ -786,7 +788,7 @@ private fun SeasonPosterButton(
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.primary
                     } else {
-                        Color.White.copy(alpha = 0.1f)
+                        observatory.ink(Color.White).copy(alpha = 0.1f)
                     },
                     shape = RoundedCornerShape(sizing.seasonPosterRadius),
                 ),
@@ -943,6 +945,7 @@ private fun EpisodeHorizontalCard(
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val cardShape = RoundedCornerShape(metrics.cornerRadius)
     val showsRating = episodeRatingsVisibility.showRating(isWatched)
     val tmdbRatingLabel = remember(tmdbRating, showsRating) {
@@ -1006,10 +1009,10 @@ private fun EpisodeHorizontalCard(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
                         0.42f to Color.Transparent,
-                        0.56f to Color.Black.copy(alpha = 0.20f),
-                        0.70f to Color.Black.copy(alpha = 0.45f),
-                        0.84f to Color.Black.copy(alpha = 0.68f),
-                        1f to Color.Black.copy(alpha = 0.92f),
+                        0.56f to observatory.background(Color.Black).copy(alpha = 0.20f),
+                        0.70f to observatory.background(Color.Black).copy(alpha = 0.45f),
+                        0.84f to observatory.background(Color.Black).copy(alpha = 0.68f),
+                        1f to observatory.background(Color.Black).copy(alpha = 0.92f),
                     ),
                 ),
         )
@@ -1053,7 +1056,7 @@ private fun EpisodeHorizontalCard(
                     fontWeight = FontWeight.ExtraBold,
                     lineHeight = metrics.titleLineHeight,
                 ),
-                color = Color.White,
+                color = observatory.ink(Color.White),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1066,7 +1069,7 @@ private fun EpisodeHorizontalCard(
                         fontSize = metrics.bodyTextSize,
                         lineHeight = metrics.bodyLineHeight,
                     ),
-                    color = Color.White.copy(alpha = 0.86f),
+                    color = observatory.ink(Color.White).copy(alpha = 0.86f),
                     maxLines = metrics.overviewMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1082,7 +1085,7 @@ private fun EpisodeHorizontalCard(
                         Text(
                             text = runtime,
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = metrics.metaTextSize),
-                            color = Color.White.copy(alpha = 0.78f),
+                            color = observatory.ink(Color.White).copy(alpha = 0.78f),
                             maxLines = 1,
                         )
                     }
@@ -1098,7 +1101,7 @@ private fun EpisodeHorizontalCard(
                         Text(
                             text = date,
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = metrics.metaTextSize),
-                            color = Color.White.copy(alpha = 0.78f),
+                            color = observatory.ink(Color.White).copy(alpha = 0.78f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.End,
@@ -1120,7 +1123,7 @@ private fun EpisodeHorizontalCard(
                         bottom = progressBarBottomSpacing,
                     ),
                 height = progressBarHeight,
-                trackColor = Color.Black.copy(alpha = 0.30f),
+                trackColor = observatory.background(Color.Black).copy(alpha = 0.30f),
                 fillColor = MaterialTheme.colorScheme.primary,
             )
         }
@@ -1260,10 +1263,11 @@ private fun EpisodeCodeBadge(
     backgroundAlpha: Float,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(radius))
-            .background(Color.Black.copy(alpha = backgroundAlpha))
+            .background(observatory.background(Color.Black).copy(alpha = backgroundAlpha))
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
     ) {
         Text(
@@ -1273,7 +1277,7 @@ private fun EpisodeCodeBadge(
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 0.sp,
             ),
-            color = Color.White.copy(alpha = 0.9f),
+            color = observatory.ink(Color.White).copy(alpha = 0.9f),
             maxLines = 1,
         )
     }
@@ -1407,6 +1411,7 @@ private fun EpisodeListCard(
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val matchStyle = episodeMatchStyle()
     val titleText = remember(video.title, highlightQuery, matchStyle) {
         highlightEpisodeMatches(video.title, highlightQuery, matchStyle)
@@ -1438,7 +1443,7 @@ private fun EpisodeListCard(
             )
             .border(
                 width = 1.dp,
-                color = Color.White.copy(alpha = 0.1f),
+                color = observatory.ink(Color.White).copy(alpha = 0.1f),
                 shape = cardShape,
             )
             .combinedClickable(

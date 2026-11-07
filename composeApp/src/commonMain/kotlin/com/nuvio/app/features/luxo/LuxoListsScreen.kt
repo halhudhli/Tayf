@@ -245,12 +245,13 @@ private fun LuxoSavedPoster(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(observatory.shape(14.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick),
             contentAlignment = Alignment.Center,
@@ -270,12 +271,12 @@ private fun LuxoSavedPoster(
                     text = "★ ${LuxoDateStyle.digits(badge)}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = androidx.compose.ui.graphics.observatory.ink(Color.White),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f))
+                        .clip(observatory.shape(8.dp))
+                        .background(androidx.compose.ui.graphics.observatory.background(Color.Black).copy(alpha = 0.6f))
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }

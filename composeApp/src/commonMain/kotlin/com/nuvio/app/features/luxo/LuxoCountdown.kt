@@ -182,12 +182,13 @@ internal fun LibraryItem.toPreview(): MetaPreview =
 
 @Composable
 private fun CountdownRing(days: Long, modifier: Modifier, stroke: Float = 5f) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val accents = luxoAccentColors()
     val fraction = (1f - days.coerceIn(0L, 30L) / 30f).coerceIn(0.04f, 1f)
     Canvas(modifier) {
         val inset = stroke.dp.toPx() / 2
         val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
-        drawArc(Color.White.copy(alpha = 0.10f), -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke.dp.toPx()))
+        drawArc(observatory.ink(Color.White).copy(alpha = 0.10f), -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke.dp.toPx()))
         drawArc(
             Brush.sweepGradient(accents + accents.first()),
             -90f, 360f * fraction, false, Offset(inset, inset), arcSize,
@@ -303,6 +304,7 @@ private fun rememberStripEntries(): List<StripEntry> {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun LuxoCountdownStrip(onOpen: (MetaPreview) -> Unit, modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().countdown) return
     val picks = LuxoHomeStripPicks.picks
     // TV: the world schedule only loads on Home when a world show was picked. Tablet: always, as before.
@@ -329,13 +331,13 @@ internal fun LuxoCountdownStrip(onOpen: (MetaPreview) -> Unit, modifier: Modifie
             Text(
                 lx("✎ اختيار", "✎ Choose"),
                 color = tokens.colors.textMuted,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { picking = true }.padding(6.dp),
+                modifier = Modifier.clip(observatory.shape(10.dp)).clickable { picking = true }.padding(6.dp),
             )
             Spacer(Modifier.width(6.dp))
             Text(
                 lx("الكل ‹", "All ›"),
                 color = tokens.colors.accent,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { pageOpen = true }.padding(6.dp),
+                modifier = Modifier.clip(observatory.shape(10.dp)).clickable { pageOpen = true }.padding(6.dp),
             )
         }
         if (shown.isEmpty()) {
@@ -343,7 +345,7 @@ internal fun LuxoCountdownStrip(onOpen: (MetaPreview) -> Unit, modifier: Modifie
                 lx("يتم اختيار المسلسلات من «✎ اختيار»", "Pick the shows to show here with “✎ Choose”"),
                 color = tokens.colors.textMuted,
                 fontSize = 13.sp,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { picking = true }.padding(vertical = 8.dp),
+                modifier = Modifier.clip(observatory.shape(14.dp)).clickable { picking = true }.padding(vertical = 8.dp),
             )
         } else {
             // A lazy row scrolls and flings smoothly inside the Home list (the plain scrolling row didn't).
@@ -353,7 +355,7 @@ internal fun LuxoCountdownStrip(onOpen: (MetaPreview) -> Unit, modifier: Modifie
                     Column(
                         Modifier
                             .width(104.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(observatory.shape(16.dp))
                             .combinedClickable(
                                 onClick = { entry.preview?.let(onOpen) },
                                 onLongClick = { picking = true },
@@ -396,6 +398,7 @@ internal fun LuxoCountdownStrip(onOpen: (MetaPreview) -> Unit, modifier: Modifie
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     var query by remember { mutableStateOf("") }
     val picks = LuxoHomeStripPicks.picks
@@ -449,7 +452,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(observatory.shape(14.dp))
                                 .background(if (on) tokens.colors.accent.copy(alpha = 0.14f) else Color.Transparent)
                                 .clickable {
                                     LuxoTmdbShows.remember(sh)
@@ -463,7 +466,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                                 model = sh.poster,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.05f)),
+                                modifier = Modifier.size(44.dp).clip(CircleShape).background(observatory.ink(Color.White).copy(alpha = 0.05f)),
                             )
                             Column(Modifier.weight(1f)) {
                                 Text(sh.title + (sh.year?.let { " ($it)" } ?: ""), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -483,7 +486,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(observatory.shape(14.dp))
                             .background(if (on) tokens.colors.accent.copy(alpha = 0.14f) else Color.Transparent)
                             .clickable { LuxoHomeStripPicks.toggle(entry.key) }
                             .padding(8.dp),
@@ -494,7 +497,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
                             model = luxoHighResImage(entry.poster),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.05f)),
+                            modifier = Modifier.size(44.dp).clip(CircleShape).background(observatory.ink(Color.White).copy(alpha = 0.05f)),
                         )
                         Column(Modifier.weight(1f)) {
                             Text(entry.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -517,6 +520,7 @@ private fun LuxoStripPicker(entries: List<StripEntry>, onDismiss: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val episodes = rememberUpcoming()
     val store by LuxoCountdownStore.state.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf(LuxoCountdownSections.ALL) }
@@ -568,7 +572,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                     listOf(true to lx("🌐 كل المسلسلات", "🌐 Everything airing"), false to lx("⭐ متابعاتي", "⭐ Following")).forEach { (mode, label) ->
                         Text(
                             label,
-                            color = if (worldMode == mode) Color.White else tokens.colors.textMuted,
+                            color = if (worldMode == mode) observatory.ink(Color.White) else tokens.colors.textMuted,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
@@ -590,7 +594,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                         val capped = luxoLiteMode() && d > 60
                         Text(
                             LuxoCountdownRange.label(d) + if (capped) " · 60" else "",
-                            color = if (on) Color.White else tokens.colors.textPrimary,
+                            color = if (on) observatory.ink(Color.White) else tokens.colors.textPrimary,
                             fontSize = 13.sp,
                             fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier
@@ -616,7 +620,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                         val custom = store.custom.firstOrNull { it.id == id }
                         Text(
                             text = "${sectionLabel(id, store.custom)}  $count",
-                            color = if (isOn) Color.White else tokens.colors.textPrimary,
+                            color = if (isOn) observatory.ink(Color.White) else tokens.colors.textPrimary,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
@@ -669,9 +673,9 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                                 Modifier
                                     .fillMaxWidth()
                                     .widthIn(max = 900.dp)
-                                    .clip(RoundedCornerShape(22.dp))
+                                    .clip(observatory.shape(22.dp))
                                     .background(tokens.colors.surface)
-                                    .border(1.dp, accents.first().copy(alpha = if (days <= 1) 0.45f else 0.12f), RoundedCornerShape(22.dp))
+                                    .border(1.dp, accents.first().copy(alpha = if (days <= 1) 0.45f else 0.12f), observatory.shape(22.dp))
                                     .combinedClickable(
                                         onClick = { onOpen(ep.item.toPreview()) },
                                         onLongClick = { moving = ep.item },
@@ -684,7 +688,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                                     model = luxoHighResImage(ep.imageUrl ?: ep.item.banner ?: ep.item.poster, maxBackdrop1080 = true),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.width(150.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)),
+                                    modifier = Modifier.width(150.dp).aspectRatio(16f / 9f).clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)),
                                 )
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(ep.item.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -752,7 +756,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                     Text(
                         sectionLabel(id, store.custom),
                         fontSize = 16.sp,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
+                        modifier = Modifier.fillMaxWidth().clip(observatory.shape(12.dp)).clickable {
                             LuxoCountdownStore.place(item.seriesKey(), id)
                             moving = null
                         }.padding(12.dp),
@@ -762,7 +766,7 @@ internal fun LuxoCountdownPage(onDismiss: () -> Unit, onOpen: (MetaPreview) -> U
                     lx("↺ تلقائي (حسب بلد العمل)", "↺ Automatic"),
                     fontSize = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
+                    modifier = Modifier.fillMaxWidth().clip(observatory.shape(12.dp)).clickable {
                         LuxoCountdownStore.place(item.seriesKey(), null)
                         moving = null
                     }.padding(12.dp),

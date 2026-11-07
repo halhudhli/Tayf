@@ -370,6 +370,7 @@ private fun liveCountdown(targetMs: Long, nowMs: Long): String {
 
 @Composable
 internal fun LuxoWorldCountdownContent(onOpen: (MetaPreview) -> Unit, modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val items by LuxoWorldCountdown.items.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf("ALL") }
     var now by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
@@ -401,7 +402,7 @@ internal fun LuxoWorldCountdownContent(onOpen: (MetaPreview) -> Unit, modifier: 
         ) {
             Text(
                 if (byTime) lx("🕐 حسب الوقت", "🕐 By time") else lx("🌍 حسب الدولة", "🌍 By country"),
-                color = Color.White,
+                color = observatory.ink(Color.White),
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
@@ -414,7 +415,7 @@ internal fun LuxoWorldCountdownContent(onOpen: (MetaPreview) -> Unit, modifier: 
                 val count = if (id == "ALL") list.size else grouped[id]?.size ?: 0
                 Text(
                     text = (if (id == "ALL") lx("الكل", "All") else groupLabel(id)) + "  " + LuxoDateStyle.digits("$count"),
-                    color = if (isOn) Color.White else tokens.colors.textPrimary,
+                    color = if (isOn) observatory.ink(Color.White) else tokens.colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -455,9 +456,9 @@ internal fun LuxoWorldCountdownContent(onOpen: (MetaPreview) -> Unit, modifier: 
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(observatory.shape(20.dp))
                                 .background(tokens.colors.surface)
-                                .border(1.dp, accents.first().copy(alpha = if (soon) 0.45f else 0.12f), RoundedCornerShape(20.dp))
+                                .border(1.dp, accents.first().copy(alpha = if (soon) 0.45f else 0.12f), observatory.shape(20.dp))
                                 .clickable {
                                     val id = item.imdb ?: return@clickable
                                     onOpen(MetaPreview(id = id, type = "series", name = item.title, poster = item.poster))
@@ -470,7 +471,7 @@ internal fun LuxoWorldCountdownContent(onOpen: (MetaPreview) -> Unit, modifier: 
                                 model = item.poster,
                                 contentDescription = item.title,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.width(66.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.05f)),
+                                modifier = Modifier.width(66.dp).aspectRatio(2f / 3f).clip(observatory.shape(12.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)),
                             )
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(item.title, fontWeight = FontWeight.Bold, color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)

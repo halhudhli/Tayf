@@ -1,5 +1,16 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.tayfPrism
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,8 +88,9 @@ fun DetailHero(
     onHeroTrailerError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     BoxWithConstraints(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(horizontal = if (com.nuvio.app.core.ui.LocalTayfInterface.current) 18.dp else 0.dp),
     ) {
         val heroHeight = detailHeroHeight(maxWidth, isTablet)
         val trailerAlpha by animateFloatAsState(
@@ -103,6 +115,7 @@ fun DetailHero(
             modifier = Modifier
                 .fillMaxWidth()
                 .heroStretchHeight(heroHeight, stretchPx)
+                .then(if (com.nuvio.app.core.ui.LocalTayfInterface.current) Modifier.clip(MaterialTheme.nuvio.shapes.card) else Modifier)
                 .graphicsLayer {
                     clip = true
                 },
@@ -199,7 +212,7 @@ fun DetailHero(
                         Icon(
                             imageVector = if (muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = observatory.ink(Color.White),
                             modifier = Modifier.size(muteIconSize),
                         )
                     }
@@ -225,6 +238,27 @@ fun DetailHero(
                         ),
                 )
 
+                if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        AsyncImage(meta.poster ?: meta.background, meta.name,
+                            Modifier.width(if (isTablet) 100.dp else 76.dp).aspectRatio(2f / 3f)
+                                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 6.dp)),
+                            contentScale = ContentScale.Crop)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (logoUrl != null && !logoLoadError) AsyncImage(logoUrl,
+                                stringResource(Res.string.detail_logo_content_description, meta.name),
+                                Modifier.fillMaxWidth().height(if (isTablet) 64.dp else 52.dp),
+                                alignment = Alignment.CenterStart, contentScale = ContentScale.Fit,
+                                onError = { logoLoadError = true })
+                            else Text(meta.name, style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Bold, color = MaterialTheme.nuvio.colors.textPrimary,
+                                maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            if (meta.genres.isNotEmpty()) Text(meta.genres.take(3).joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.nuvio.colors.textSecondary)
+                        }
+                    }
+                } else {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -262,6 +296,7 @@ fun DetailHero(
                             textAlign = TextAlign.Center,
                         )
                     }
+                }
                 }
             }
         }

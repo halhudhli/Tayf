@@ -70,6 +70,7 @@ fun DetailFloatingHeader(
     modifier: Modifier = Modifier,
     glassBackdrop: Backdrop? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val useNativeNavigation = LocalUseNativeNavigation.current
     val safeAreaTop = if (useNativeNavigation) {
         platformPhysicalTopInset()
@@ -176,7 +177,7 @@ fun DetailFloatingHeader(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .height(0.5.dp)
-                        .background(Color.White.copy(alpha = 0.15f)),
+                        .background(observatory.ink(Color.White).copy(alpha = 0.15f)),
                 )
             }
         }

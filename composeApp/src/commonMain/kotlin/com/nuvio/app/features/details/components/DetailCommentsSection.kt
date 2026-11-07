@@ -171,8 +171,9 @@ private fun CommentCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val colorScheme = MaterialTheme.colorScheme
-    val isAmoled = colorScheme.background == Color.Black && colorScheme.surface == Color(0xFF050505)
+    val isAmoled = colorScheme.background == observatory.background(Color.Black) && colorScheme.surface == observatory.surface(Color(0xFF050505))
     val bodyText = if (review.hasSpoilerContent) {
         stringResource(Res.string.detail_comments_spoiler_card)
     } else {
@@ -189,8 +190,8 @@ private fun CommentCard(
                 .width(cardWidth)
                 .height(cardHeight)
                 .clickable(onClick = onClick),
-            shape = RoundedCornerShape(16.dp),
-            color = if (isAmoled) Color(0xFF121212) else colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            shape = observatory.shape(16.dp),
+            color = if (isAmoled) observatory.surface(Color(0xFF121212)) else colorScheme.surfaceVariant.copy(alpha = 0.5f),
             tonalElevation = 1.dp,
         ) {
             Column(
@@ -249,11 +250,12 @@ private fun CommentCard(
 
 @Composable
 private fun CommentChip(text: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(999.dp),
+                shape = observatory.shape(999.dp),
             )
             .padding(horizontal = 10.dp, vertical = 4.dp),
     ) {
@@ -268,6 +270,7 @@ private fun CommentChip(text: String) {
 
 @Composable
 private fun LoadingCommentCard() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     BoxWithConstraints {
         val isTablet = maxWidth >= 720.dp
         val cardWidth = if (isTablet) 340.dp else 280.dp
@@ -275,7 +278,7 @@ private fun LoadingCommentCard() {
 
         Surface(
             modifier = Modifier.width(cardWidth).height(cardHeight),
-            shape = RoundedCornerShape(16.dp),
+            shape = observatory.shape(16.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(

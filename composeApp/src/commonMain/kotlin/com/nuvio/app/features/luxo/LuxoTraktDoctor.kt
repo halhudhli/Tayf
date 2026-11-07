@@ -47,6 +47,7 @@ private data class DoctorLine(val ok: Boolean?, val title: String, val detail: S
  */
 @Composable
 fun LuxoTraktDoctorDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val lines = remember { mutableStateListOf<DoctorLine>() }
     var running by remember { mutableStateOf(true) }
     var run by remember { mutableStateOf(0) }
@@ -125,33 +126,33 @@ fun LuxoTraktDoctorDialog(onDismiss: () -> Unit) {
             Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
-                .background(Color(0xFF12141C))
-                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(26.dp))
+                .clip(observatory.shape(26.dp))
+                .background(observatory.surface(Color(0xFF12141C)))
+                .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(26.dp))
                 .padding(20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("فاحص Trakt 🩺", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-            Text("يفحص مفاتيح Trakt المدمجة والاتصال. لا يعرض أي مفتاح.", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+            Text("فاحص Trakt 🩺", color = observatory.ink(Color.White), fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text("يفحص مفاتيح Trakt المدمجة والاتصال. لا يعرض أي مفتاح.", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
             lines.forEach { line ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.05f)).padding(12.dp),
+                    Modifier.fillMaxWidth().clip(observatory.shape(16.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).padding(12.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Text(when (line.ok) { true -> "✅"; false -> "❌"; null -> "ℹ️" }, fontSize = 18.sp)
                     Spacer(Modifier.size(10.dp))
                     Column {
-                        Text(line.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text(line.detail, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 20.sp)
+                        Text(line.title, color = observatory.ink(Color.White), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(line.detail, color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 20.sp)
                     }
                 }
             }
             if (running) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = observatory.ink(Color.White))
                     Spacer(Modifier.size(10.dp))
-                    Text("يتم الفحص…", color = Color.White.copy(alpha = 0.7f))
+                    Text("يتم الفحص…", color = observatory.ink(Color.White).copy(alpha = 0.7f))
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -168,11 +169,12 @@ fun LuxoTraktDoctorDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun DoctorButton(text: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
             .background(Brush.horizontalGradient(listOf(Color(0xFF6F8FBF), Color(0xFF9DB1CF))))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
-    ) { Text(text, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+    ) { Text(text, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, fontSize = 13.sp) }
 }

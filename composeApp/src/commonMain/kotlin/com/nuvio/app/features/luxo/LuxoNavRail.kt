@@ -86,6 +86,7 @@ internal fun rememberLuxoTodayEpisodeCount(enabled: Boolean): Int {
 
 @Composable
 internal fun LuxoNavBadge(count: Int, modifier: Modifier = Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (count <= 0) return
     Box(
         modifier = modifier
@@ -99,7 +100,7 @@ internal fun LuxoNavBadge(count: Int, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = if (count > 9) "9+" else count.toString(),
-            color = Color.White,
+            color = observatory.ink(Color.White),
             fontSize = 10.sp,
             lineHeight = 10.sp,
             fontWeight = FontWeight.Bold,
@@ -136,6 +137,7 @@ internal fun LuxoSideRail(
     hidden: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val accent = tokens.colors.accent
     val muted = tokens.colors.textMuted
@@ -144,7 +146,7 @@ internal fun LuxoSideRail(
     val hide by animateFloatAsState(if (hidden) 1f else 0f, tween(260), label = "rail_hide")
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val shape = RoundedCornerShape(30.dp)
+    val shape = observatory.shape(30.dp)
     val tabs = items.filter { it.content == null }
     val profile = items.firstOrNull { it.content != null }
 
@@ -166,7 +168,7 @@ internal fun LuxoSideRail(
                         listOf(tokens.colors.surface.copy(alpha = 0.92f), tokens.colors.background.copy(alpha = 0.88f)),
                     ),
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+                .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), shape)
                 .pointerInput(isRtl) {
                     var total = 0f
                     detectHorizontalDragGestures(
@@ -202,7 +204,7 @@ internal fun LuxoSideRail(
                         .fillMaxWidth()
                         .height(48.dp)
                         .luxoTvFocus(16.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(observatory.shape(16.dp))
                         .background(if (selected) accent.copy(alpha = 0.18f) else Color.Transparent)
                         .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
                         .padding(horizontal = 12.dp),

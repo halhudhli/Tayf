@@ -111,6 +111,7 @@ internal fun PartyAvatar(
     presence: PartyPresenceState? = null,
     ringColor: Color = MaterialTheme.nuvio.colors.background,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Box(modifier = modifier.size(size)) {
         Box(
@@ -122,7 +123,7 @@ internal fun PartyAvatar(
         ) {
             Text(
                 text = name.trim().take(1).uppercase(),
-                color = Color.White,
+                color = observatory.ink(Color.White),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = (size.value * 0.4f).sp),
                 fontWeight = FontWeight.SemiBold,
             )

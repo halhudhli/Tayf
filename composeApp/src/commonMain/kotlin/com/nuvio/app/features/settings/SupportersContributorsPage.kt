@@ -530,6 +530,7 @@ private fun CommunityTabRow(
     selectedTab: CommunityTab,
     onSelectTab: (CommunityTab) -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -539,14 +540,14 @@ private fun CommunityTabRow(
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(observatory.shape(999.dp))
                     .clickable { onSelectTab(tab) },
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                 } else {
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
                 },
-                shape = RoundedCornerShape(999.dp),
+                shape = observatory.shape(999.dp),
             ) {
                 Box(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -650,6 +651,7 @@ private fun DonationProgressSection(
     isLoading: Boolean,
     errorMessage: String?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val percent = progress?.progressPercent ?: 0
     val progressFraction = (percent / 100f).coerceIn(0f, 1f)
 
@@ -684,7 +686,7 @@ private fun DonationProgressSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp)),
+                    .clip(observatory.shape(999.dp)),
             )
         } else {
             LinearProgressIndicator(
@@ -692,7 +694,7 @@ private fun DonationProgressSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp)),
+                    .clip(observatory.shape(999.dp)),
             )
         }
 
@@ -718,10 +720,11 @@ private fun ContributorRow(
     contributor: CommunityContributor,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -767,10 +770,11 @@ private fun SupporterRow(
     supporter: CommunitySupporter,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

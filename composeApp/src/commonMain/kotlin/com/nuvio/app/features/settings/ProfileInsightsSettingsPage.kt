@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.tayfPrism
+
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
@@ -464,19 +466,20 @@ private fun ProfileHeaderIconButton(
     contentDescription: String,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.14f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
+            .background(observatory.ink(Color.White).copy(alpha = 0.14f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.16f), CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = Color.White,
+            tint = observatory.ink(Color.White),
             modifier = Modifier.size(18.dp),
         )
     }
@@ -532,19 +535,20 @@ private fun ProfileInsightsHeroBounded(
     onEditProfile: (() -> Unit)?,
     onSwitchProfile: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val accent = profile?.avatarColorHex?.let(::parseHexColor) ?: tokens.colors.accent
     val avatarImageUrl = remember(profile, avatarItem) {
         profile?.let { profileAvatarImageUrl(it, avatarItem) }
     }
-    val shape = RoundedCornerShape(34.dp)
+    val shape = observatory.shape(34.dp)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(320.dp)
+            .heightIn(min = 300.dp)
             .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape),
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.12f), shape),
     ) {
         if (profile != null) {
             ProfileBackgroundBackdrop(profile = profile, modifier = Modifier.matchParentSize())
@@ -554,7 +558,7 @@ private fun ProfileInsightsHeroBounded(
                     .matchParentSize()
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFF0E1727), accent.copy(alpha = 0.42f), tokens.colors.surface),
+                            listOf(observatory.surface(Color(0xFF0E1727)), accent.copy(alpha = 0.42f), tokens.colors.surface),
                         ),
                     ),
             )
@@ -564,7 +568,7 @@ private fun ProfileInsightsHeroBounded(
                 .matchParentSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.20f), Color.Black.copy(alpha = 0.88f)),
+                        colors = listOf(Color.Transparent, observatory.background(Color.Black).copy(alpha = 0.20f), observatory.background(Color.Black).copy(alpha = 0.88f)),
                         startY = 0f,
                         endY = Float.POSITIVE_INFINITY,
                     ),
@@ -599,7 +603,7 @@ private fun ProfileInsightsHeroBounded(
                 Text(
                     text = stringResource(Res.string.profile_insights_title, profileName),
                     style = MaterialTheme.typography.displaySmall,
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
@@ -636,6 +640,7 @@ private fun ProfileInsightsHeroCinematic(
     onSwitchProfile: (() -> Unit)?,
     onBack: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val accent = profile?.avatarColorHex?.let(::parseHexColor) ?: tokens.colors.accent
     val avatarImageUrl = remember(profile, avatarItem) {
@@ -675,7 +680,7 @@ private fun ProfileInsightsHeroCinematic(
                             .background(
                                 Brush.linearGradient(
                                     listOf(
-                                        Color(0xFF0E1727),
+                                        observatory.surface(Color(0xFF0E1727)),
                                         accent.copy(alpha = 0.42f),
                                         tokens.colors.surface,
                                     ),
@@ -690,8 +695,8 @@ private fun ProfileInsightsHeroCinematic(
                             Brush.verticalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    Color.Black.copy(alpha = 0.20f),
-                                    Color.Black.copy(alpha = 0.88f),
+                                    observatory.background(Color.Black).copy(alpha = 0.20f),
+                                    observatory.background(Color.Black).copy(alpha = 0.88f),
                                 ),
                                 startY = 0f,
                                 endY = Float.POSITIVE_INFINITY,
@@ -719,7 +724,7 @@ private fun ProfileInsightsHeroCinematic(
                 Text(
                     text = stringResource(Res.string.profile_insights_title, profileName),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -752,7 +757,7 @@ private fun ProfileInsightsHeroCinematic(
                 Text(
                     text = stringResource(Res.string.compose_settings_page_profile),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -799,6 +804,7 @@ private fun ProfileHeroAvatar(
     avatarBackgroundColor: Color,
     isTablet: Boolean,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val size = if (isTablet) 92.dp else 78.dp
     Box(
         modifier = Modifier
@@ -811,7 +817,7 @@ private fun ProfileHeroAvatar(
                     avatarBackgroundColor
                 },
             )
-            .border(1.5.dp, Color.White.copy(alpha = 0.28f), CircleShape),
+            .border(1.5.dp, observatory.ink(Color.White).copy(alpha = 0.28f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (!avatarImageUrl.isNullOrBlank()) {
@@ -828,7 +834,7 @@ private fun ProfileHeroAvatar(
             Text(
                 text = profileName.take(1).uppercase(),
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color.White,
+                color = observatory.ink(Color.White),
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -956,12 +962,13 @@ private fun ProfileMetricPill(
     spec: ProfileMetricPillSpec,
     onClick: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier = Modifier
             .width(ProfileMetricPillWidth)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.14f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
+            .background(observatory.ink(Color.White).copy(alpha = 0.14f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.16f), observatory.shape(18.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -971,7 +978,7 @@ private fun ProfileMetricPill(
             imageVector = spec.icon,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
-            tint = Color.White,
+            tint = observatory.ink(Color.White),
         )
         Text(
             text = spec.value,
@@ -980,14 +987,14 @@ private fun ProfileMetricPill(
                 maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
             ),
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
+            color = observatory.ink(Color.White),
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
         Text(
             text = spec.label,
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.72f),
+            color = observatory.ink(Color.White).copy(alpha = 0.72f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1105,6 +1112,7 @@ private fun ProfileInsightPosterTile(
     item: ProfileInsightPosterItem,
     onClick: ((MetaPreview) -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val unknownLabel = stringResource(Res.string.generic_unknown)
     val initialImageUrl = remember(item.id, item.imageUrl) {
@@ -1172,9 +1180,9 @@ private fun ProfileInsightPosterTile(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(15.dp))
+                .clip(observatory.shape(15.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(1.dp, tokens.colors.borderSubtle, RoundedCornerShape(15.dp)),
+                .border(1.dp, tokens.colors.borderSubtle, observatory.shape(15.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (resolvedImageUrl != null) {
@@ -1217,6 +1225,7 @@ private fun ProfileTasteCard(
     stats: ProfileInsightsStats,
     factsProgress: ProfileTitleFactsProgress? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val fallbackType = when (stats.topType) {
         "movie" -> stringResource(Res.string.profile_insights_type_movie)
@@ -1241,10 +1250,10 @@ private fun ProfileTasteCard(
                         .size(52.dp)
                         .background(
                             brush = MaterialTheme.themePalette.accentBrush(alpha = tokens.opacity.pressed),
-                            shape = RoundedCornerShape(18.dp),
+                            shape = observatory.shape(18.dp),
                         ),
                     color = Color.Transparent,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = observatory.shape(18.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -1491,6 +1500,7 @@ private fun ProfileTasteDonutLegend(
     columns: Int,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Column(
         modifier = modifier.animateContentSize(),
@@ -1505,7 +1515,7 @@ private fun ProfileTasteDonutLegend(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(observatory.shape(8.dp))
                             .then(
                                 if (slice.isOthers) Modifier.clickable(onClick = onToggleOthers) else Modifier,
                             )
@@ -1549,7 +1559,7 @@ private fun ProfileTasteDonutLegend(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(observatory.shape(12.dp))
                     .background(tokens.colors.borderSubtle.copy(alpha = 0.35f))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -1582,6 +1592,7 @@ private fun ProfileTasteDonutLegend(
 
 @Composable
 private fun ProfileTasteBalanceBar(stats: ProfileInsightsStats) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
@@ -1606,7 +1617,7 @@ private fun ProfileTasteBalanceBar(stats: ProfileInsightsStats) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
-                .clip(RoundedCornerShape(999.dp))
+                .clip(observatory.shape(999.dp))
                 .background(tokens.colors.borderSubtle),
         ) {
             val movieLeaning = stats.movieShare >= 0.5f
@@ -1661,12 +1672,13 @@ private fun ProfileTasteDnaChip(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(observatory.shape(999.dp))
             .background(MaterialTheme.themePalette.accentBrush(alpha = tokens.opacity.pressed))
-            .border(1.dp, MaterialTheme.themePalette.accentBrush(alpha = 0.22f), RoundedCornerShape(999.dp))
+            .border(1.dp, MaterialTheme.themePalette.accentBrush(alpha = 0.22f), observatory.shape(999.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -3686,6 +3698,7 @@ private fun LuxoMembershipHero(
     onSwitchProfile: (() -> Unit)?,
     onBack: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val accent = profile?.avatarColorHex?.let(::parseHexColor) ?: Color(0xFFEDCB78)
     val avatarImageUrl = remember(profile, avatarItem) { profile?.let { profileAvatarImageUrl(it, avatarItem) } }
     val nickname = rememberLuxoNickname()
@@ -3704,128 +3717,67 @@ private fun LuxoMembershipHero(
     val next = LuxoTiers.getOrNull(tierIndex + 1)
     val series = stats.completedCount + stats.ongoingSeriesCount
     val tv = com.nuvio.app.features.luxo.luxoIsTv()
-    val motion = !tv && !com.nuvio.app.features.luxo.luxoLiteMode()
+    val motion = !tv && !com.nuvio.app.features.luxo.luxoLiteMode() && com.nuvio.app.core.ui.LocalScreenActive.current
     val tilt = com.nuvio.app.features.luxo.rememberLuxoTilt(enabled = motion && com.nuvio.app.features.luxo.rememberLuxoFeatures().passTilt)
-    var time by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(motion) {
-        if (!motion) return@LaunchedEffect
-        val start = withFrameNanos { it }
-        while (true) withFrameNanos { now -> time = (now - start) / 1_000_000_000f }
-    }
-
     val card: @Composable (Modifier) -> Unit = { mod ->
-        val shape = RoundedCornerShape(28.dp)
-        Box(
-            mod
-                .aspectRatio(1.6f)
-                .graphicsLayer {
-                    rotationY = tilt.x * 10f
-                    rotationX = -tilt.y * 7f
-                    cameraDistance = 14f * density
+        Column(mod.graphicsLayer { rotationY = tilt.x * 5f; rotationX = -tilt.y * 4f; cameraDistance = 16f * density }
+            .tayfPrism(MaterialTheme.nuvio.shapes.card, Color(0xFFBDA571)).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (onBack != null) ProfileHeaderIconButton(Icons.AutoMirrored.Rounded.ArrowBack,
+                    com.nuvio.app.features.luxo.lx("رجوع", "Back"), onBack)
+                com.nuvio.app.features.splash.TayfBrandMark(Modifier.size(width = 76.dp, height = 38.dp), glow = false)
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(com.nuvio.app.features.luxo.lx("عضوية طيف", "Tayf membership"), color = MaterialTheme.nuvio.colors.accent,
+                        style = MaterialTheme.typography.labelMedium)
+                    Text(tier.name, color = MaterialTheme.nuvio.colors.textPrimary,
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
-                .clip(shape)
-                .background(Brush.linearGradient(tier.colors))
-                .border(1.dp, Color(0xFFEDCB78).copy(alpha = 0.35f), shape),
-        ) {
-            Canvas(Modifier.matchParentSize()) {
-                val w = size.width; val h = size.height
-                // Tayf spectral ribbons; the approved wordmark is drawn separately.
-                repeat(3) { band ->
-                    val base = h * (0.77f + band * 0.055f)
-                    val offset = kotlin.math.sin(time * 0.65f + band) * h * 0.025f
-                    val path = androidx.compose.ui.graphics.Path().apply {
-                        moveTo(0f, base + offset)
-                        cubicTo(w * 0.30f, base - h * 0.20f, w * 0.67f, base + h * 0.17f, w, base - h * 0.09f)
-                    }
-                    drawPath(path, Brush.linearGradient(listOf(Color(0xFFA78BFA), Color(0xFF67E8F9))),
-                        alpha = 0.45f - band * 0.09f,
-                        style = androidx.compose.ui.graphics.drawscope.Stroke((2.5f - band * 0.5f) * density))
-                }
-                repeat(18) { star ->
-                    drawCircle(Color.White.copy(alpha = 0.15f + (star % 3) * 0.07f),
-                        radius = if (star % 4 == 0) 1.3f * density else 0.7f * density,
-                        center = androidx.compose.ui.geometry.Offset(w * ((star * 37 % 97) / 100f), h * ((star * 29 % 67) / 100f)))
-                }
-                // Holographic sheen that follows the tilt.
-                val sx = w * (0.15f + 0.35f * (tilt.x + 1f)) + w * 0.12f * kotlin.math.sin(time * 0.6f)
-                drawRect(
-                    Brush.linearGradient(
-                        listOf(Color.Transparent, Color(0x47FFF6DC), Color(0x382E9AB0), Color(0x24FF78C8), Color.Transparent),
-                        start = androidx.compose.ui.geometry.Offset(sx - w * 0.3f, 0f),
-                        end = androidx.compose.ui.geometry.Offset(sx + w * 0.3f, h),
-                    ),
-                    blendMode = androidx.compose.ui.graphics.BlendMode.Screen,
-                )
             }
-            com.nuvio.app.features.splash.TayfBrandMark(
-                modifier = Modifier.align(Alignment.TopStart).padding(16.dp).size(width = 76.dp, height = 38.dp),
-                glow = false,
-            )
-            Column(Modifier.align(Alignment.TopEnd).padding(22.dp), horizontalAlignment = Alignment.End) {
-                Text("عضوية طيف", color = Color(0xFFEDCB78), fontSize = 13.sp, letterSpacing = 2.sp)
-                Text("${tier.name} ✦", color = Color.White, fontSize = if (isTablet) 30.sp else 24.sp, fontWeight = FontWeight.Black)
-            }
-            Row(
-                Modifier.align(Alignment.CenterEnd).padding(horizontal = 22.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    Text(profileName, color = Color.White, fontSize = if (isTablet) 40.sp else 30.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        listOfNotNull(since?.let { "عضو منذ $it" }, nickname).joinToString(" · "),
-                        color = Color(0xFFE6DCC0), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                ProfileHeroAvatar(profileName, avatarImageUrl, accent, avatarItem?.bgColor?.let(::parseHexColor) ?: accent, isTablet = false)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(profileName, color = MaterialTheme.nuvio.colors.textPrimary, style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(listOfNotNull(since?.let { com.nuvio.app.features.luxo.lx("عضو منذ $it", "Member since $it") }, nickname).joinToString(" · "),
+                        color = MaterialTheme.nuvio.colors.textSecondary, style = MaterialTheme.typography.bodySmall)
                 }
-                ProfileHeroAvatar(
-                    profileName = profileName,
-                    avatarImageUrl = avatarImageUrl,
-                    avatarColor = accent,
-                    avatarBackgroundColor = avatarItem?.bgColor?.let(::parseHexColor) ?: accent,
-                    isTablet = false,
-                )
             }
-            Text(
-                listOf(stats.episodesWatchedCount, stats.watchedMovieCount, series, hours).joinToString("  ·  ") { it.toString().padStart(4, '0') },
-                color = Color(0xFFFFF6DC), fontSize = if (isTablet) 15.sp else 11.sp, letterSpacing = 1.sp,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 22.dp, bottom = 16.dp),
-            )
-            Row(Modifier.align(Alignment.BottomEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                com.nuvio.app.core.ui.TayfMetric(hours.toString(), com.nuvio.app.features.luxo.lx("ساعة مشاهدة", "Watch hours"), Modifier.weight(1f))
+                com.nuvio.app.core.ui.TayfMetric(stats.watchedMovieCount.toString(), com.nuvio.app.features.luxo.lx("أفلام", "Movies"), Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (onSwitchProfile != null) ProfileHeaderIconButton(Icons.Rounded.People, stringResource(Res.string.profile_insights_switch_profile), onSwitchProfile)
                 if (onEditProfile != null) ProfileHeaderIconButton(Icons.Rounded.Edit, stringResource(Res.string.profile_insights_edit_profile), onEditProfile)
-            }
-            if (onBack != null) {
-                Box(Modifier.align(Alignment.TopStart).padding(10.dp)) {
-                    ProfileHeaderIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع", onBack)
-                }
             }
         }
     }
 
     val side: @Composable (Modifier) -> Unit = { mod ->
         Column(mod, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("إجمالي المشاهدة", color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
-            Text("$hours ساعة", color = Color.White, fontSize = if (isTablet) 38.sp else 30.sp, fontWeight = FontWeight.Black)
-            Text("نحو ${hours / 24} يوماً و${hours % 24} ساعات", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+            Text("إجمالي المشاهدة", color = MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.6f), fontSize = 15.sp)
+            Text("$hours ساعة", color = MaterialTheme.nuvio.colors.textPrimary, fontSize = if (isTablet) 38.sp else 30.sp, fontWeight = FontWeight.Black)
+            Text("نحو ${hours / 24} يوماً و${hours % 24} ساعات", color = MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.6f), fontSize = 14.sp)
             if (next != null) {
                 val f = ((hours - tier.fromHours).toFloat() / (next.fromHours - tier.fromHours)).coerceIn(0f, 1f)
-                Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.10f))) {
-                    Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(8.dp))
+                Box(Modifier.fillMaxWidth().height(10.dp).clip(observatory.shape(8.dp)).background(MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.10f))) {
+                    Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(observatory.shape(8.dp))
                         .background(Brush.horizontalGradient(listOf(Color(0xFF2E9AB0), Color(0xFFEDCB78)))))
                 }
-                Text("بقي ${next.fromHours - hours} ساعة للوصول إلى العضوية ${next.name}", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+                Text("بقي ${next.fromHours - hours} ساعة للوصول إلى العضوية ${next.name}", color = MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.6f), fontSize = 13.sp)
             } else {
                 Text("أعلى درجة عضوية 💎", color = Color(0xFFBFE0FF), fontSize = 13.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LuxoTiers.forEachIndexed { i, t ->
                     Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                            .background(if (i == tierIndex) Brush.linearGradient(listOf(Color(0xFF3A2A0E), Color(0xFF7A5A1C))) else Brush.linearGradient(listOf(Color(0xFF10131C), Color(0xFF10131C))))
+                        Modifier.weight(1f).clip(observatory.shape(12.dp))
+                            .background(if (i == tierIndex) Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.nuvio.colors.surfaceElevated)) else Brush.linearGradient(listOf(MaterialTheme.nuvio.colors.surfaceElevated, MaterialTheme.nuvio.colors.surfaceElevated)))
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text(t.name.removePrefix("ال"), color = if (i == tierIndex) Color.White else Color.White.copy(alpha = 0.45f), fontSize = 12.sp, fontWeight = if (i == tierIndex) FontWeight.Bold else FontWeight.Normal) }
+                    ) { Text(t.name.removePrefix("ال"), color = if (i == tierIndex) MaterialTheme.nuvio.colors.textPrimary else MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.45f), fontSize = 12.sp, fontWeight = if (i == tierIndex) FontWeight.Bold else FontWeight.Normal) }
                 }
             }
             val tiles = listOf(
@@ -3836,18 +3788,18 @@ private fun LuxoMembershipHero(
                 Triple(stats.libraryCount, "محفوظ", ProfileInsightCollectionKind.Library),
                 Triple(stats.upcomingCount, "قادم", ProfileInsightCollectionKind.Upcoming),
             )
-            tiles.chunked(if (isTablet) 3 else 3).forEach { row ->
+            tiles.chunked(if (isTablet) 3 else 2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { (n, label, kind) ->
                         val enabled = isCollectionAvailable(kind)
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color(0xFF10131C))
-                                .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp))
+                            Modifier.weight(1f).clip(observatory.shape(16.dp)).tayfPrism(observatory.shape(18.dp))
+                                .border(1.dp, MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.06f), observatory.shape(16.dp))
                                 .clickable(enabled = enabled) { onCollectionClick(kind) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                         ) {
-                            Text(n.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                            Text(label, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+                            Text(n.toString(), color = MaterialTheme.nuvio.colors.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                            Text(label, color = MaterialTheme.nuvio.colors.textPrimary.copy(alpha = 0.55f), fontSize = 12.sp)
                         }
                     }
                 }

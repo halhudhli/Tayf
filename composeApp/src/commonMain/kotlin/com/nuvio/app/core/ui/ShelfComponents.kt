@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.border
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -170,6 +172,7 @@ fun NuvioPosterCard(
             modifier = Modifier
                 .matchParentSize()
                 .clip(cardShape)
+                .then(if (LocalTayfInterface.current) Modifier.border(1.dp, tokens.colors.accent.copy(alpha = .24f), cardShape) else Modifier)
                 .background(tokens.colors.surface)
                 .nuvioCardDepth(
                     shape = cardShape,

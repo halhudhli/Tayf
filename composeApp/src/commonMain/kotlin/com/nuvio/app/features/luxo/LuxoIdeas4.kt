@@ -95,29 +95,32 @@ private val ijson = Json { ignoreUnknownKeys = true }
 
 @Composable
 internal fun IChip(text: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .background(observatory.ink(Color.White).copy(alpha = 0.08f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
-    ) { Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
 }
 
 @Composable
 internal fun IButton(text: String, primary: Boolean = true, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (primary) Brush.horizontalGradient(listOf(I1, I2)) else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))))
+            .background(if (primary) Brush.horizontalGradient(listOf(I1, I2)) else Brush.horizontalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.08f))))
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
-    ) { Text(text, color = Color.White, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold) }
 }
 
 @Composable
 internal fun IDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         LuxoIdleBusy()
         androidx.compose.foundation.layout.BoxWithConstraints(
@@ -125,12 +128,12 @@ internal fun IDialog(title: String, onDismiss: () -> Unit, content: @Composable 
         ) {
             Column(
                 Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(max = minOf(760.dp, maxHeight))
-                    .clip(RoundedCornerShape(26.dp)).background(IBg).padding(18.dp),
+                    .clip(observatory.shape(26.dp)).background(observatory.surface(IBg)).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                    Box(Modifier.clip(CircleShape).clickable(onClick = onDismiss).padding(8.dp)) { Text("✕", color = Color.White) }
+                    Text(title, color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                    Box(Modifier.clip(CircleShape).clickable(onClick = onDismiss).padding(8.dp)) { Text("✕", color = observatory.ink(Color.White)) }
                 }
                 content()
             }
@@ -142,6 +145,7 @@ internal fun IDialog(title: String, onDismiss: () -> Unit, content: @Composable 
 
 @Composable
 fun LuxoQuoteFinderChip(metaId: String, title: String, enTitle: String?, year: String?, mediaType: String?) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().quoteFinder) return
     var open by remember { mutableStateOf(false) }
     IChip("🔎 أين قيلت هذه العبارة؟") { open = true }
@@ -152,7 +156,7 @@ fun LuxoQuoteFinderChip(metaId: String, title: String, enTitle: String?, year: S
     val scope = rememberCoroutineScope()
     val voice = rememberLuxoVoiceInput { query = it }
     IDialog("🔎 أين قيلت هذه العبارة؟", { open = false }) {
-        Text("تُكتب العبارة كما تُتذكّر، ولو بالإنجليزية أو بمعناها التقريبي", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        Text("تُكتب العبارة كما تُتذكّر، ولو بالإنجليزية أو بمعناها التقريبي", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, placeholder = { Text("مثال: I am the one who knocks") })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IButton(if (loading) "جارٍ البحث…" else "بحث") {
@@ -175,8 +179,8 @@ fun LuxoQuoteFinderChip(metaId: String, title: String, enTitle: String?, year: S
         }
         if (loading) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = I1) }
         result?.let {
-            Text(it, color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 24.sp)
-            Text("قد لا يكون التحديد دقيقًا دائمًا.", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp)
+            Text(it, color = observatory.ink(Color.White).copy(alpha = 0.9f), fontSize = 15.sp, lineHeight = 24.sp)
+            Text("قد لا يكون التحديد دقيقًا دائمًا.", color = observatory.ink(Color.White).copy(alpha = 0.45f), fontSize = 11.sp)
         }
     }
 }
@@ -256,27 +260,28 @@ object LuxoSmartSource {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LuxoSmartSourceDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var r by remember { mutableStateOf(LuxoSmartSource.rules) }
     IDialog("🎯 المصدر الذكي", onDismiss) {
-        Text("يُرتَّب كل مصدر حسب هذه القواعد، ثم يبدأ التشغيل بأفضلها مباشرة دون قائمة المصادر.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+        Text("يُرتَّب كل مصدر حسب هذه القواعد، ثم يبدأ التشغيل بأفضلها مباشرة دون قائمة المصادر.", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 13.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("تفعيل المصدر الذكي", color = Color.White, modifier = Modifier.weight(1f))
+            Text("تفعيل المصدر الذكي", color = observatory.ink(Color.White), modifier = Modifier.weight(1f))
             androidx.compose.material3.Switch(checked = r.enabled, onCheckedChange = { r = r.copy(enabled = it) })
         }
-        Text("أدنى جودة", color = Color.White, fontWeight = FontWeight.Bold)
+        Text("أدنى جودة", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0 to "أي جودة", 720 to "720p", 1080 to "1080p", 2160 to "4K").forEach { (v, l) ->
                 androidx.compose.material3.FilterChip(selected = r.minQuality == v, onClick = { r = r.copy(minQuality = v) }, label = { Text(l) })
             }
         }
-        Text("أقصى حجم", color = Color.White, fontWeight = FontWeight.Bold)
+        Text("أقصى حجم", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0 to "دون حد", 2 to "2 GB", 5 to "5 GB", 10 to "10 GB", 20 to "20 GB").forEach { (v, l) ->
                 androidx.compose.material3.FilterChip(selected = r.maxSizeGb == v, onClick = { r = r.copy(maxSizeGb = v) }, label = { Text(l) })
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("تفضيل المصادر ذات الترجمة العربية", color = Color.White, modifier = Modifier.weight(1f))
+            Text("تفضيل المصادر ذات الترجمة العربية", color = observatory.ink(Color.White), modifier = Modifier.weight(1f))
             androidx.compose.material3.Switch(checked = r.preferArabicSubs, onCheckedChange = { r = r.copy(preferArabicSubs = it) })
         }
         OutlinedTextField(value = r.preferWords, onValueChange = { r = r.copy(preferWords = it) }, label = { Text("كلمات مفضّلة (مفصولة بفواصل)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -355,6 +360,7 @@ private data class WheelItem(val preview: MetaPreview, val year: String?)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LuxoChoiceWheelDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val picks = remember { mutableStateListOf<WheelItem>() }
     var query by remember { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<WheelItem>>(emptyList()) }
@@ -375,7 +381,7 @@ fun LuxoChoiceWheelDialog(onDismiss: () -> Unit) {
     }
     val colors = listOf(Color(0xFF3B4A63), Color(0xFF55657F), Color(0xFF2E3A4E), Color(0xFFA78BFA), Color(0xFF46546B), Color(0xFF8A9BB5), Color(0xFF394559), Color(0xFF5E7393))
     IDialog("🎡 عجلة الاختيار", onDismiss) {
-        Text("يُضاف عمل لكل فرد (حتى ثمانية)، ثم تدور العجلة وتختار.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+        Text("يُضاف عمل لكل فرد (حتى ثمانية)، ثم تدور العجلة وتختار.", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 13.sp)
         if (picks.size >= 2) {
             Box(Modifier.fillMaxWidth().aspectRatio(1.6f), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize().padding(8.dp).aspectRatio(1f).rotate(angle.value)) {
@@ -386,14 +392,14 @@ fun LuxoChoiceWheelDialog(onDismiss: () -> Unit) {
                     }
                     for (k in 0 until n) {
                         val a = ((-90f + k * sweep) * PI / 180f).toFloat()
-                        drawLine(Color(0xFF08090D), center, Offset(center.x + cos(a) * size.width / 2, center.y + sin(a) * size.height / 2), strokeWidth = 3f)
+                        drawLine(observatory.surface(Color(0xFF08090D)), center, Offset(center.x + cos(a) * size.width / 2, center.y + sin(a) * size.height / 2), strokeWidth = 3f)
                     }
-                    drawCircle(Color(0xFF08090D), radius = size.minDimension * 0.08f)
+                    drawCircle(observatory.surface(Color(0xFF08090D)), radius = size.minDimension * 0.08f)
                 }
                 // Pointer at the top.
                 Canvas(Modifier.size(28.dp).align(Alignment.TopCenter)) {
                     val p = Path().apply { moveTo(size.width / 2, size.height); lineTo(0f, 0f); lineTo(size.width, 0f); close() }
-                    drawPath(p, Color.White)
+                    drawPath(p, observatory.ink(Color.White))
                 }
             }
         }
@@ -401,17 +407,17 @@ fun LuxoChoiceWheelDialog(onDismiss: () -> Unit) {
             picks.forEachIndexed { k, it ->
                 Row(
                     Modifier.clip(RoundedCornerShape(50)).background(colors[k % colors.size]).clickable { picks.remove(it); winner = null }.padding(horizontal = 12.dp, vertical = 6.dp),
-                ) { Text("${it.preview.name} ✕", color = Color.White, fontSize = 13.sp, maxLines = 1) }
+                ) { Text("${it.preview.name} ✕", color = observatory.ink(Color.White), fontSize = 13.sp, maxLines = 1) }
             }
         }
         winner?.let { w ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.07f)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(56.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.06f))) {
+            Row(Modifier.fillMaxWidth().clip(observatory.shape(16.dp)).background(observatory.ink(Color.White).copy(alpha = 0.07f)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(56.dp).aspectRatio(2f / 3f).clip(observatory.shape(10.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                     if (w.preview.poster != null) AsyncImage(w.preview.poster, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text("وقع الاختيار على", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-                    Text(w.preview.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text("وقع الاختيار على", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text(w.preview.name, color = observatory.ink(Color.White), fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
                 IButton("فتح") { onDismiss(); LuxoOverlays.openMeta(w.preview) }
             }
@@ -434,11 +440,11 @@ fun LuxoChoiceWheelDialog(onDismiss: () -> Unit) {
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true, placeholder = { Text("إضافة عمل…") }, modifier = Modifier.fillMaxWidth())
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 220.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(hits, key = { it.preview.id }) { h ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { if (picks.none { it.preview.id == h.preview.id }) picks.add(h); query = "" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.width(34.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                    Row(Modifier.fillMaxWidth().clip(observatory.shape(10.dp)).clickable { if (picks.none { it.preview.id == h.preview.id }) picks.add(h); query = "" }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(34.dp).aspectRatio(2f / 3f).clip(observatory.shape(6.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                             if (h.preview.poster != null) AsyncImage(h.preview.poster, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         }
-                        Text(h.preview.name + (h.year?.let { " ($it)" } ?: ""), color = Color.White, modifier = Modifier.padding(start = 10.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(h.preview.name + (h.year?.let { " ($it)" } ?: ""), color = observatory.ink(Color.White), modifier = Modifier.padding(start = 10.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -485,6 +491,7 @@ object LuxoKids {
 /** Covers the details page when the kids profile is on and the title is not kid-rated. */
 @Composable
 fun LuxoKidsGate(metaId: String, tmdbId: String?, mediaType: String?, loading: Boolean = false) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val on = LuxoKids.isOn()
     if (!on || LuxoKids.isUnlocked(metaId)) return
     var allowed by remember(metaId, tmdbId) { mutableStateOf<Boolean?>(null) }
@@ -495,11 +502,11 @@ fun LuxoKidsGate(metaId: String, tmdbId: String?, mediaType: String?, loading: B
     if (allowed == true) return
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Color(0xF208090D)).clickable(enabled = true, onClick = {}), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(observatory.surface(Color(0xF208090D))).clickable(enabled = true, onClick = {}), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 420.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("🧸", fontSize = 48.sp)
-            Text(if (allowed == null) "يتم التحقق من التصنيف العمري…" else "هذا العمل غير متاح في ملف الأطفال", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
-            Text("يُفتح بإدخال رمز ملف الأطفال", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+            Text(if (allowed == null) "يتم التحقق من التصنيف العمري…" else "هذا العمل غير متاح في ملف الأطفال", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
+            Text("يُفتح بإدخال رمز ملف الأطفال", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
             OutlinedTextField(value = pin, onValueChange = { pin = it.filter(Char::isDigit).take(6); wrong = false }, singleLine = true, placeholder = { Text("الرمز") })
             if (wrong) Text("الرمز غير صحيح", color = Color(0xFFFFB4A9), fontSize = 12.sp)
             IButton("فتح") { if (LuxoKids.checkPin(pin)) LuxoKids.unlock(metaId) else wrong = true }
@@ -509,6 +516,7 @@ fun LuxoKidsGate(metaId: String, tmdbId: String?, mediaType: String?, loading: B
 
 @Composable
 fun LuxoKidsDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val on = LuxoKids.isOn()
@@ -516,7 +524,7 @@ fun LuxoKidsDialog(onDismiss: () -> Unit) {
         Text(
             if (on) "ملف الأطفال مفعّل لهذا الملف. يُوقف بإدخال الرمز." else
                 "عند التفعيل لا تُفتح في هذا الملف إلا الأعمال المصنّفة للأطفال (مثل G وPG وTV-Y وTV-G)، ويُطلب الرمز لفتح غيرها.",
-            color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, lineHeight = 20.sp,
+            color = observatory.ink(Color.White).copy(alpha = 0.75f), fontSize = 13.sp, lineHeight = 20.sp,
         )
         OutlinedTextField(value = pin, onValueChange = { pin = it.filter(Char::isDigit).take(6); error = null }, singleLine = true, placeholder = { Text(if (on) "الرمز" else "رمز جديد (4 أرقام أو أكثر)") })
         error?.let { Text(it, color = Color(0xFFFFB4A9), fontSize = 12.sp) }
