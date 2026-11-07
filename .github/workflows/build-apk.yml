@@ -27,24 +27,46 @@ jobs:
           echo "code=$(($(date +%s) - 1577836800))" >> "$GITHUB_OUTPUT"
       - name: Verify private update credential without displaying it
         env:
-          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAYF_UPDATE_TOKEN }}
         run: |
           python - <<'PY'
-          import os, urllib.request, urllib.error
+          import json, os, re, urllib.request, urllib.error, urllib.parse
           token = os.environ.get('TAIF_UPDATE_TOKEN', '')
           if not token:
-              print('::warning::TAIF_UPDATE_TOKEN is missing. APK builds will show a clear update-access error.')
-          else:
-              request = urllib.request.Request(
-                  'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/releases?per_page=1',
-                  headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
-                           'X-GitHub-Api-Version': '2022-11-28'})
-              try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      assert response.status == 200
-                  print('Private Releases read access verified; credential value was not displayed.')
-              except urllib.error.HTTPError as error:
-                  raise SystemExit('Update credential verification failed: HTTP ' + str(error.code))
+              raise SystemExit('Missing TAYF_UPDATE_TOKEN repository Secret. No token-free update build will be published.')
+          repository = os.environ['GITHUB_REPOSITORY']
+          api = 'https://api.github.com/repos/' + repository + '/releases'
+          headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
+                     'X-GitHub-Api-Version': '2022-11-28'}
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, response_headers, newurl):
+                  redirected = super().redirect_request(req, fp, code, msg, response_headers, newurl)
+                  if redirected is None:
+                      return None
+                  old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+                  if new.scheme != 'https':
+                      raise SystemExit('Refused an insecure update download redirect.')
+                  if (old.scheme, old.netloc) != (new.scheme, new.netloc):
+                      for key in list(redirected.headers) + list(redirected.unredirected_hdrs):
+                          if key.lower() == 'authorization':
+                              redirected.remove_header(key)
+                  return redirected
+          opener = urllib.request.build_opener(SafeRedirect())
+          try:
+              with opener.open(urllib.request.Request(api + '/latest', headers=headers), timeout=30) as response:
+                  release = json.load(response)
+              asset = next((item for item in release.get('assets', []) if item.get('name', '').endswith('.apk')), None)
+              if not asset or not re.fullmatch(re.escape(api) + r'/assets/[1-9][0-9]*', asset.get('url', '')):
+                  raise SystemExit('No trusted APK asset is available for the private update access check.')
+              download_headers = dict(headers, Accept='application/octet-stream', Range='bytes=0-1023')
+              with opener.open(urllib.request.Request(asset['url'], headers=download_headers), timeout=30) as response:
+                  if response.status not in (200, 206) or not response.read(1024).startswith(b'PK\x03\x04'):
+                      raise SystemExit('The private asset API did not return readable APK data.')
+              print('Private Releases metadata and APK API access verified; credential value was not displayed.')
+          except urllib.error.HTTPError as error:
+              raise SystemExit('Update credential verification failed: HTTP ' + str(error.code))
+          except (urllib.error.URLError, TimeoutError, ValueError):
+              raise SystemExit('Unable to verify private update access. No credential or signed download URL was displayed.')
           PY
       - name: Prepare an unpublished Release for verified APK uploads
         env:
@@ -89,7 +111,7 @@ jobs:
           signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
       - name: Build signed Android APK
         env:
-          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAYF_UPDATE_TOKEN }}
           TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
@@ -117,6 +139,23 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx5g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process \
             --max-workers=2 --no-daemon --no-build-cache --stacktrace
+          python - <<'PYCODE'
+          import os, zipfile
+          from pathlib import Path
+          token = os.environ.get('TAIF_UPDATE_TOKEN', '')
+          generated = Path('composeApp/build/generated/runtime-config/kotlin/com/nuvio/app/features/updater/TayfUpdateConfig.kt')
+          if not token or not generated.is_file() or ('const val TOKEN = "' + token + '"') not in generated.read_text():
+              raise SystemExit('Generated build configuration is missing the expected update credential.')
+          apks = list(Path('androidApp/build/outputs/apk/full/debug').glob('*.apk'))
+          if len(apks) != 1:
+              raise SystemExit('Expected one APK for updater configuration verification.')
+          with zipfile.ZipFile(apks[0]) as archive:
+              embedded = any(token.encode() in archive.read(item) for item in archive.infolist()
+                             if item.filename.startswith('classes') and item.filename.endswith('.dex'))
+          if not embedded:
+              raise SystemExit('Built APK does not contain the expected update credential.')
+          print('Updater credential verified in build-only generated configuration and APK; value not displayed.')
+          PYCODE
       - name: Verify certificate and upload APK directly to Releases
         env:
           GH_TOKEN: ${{ github.token }}

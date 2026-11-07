@@ -42,7 +42,7 @@ jobs:
           PREMIUMIZE_CLIENT_ID: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
           INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
           TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
-          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAYF_UPDATE_TOKEN }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
         run: |
           build_flags=(

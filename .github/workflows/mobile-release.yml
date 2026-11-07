@@ -38,7 +38,7 @@ on:
 
 env:
   TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
-  TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+  TAIF_UPDATE_TOKEN: ${{ secrets.TAYF_UPDATE_TOKEN }}
 
 permissions:
   contents: read
