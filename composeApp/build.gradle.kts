@@ -49,6 +49,9 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val mdbListApiKey: Property<String>
 
+    @get:Input
+    abstract val updateRepository: Property<String>
+
     @TaskAction
     fun generate() {
         val props = Properties()
@@ -162,12 +165,17 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
         outDir.resolve("com/nuvio/app/features/updater").apply {
             mkdirs()
-            resolve("LuxoUpdateConfig.kt").writeText(
+            resolve("LuxoUpdateConfig.kt").delete()
+            val updateRepo = updateRepository.get().trim()
+            require(System.getenv("TAIF_UPDATE_TOKEN").orEmpty().all { it.isLetterOrDigit() || it == '_' }) { "Invalid update credential format" }
+            require(Regex("[A-Za-z0-9-]+/[A-Za-z0-9][A-Za-z0-9._-]*").matches(updateRepo)) { "Invalid update repository" }
+            resolve("TayfUpdateConfig.kt").writeText(
                 """
                 |package com.nuvio.app.features.updater
                 |
-                |internal object LuxoUpdateConfig {
-                |    const val TOKEN = "${prop("LUXO_UPDATE_TOKEN", "")}"
+                |internal object TayfUpdateConfig {
+                |    const val REPOSITORY = "$updateRepo"
+                |    const val TOKEN = "${System.getenv("TAIF_UPDATE_TOKEN").orEmpty()}"
                 |}
                 """.trimMargin()
             )
@@ -282,11 +290,13 @@ val supabaseProps = Properties().apply {
     if (propsFile.exists()) propsFile.inputStream().use { load(it) }
 }
 val appVersionConfigFile = rootProject.file("iosApp/Configuration/Version.xcconfig")
-val releaseAppVersionName = providers.gradleProperty("nuvio.app.versionName").orNull
+val releaseAppVersionName = providers.gradleProperty("taif.versionName").orNull
+    ?: providers.gradleProperty("nuvio.app.versionName").orNull
     ?: readXcconfigValue(appVersionConfigFile, "MARKETING_VERSION")
     ?: error("MARKETING_VERSION is missing from ${appVersionConfigFile.path}")
 // Shared CI code prevents downgrades when switching between Android build workflows.
-val releaseAppVersionCode = providers.environmentVariable("TAYF_BUILD_VERSION_CODE").orNull?.toIntOrNull()
+val releaseAppVersionCode = providers.gradleProperty("taif.versionCode").orNull?.toIntOrNull()
+    ?: providers.environmentVariable("TAYF_BUILD_VERSION_CODE").orNull?.toIntOrNull()
     ?: providers.gradleProperty("nuvio.app.versionCode").orNull?.toIntOrNull()
     ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")
     ?.toIntOrNull()
@@ -367,8 +377,12 @@ fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
 val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generateRuntimeConfigs") {
     outputDir.set(generatedRuntimeConfigDir)
     localPropertiesFile.set(rootProject.layout.projectDirectory.file("local.properties"))
+    outputs.upToDateWhen { false }
+    outputs.doNotCacheIf("Runtime credentials must stay in the current runner") { true }
     appVersionName.set(releaseAppVersionName)
     appVersionCode.set(releaseAppVersionCode)
+    updateRepository.set(providers.environmentVariable("TAYF_UPDATE_REPOSITORY")
+        .orElse(supabaseProps.getProperty("TAYF_UPDATE_REPOSITORY", "halhudhli/Tayf")))
     supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL", "https://api.nuvio.tv"))
     supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY", "sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"))
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL", "https://api-two.nuvioapp.space"))
@@ -501,6 +515,7 @@ kotlin {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core.splashscreen)
                 implementation(libs.androidx.work.runtime)
+                implementation("androidx.tvprovider:tvprovider:1.0.0")
                 implementation(libs.androidx.biometric)
                 implementation(libs.coil.gif)
                 implementation("androidx.recyclerview:recyclerview:1.4.0")

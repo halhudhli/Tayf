@@ -3,9 +3,11 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - androidApp/build.gradle.kts
+      - androidApp/**
+      - composeApp/**
       - .github/actions/android-signing/**
       - .github/workflows/tayf-signed-apk.yml
+      - .github/scripts/VerifyTayf.java
       - docs/android-signing-certificate.sha256
   workflow_dispatch:
 permissions:
@@ -19,6 +21,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,6 +30,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
       - name: Restore stable signing key
         uses: ./.github/actions/android-signing
         with:
@@ -33,9 +39,18 @@ jobs:
       - name: Build signed Android APK
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+          PREMIUMIZE_CLIENT_ID: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
+          INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
-          LUXO_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN }}
+          TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
         run: |
           touch local.properties
           ./gradlew :androidApp:assembleFullDebug \
@@ -49,22 +64,61 @@ jobs:
         run: |
           set -euo pipefail
           tools_dir="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          expected="$(tr -d '[:space:]' < docs/android-signing-certificate.sha256)"
           found=0
           for apk in androidApp/build/outputs/apk/full/debug/*.apk; do
             [ -f "$apk" ] || continue
             found=1
-            actual="$("${tools_dir}/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-            test "$actual" = "$expected" || { echo 'APK signer does not match the permanent Tayf certificate' >&2; exit 1; }
+            java --class-path "${tools_dir}/lib/apksigner.jar" \
+              .github/scripts/VerifyTayf.java "$apk" docs/android-signing-certificate.sha256
           done
           test "$found" = 1
           echo 'APK signature verified against the permanent Tayf certificate.'
-      - uses: actions/upload-artifact@v4
+      - name: Prepare review notes
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          notes = (
+              'نسخة طيف للمراجعة، بُنيت ووُقّعت وفُحصت شهادتها على GitHub Actions.\n\n'
+              f"التزام المصدر: {os.environ['SOURCE_COMMIT']}\n\n"
+              f"البناء: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}\n\n"
+              'هذه مسودة في المستودع الخاص؛ لا تظهر كتحديث داخل التطبيق. '
+              'التحديث يعتمد على إصدار منشور في Releases للمستودع الخاص ورمز القراءة المضمن وقت البناء.\n'
+          )
+          Path('review-notes.md').write_text(notes)
+          PY
+      - name: Create private review draft without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.private')" == true ]] || {
+            echo 'This review workflow requires the private source repository.'
+            exit 1
+          }
+          review_tag="tayf-review-${GITHUB_RUN_ID}"
+          if gh release view "$review_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Review release already exists; leaving its assets unchanged.'
+            exit 0
+          fi
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/full/debug/*.apk)
+          [[ ${#apks[@]} -gt 0 ]] || { echo 'No verified APK found.'; exit 1; }
+          gh release create "$review_tag" "${apks[@]}" \
+            --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" \
+            --draft --title "طيف — نسخة مراجعة ${GITHUB_RUN_NUMBER}" \
+            --notes-file review-notes.md
+      - name: Upload optional Actions copy
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Tayf-Stable-Signed-Android
           path: androidApp/build/outputs/apk/full/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
       - name: Remove restored private key
         if: always()
         run: |

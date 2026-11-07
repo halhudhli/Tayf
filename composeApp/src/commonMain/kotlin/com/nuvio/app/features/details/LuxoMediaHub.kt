@@ -120,8 +120,13 @@ internal fun LuxoMediaHub(
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LuxoReleaseReminderChip(meta, data)
             com.nuvio.app.features.luxo.LuxoTimeLeftChip(meta.id, data.tmdbId, data.mediaType)
+            com.nuvio.app.features.luxo.LuxoEpisodeMapChip(meta.name, data.tmdbId, data.mediaType)
             com.nuvio.app.features.luxo.LuxoCharacterGuideChip(meta.id, meta.name, data.tmdbId, data.mediaType, data.englishTitle, data.year)
             com.nuvio.app.features.luxo.LuxoCompareChip(meta.name, data.tmdbId, data.mediaType)
+            com.nuvio.app.features.luxo.LuxoQuoteFinderChip(meta.id, meta.name, data.englishTitle, data.year, data.mediaType)
+            com.nuvio.app.features.luxo.LuxoAboutWorkChip(
+                com.nuvio.app.features.luxo.LuxoWork(meta.id, meta.type, meta.name, data.englishTitle, data.year, data.tmdbId, data.mediaType, meta.poster),
+            )
         }
         LuxoBookmarksBlock(meta)
         LazyRow(
@@ -553,7 +558,7 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
                             .background(Color.Black.copy(alpha = 0.5f))
                             .clickable {
                                 val img = images.getOrNull(pager.currentPage) ?: return@clickable
-                                scope.launch { saveState = com.nuvio.app.features.luxo.luxoSaveImageFromUrl(img.url("original"), "موج") }
+                                scope.launch { saveState = com.nuvio.app.features.luxo.luxoSaveImageFromUrl(img.url("original"), "طيف") }
                             }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                     )

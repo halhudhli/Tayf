@@ -129,6 +129,12 @@ fun NuvioSurfaceCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    if (LocalTayfInterface.current) {
+        Surface(modifier = modifier.fillMaxWidth(), color = tokens.colors.surface, shape = tokens.shapes.card, border = androidx.compose.foundation.BorderStroke(1.dp, tokens.colors.borderSubtle)) {
+            Column(Modifier.padding(tokens.spacing.cardPadding), content = content)
+        }
+        return
+    }
     if (luxoDesignOn()) {
         Column(
             modifier = modifier
@@ -214,7 +220,12 @@ fun NuvioScreenHeader(
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "screen_header_title",
                 ) { currentTitle ->
-                    if (luxoLook) {
+                    if (LocalTayfInterface.current) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("T A Y F", style = MaterialTheme.typography.labelSmall, color = tokens.colors.accent)
+                            Text(currentTitle, style = MaterialTheme.typography.displayLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold)
+                        }
+                    } else if (luxoLook) {
                         Column {
                             Text(
                                 text = currentTitle,
@@ -430,7 +441,7 @@ fun NuvioInputField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = if (luxoLook) RoundedCornerShape(50) else RoundedCornerShape(NuvioTokens.Radius.lg),
+        shape = if (LocalTayfInterface.current) RoundedCornerShape(14.dp) else if (luxoLook) RoundedCornerShape(50) else RoundedCornerShape(NuvioTokens.Radius.lg),
         placeholder = {
             Text(
                 text = placeholder,

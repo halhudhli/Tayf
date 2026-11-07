@@ -117,10 +117,10 @@ private fun buildBento(items: List<WatchedItem>, facts: Map<String, LuxoTitleFac
     known.forEach { (f, _) -> f.cast.forEachIndexed { i, n -> if (actorPhotos[n] == null) actorPhotos[n] = f.castPhotos.getOrNull(i) } }
     // Mood of each of the last 6 months = the most watched genre that month.
     val byMonth = items.filter { it.markedAtEpochMs > 0 }.groupBy { localMonth(it.markedAtEpochMs) }
-    val monthKeys = byMonth.keys.filter { it.isNotBlank() }.sortedWith(compareBy({ it.substringBefore('-').toInt() }, { it.substringAfter('-').toInt() })).takeLast(6)
+    val monthKeys = byMonth.keys.filter { it.isNotBlank() }.sortedWith(compareBy({ it.substringBefore('-').toIntOrNull() ?: 0 }, { it.substringAfter('-').toIntOrNull() ?: 0 })).takeLast(6)
     val months = monthKeys.map { mk ->
         val g = byMonth[mk].orEmpty().mapNotNull { facts[LuxoTasteFacts.keyOf(it)] }.flatMap { it.genres }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-        arMonths[(mk.substringAfter('-').toInt() - 1).coerceIn(0, 11)] to g
+        arMonths[((mk.substringAfter('-').toIntOrNull() ?: 1) - 1).coerceIn(0, 11)] to g
     }
     return LuxoBentoStats(
         titles = titleItems.size,
@@ -179,6 +179,18 @@ private fun nicknameOf(s: LuxoBentoStats): Pair<String, String> {
     return base to flavour
 }
 
+/** The taste-board nickname (e.g. «ذوّاق الدراما الليلي 🌙»), or null before anything is watched. */
+@Composable
+internal fun rememberLuxoNickname(): String? {
+    val watched by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsStateWithLifecycle()
+    LaunchedEffect(watched.items.size) { if (watched.items.isNotEmpty()) LuxoTasteFacts.ensure(watched.items) }
+    val facts = LuxoTasteFacts.facts.toMap()
+    val stats = remember(watched.items, facts.size) { buildBento(watched.items, facts) }
+    if (stats.titles == 0) return null
+    val (base, flavour) = nicknameOf(stats)
+    return "$base $flavour"
+}
+
 /** «ذوقي» as a Bento board: nickname, world map, watch clock, decades, favourite people, taste twin, monthly mood, share. */
 @Composable
 internal fun LuxoTasteBentoCard(isTablet: Boolean) {
@@ -196,7 +208,7 @@ internal fun LuxoTasteBentoCard(isTablet: Boolean) {
             if (LuxoTasteFacts.loading) Text("يتم تحليل السجل…", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
             Box(
                 Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(B1, B2)))
-                    .clickable { scope.launch { runCatching { layer.toImageBitmap() }.getOrNull()?.let { luxoShareImage(it, "ذوقي على موج") } } }
+                    .clickable { scope.launch { runCatching { layer.toImageBitmap() }.getOrNull()?.let { luxoShareImage(it, "ذوقي على طيف") } } }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
             ) { Text("مشاركة", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
         }
@@ -240,7 +252,7 @@ internal fun LuxoTasteBentoCard(isTablet: Boolean) {
                 MoodTile(stats, Modifier.fillMaxWidth())
                 TwinTile(stats, facts, Modifier.fillMaxWidth())
             }
-            Text("موج", color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
+            Text("طيف", color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
         }
     }
 }
@@ -476,7 +488,7 @@ private fun TwinTile(s: LuxoBentoStats, facts: Map<String, LuxoTitleFacts>, modi
                         val answer = LuxoCompanionApi.ask(key, prompt).replace("**", "").trim()
                         if (answer.isNotBlank()) { twin = answer; LuxoPrefsStorage.save("taste_twin_v1", answer) }
                     } else {
-                        twin = "يلزم ضبط مفتاح «رفيق موج»"
+                        twin = "يلزم ضبط مفتاح «رفيق طيف»"
                     }
                     loading = false
                 }

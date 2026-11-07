@@ -3,8 +3,19 @@ package com.nuvio.app.features.home.components
 import com.nuvio.app.features.watchprogress.ContinueWatchingSectionStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import androidx.compose.ui.unit.dp
 
 class HomeHeroSectionTest {
+
+    @Test
+    fun `portrait phone cards leave room for navigation and the next content row`() {
+        for ((width, height) in listOf(320 to 568, 360 to 640, 390 to 844)) {
+            val banner = cardHeroHeight(width.dp, height.dp, isTablet = false)
+            assertTrue(height - banner.value >= 200f, "No room for phone content at ${width}x$height")
+        }
+    }
+
 
     @Test
     fun `first and last indicators select adjacent pages across the loop`() {

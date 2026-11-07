@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_rate_limited">فحص التحديثات محدود مؤقتًا. جرّب بعد قليل.</string>
+    <string name="updates_source_unavailable">لم يُعثر على إصدار، أو المستودع خاص والنسخة بُنيت بدون رمز تحديث.</string>
+    <string name="updates_no_compatible_release">لا يوجد تحديث منشور يطابق نسخة التطبيق المثبتة وجهازك حتى الآن.</string>
+    <string name="updates_invalid_apk">ملف التحديث ليس حزمة أندرويد صالحة.</string>
+    <string name="updates_incompatible_package">هذا التحديث يخص معرّف تطبيق مختلفًا عن النسخة المثبتة.</string>
+    <string name="updates_wrong_signer">توقيع التحديث لا يطابق توقيع النسخة المثبتة.</string>
+    <string name="updates_older_apk">ملف التحديث ليس أحدث من النسخة المثبتة.</string>
+    <string name="updates_invalid_token">الرمز غير صالح أو منتهٍ، أو ليس له صلاحية Contents: Read.</string>
+</resources>

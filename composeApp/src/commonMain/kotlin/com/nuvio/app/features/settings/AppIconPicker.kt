@@ -2,6 +2,10 @@ package com.nuvio.app.features.settings
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.contentDescription
+import com.nuvio.app.features.splash.TayfBrandMark
+import com.nuvio.app.features.splash.TayfMidnight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -315,17 +319,15 @@ internal fun AppIconThumbnail(
     cornerRadius: Dp = 18.dp,
 ) {
     val tokens = MaterialTheme.nuvio
-    Image(
-        painter = painterResource(icon.previewResource),
-        contentDescription = contentDescription,
+    Box(
         modifier = modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(cornerRadius))
-            .border(
-                width = tokens.borders.hairline,
-                color = tokens.colors.borderSubtle,
-                shape = RoundedCornerShape(cornerRadius),
-            ),
-        contentScale = ContentScale.Fit,
-    )
+            .background(TayfMidnight)
+            .border(tokens.borders.hairline, tokens.colors.borderSubtle, RoundedCornerShape(cornerRadius))
+            .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        TayfBrandMark(Modifier.fillMaxWidth(.72f).aspectRatio(1f), accent = icon.tayfAccent)
+    }
 }

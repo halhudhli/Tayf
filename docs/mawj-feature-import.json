@@ -1,0 +1,1200 @@
+{
+  "sourceRepository": "halhudhli/Luxo",
+  "sourceCommit": "12284ba6a094c721c9e662a75ce966876852660b",
+  "baselineCommit": "f2b12c2ea6586ff54a938a1dc5e67c7d4966559d",
+  "targetRepository": "halhudhli/Tayf",
+  "targetBase": "c39932ae304e6445696f533ee3ff3e42b8307ee2",
+  "sourceWritePerformed": false,
+  "files": [
+    {
+      "path": ".github/workflows/build-apk.yml",
+      "sourceBlob": "73f0185189ed1639f5c81d0021a37b0cd786b39a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "androidApp/src/main/AndroidManifest.xml",
+      "sourceBlob": "ac38bc6ab5c93081249369dc531e1b2838d5731e",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/build.gradle.kts",
+      "sourceBlob": "692c9620c0ac6f06d2951e4595dfc21fbf73b4f0",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/AndroidDownloadScheduler.kt",
+      "sourceBlob": "a9b7f127981871b050fb4117d9a560bd90d7379b",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/AndroidDownloadSink.kt",
+      "sourceBlob": "7c5d21425bcc056d4da9d7701174b9729f7eed28",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/AndroidDownloadTransfer.kt",
+      "sourceBlob": "6ae19da31448b4ed9803332ccee91e6cec8672b0",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/LuxoSegmentedDownload.kt",
+      "sourceBlob": "4eaa2e571d047a91291fa7e25d0babae5a0adc33",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoContinueWidget.android.kt",
+      "sourceBlob": "0642ceabb85012aa825baa9d6922920c759e416e",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoDevices.android.kt",
+      "sourceBlob": "8c2d37396927a7ad987b25475a809f45b2723487",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoEvening.android.kt",
+      "sourceBlob": "40051be0fee6d17bbb194275c1e1c45b0a974a1f",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoPlatform4.android.kt",
+      "sourceBlob": "62d7593609332dfbb1870b37940485dc4132af0b",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoSpeech.android.kt",
+      "sourceBlob": "f0ab15e005a7143a379e4512d08ef20120177a30",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.android.kt",
+      "sourceBlob": "22944f770967845db699bf14f3084fb7892ec1b2",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/player/LuxoPlayerCapture.android.kt",
+      "sourceBlob": "05a08a2eb30b5783cf24c87e6e8a05994e808a6f",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-nodpi/ic_splash_logo.webp",
+      "sourceBlob": "882e8ae98ceccb70add1b70dc8e414c5728843a1",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-nodpi/ic_splash_logo_arctic_blue.webp",
+      "sourceBlob": "d4bd544297d4c21bffc133a52b41f15470a76f8c",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-nodpi/ic_splash_logo_copper.webp",
+      "sourceBlob": "893bb55fe807eda4d49d562aab5f3eb7eb090324",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-nodpi/ic_splash_logo_emerald.webp",
+      "sourceBlob": "e1ed0206e51e4b0b0bd434d8e2164ddb60aeeba1",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-nodpi/ic_splash_logo_graphite.webp",
+      "sourceBlob": "092f34e1001d227f654330fbded1348c40f96bc9",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-nodpi/ic_splash_logo_rose_gold.webp",
+      "sourceBlob": "c23290e405b825c33cb538dd7c2913a9c863c089",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/drawable-xhdpi/luxo_tv_banner.png",
+      "sourceBlob": "8631ec35ff5d448634b5a75251369e37bd7ca820",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/layout/luxo_widget_continue.xml",
+      "sourceBlob": "bb373f1fcf492323695050afb0aee7687d35163b",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher.webp",
+      "sourceBlob": "a4e2bb90e9b1621a7162214838097ba223265e08",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_arctic_blue.webp",
+      "sourceBlob": "5585c1ebb6051b0136019f3d87712762214ecbcf",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_arctic_blue_foreground.webp",
+      "sourceBlob": "b477ffd45cb0372c45384a49e1d3a73b36848cba",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_copper.webp",
+      "sourceBlob": "7c01794ddcaf6e65cb9f7495e1696d776b171129",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_copper_foreground.webp",
+      "sourceBlob": "f1c7bb4699a0a9f562c69bec465b801cf934e458",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_emerald.webp",
+      "sourceBlob": "7a1b1cfad6139f5e55ac205117b23696227b65eb",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_emerald_foreground.webp",
+      "sourceBlob": "2501cf67fc3a2349533554de8e0a27959ebc5745",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_foreground.webp",
+      "sourceBlob": "dfbfd528a8fcf125a41ab96df0cd4dd9320831a2",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_graphite.webp",
+      "sourceBlob": "c98b70f75ed91ad182982109710052c139acafe1",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_graphite_foreground.webp",
+      "sourceBlob": "c24c02951c3a7d0d546ba865cc9f52b4b894417c",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_monochrome.webp",
+      "sourceBlob": "20733e12171f4a897e4ba804e4e181b30cb2280a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_rose_gold.webp",
+      "sourceBlob": "f48ce171f44ac5228294e5a368ce4498e68365c7",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_rose_gold_foreground.webp",
+      "sourceBlob": "6b2e1c493a190fc923ec7a78ea4d8e44d7257899",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-hdpi/ic_launcher_round.webp",
+      "sourceBlob": "4b4dc626be3a24a311fad55585b5897a2b1f23cf",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher.webp",
+      "sourceBlob": "0b7227757b72f54eb36e03950ec1fb274f82269b",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_arctic_blue.webp",
+      "sourceBlob": "11dc23fdb5c43e81b95470c939cacf142121d4e4",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_arctic_blue_foreground.webp",
+      "sourceBlob": "845d0e8cd66cd3babc53cf2ddcc1a0db8b1e1a2b",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_copper.webp",
+      "sourceBlob": "508016366499c443a4315eb608d9298e4b7783ed",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_copper_foreground.webp",
+      "sourceBlob": "16f8cb43fa8047077c53dc6103a78b61ef1e8cb2",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_emerald.webp",
+      "sourceBlob": "6663b36da92fe492cc69d2ef359e1729605f6ac8",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_emerald_foreground.webp",
+      "sourceBlob": "d3eb08a76bb988638bd450a4e9608ec8cfc4ee93",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_foreground.webp",
+      "sourceBlob": "e71e1bc4513025f61d491edbfa9905a43959891b",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_graphite.webp",
+      "sourceBlob": "00d16cc785be6792c54726532488d2fd09969f88",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_graphite_foreground.webp",
+      "sourceBlob": "f57c00448f04e714e2226e84d2c77fa73c5052f4",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_monochrome.webp",
+      "sourceBlob": "0e22a65817f40f3bde990958064a9e5d98b64992",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_rose_gold.webp",
+      "sourceBlob": "0299f469e53d97a43e3dba7f7db92a6f00e193b6",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_rose_gold_foreground.webp",
+      "sourceBlob": "dd8369a9703dc31b79304d30e98528bbad4fbb34",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-mdpi/ic_launcher_round.webp",
+      "sourceBlob": "c7df13d96b679a2c2e0802f673d3a71ce6abc8bb",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher.webp",
+      "sourceBlob": "ba839834a168f42a02dd9a24e1c7c64cc4f363cc",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_arctic_blue.webp",
+      "sourceBlob": "c18630af9be32371a9e88ee9cfe9710cd0feec01",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_arctic_blue_foreground.webp",
+      "sourceBlob": "79c107e0a5a3ffd857f7546da5b1395da6023a8c",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_copper.webp",
+      "sourceBlob": "9f6ed8941353f0e118641a4ae577ac31756879f2",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_copper_foreground.webp",
+      "sourceBlob": "e26a7e79fd3764675826d1b2ecce1ca55e2992e1",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_emerald.webp",
+      "sourceBlob": "d322928e0a628d0936680a22047bcbeb2dd0b865",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_emerald_foreground.webp",
+      "sourceBlob": "ebc469abc6e1e7acafbd6937115446074d179857",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_foreground.webp",
+      "sourceBlob": "5a812b7f31f743fe567360b6511d9a619a354830",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_graphite.webp",
+      "sourceBlob": "09c92b21d8b83276cd38a22c7e866ddb4a17bcbc",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_graphite_foreground.webp",
+      "sourceBlob": "720968e4e6cc3762b75684c86bf71735992e3d57",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_monochrome.webp",
+      "sourceBlob": "7723563a984bf60dd9364b7fe4c59df95c8daa42",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_rose_gold.webp",
+      "sourceBlob": "73674db0a46bdebfd541557618f7f2c3b1171587",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_rose_gold_foreground.webp",
+      "sourceBlob": "fed6b9b18330e5a6a0cc714b579186b3e5a0d723",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xhdpi/ic_launcher_round.webp",
+      "sourceBlob": "cecf814aa4069d042837c3728544ec0fe68cbbba",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher.webp",
+      "sourceBlob": "9591dfb74040812d8842ad146b310601e6027406",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_arctic_blue.webp",
+      "sourceBlob": "3bbe4d0493908088d16e4873b1c278980ab30866",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_arctic_blue_foreground.webp",
+      "sourceBlob": "60a87401575b537c87fa0b552a6b2b8df95fd071",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_copper.webp",
+      "sourceBlob": "c4e9bd3da386e0b8bda4db1bf87a22cd78519d3b",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_copper_foreground.webp",
+      "sourceBlob": "aed3be83490970f2f8f497c9c97f5b1af919297a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_emerald.webp",
+      "sourceBlob": "b96bbc42265f38548e8260ce9ef9f43a9c94337f",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_emerald_foreground.webp",
+      "sourceBlob": "8aaefa533bb32dc7c124ded0c2b4091f6651b9cb",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_foreground.webp",
+      "sourceBlob": "625ff9f5541570e1677609e52c1adff821368226",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_graphite.webp",
+      "sourceBlob": "2dfb7ba744cd71de798b75e37d4bdfa27f00a6b2",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_graphite_foreground.webp",
+      "sourceBlob": "bced4f10e5c87ac3e8962185d752bcf07048b755",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_monochrome.webp",
+      "sourceBlob": "ea56a6aef8e4a2d56d4d3eb82ed9369a0f408e3c",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_rose_gold.webp",
+      "sourceBlob": "4f7b0caa5a6f31184db8a8ee350d3ff5929b5e98",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_rose_gold_foreground.webp",
+      "sourceBlob": "7cc182ab52e20d0251eb1c38e146afa632115c42",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxhdpi/ic_launcher_round.webp",
+      "sourceBlob": "76d3877514939cf24ec535d006175b3354921ae7",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "sourceBlob": "4e22ba1e6f93f5b0092d67d1f7cb223ce8959278",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_arctic_blue.webp",
+      "sourceBlob": "48a9d42aa2203b714d055014c16f59a59ca5440a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_arctic_blue_foreground.webp",
+      "sourceBlob": "b6cd9167a79c5c634dca4b64b123e8d29d7ec35a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_copper.webp",
+      "sourceBlob": "f7eb0033fd02bc0a91b5d2167eab6d692dc220a6",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_copper_foreground.webp",
+      "sourceBlob": "07ccc26dbb53e3c7ad92375aa0b10f2cae118882",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_emerald.webp",
+      "sourceBlob": "cc5a23c4d7aaa0e98c84186cf0c085f76c6b3f07",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_emerald_foreground.webp",
+      "sourceBlob": "28168dc45053c5484b4510c9b22c7a5d5041f27f",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_foreground.webp",
+      "sourceBlob": "06954245ff00c01021d3ea8594b4d9f62f065f1f",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_graphite.webp",
+      "sourceBlob": "9ef5a5323b5ac931205214b7b59f160abe802512",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_graphite_foreground.webp",
+      "sourceBlob": "0539b91e810fb3a70f3752e8ade25fcec42d66e2",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_monochrome.webp",
+      "sourceBlob": "a6344a70510c1dd7a91a2f33ab10603258a0424a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_rose_gold.webp",
+      "sourceBlob": "59ee59405311e51d7c8f9cd107e89f53b04572ae",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_rose_gold_foreground.webp",
+      "sourceBlob": "f8e31225d3806b9d1909a710df420412e15392b5",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/androidMain/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+      "sourceBlob": "74a2027d33b95a2c58d7d9201f1e9eec277d99a8",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_icon_arctic_blue.png",
+      "sourceBlob": "3147621c2c1f2f49a51aa10fc419d4f22ecd274f",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_icon_copper.png",
+      "sourceBlob": "7ccc8ee3fe56877a5c7de2005ffa28f22d610151",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_icon_emerald.png",
+      "sourceBlob": "277708f5ab52a382d29db793b6d268236035d323",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_icon_graphite.png",
+      "sourceBlob": "ab329b2e28f54017e9d4927b4bfef605d5388af0",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_icon_original.png",
+      "sourceBlob": "072fb9bb1951ffa3ec9849c8a4b683d05500aa0b",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_icon_rose_gold.png",
+      "sourceBlob": "3761cf4837421c534a222ddf1f2ffeae0ac8b8f3",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark.png",
+      "sourceBlob": "ec510afda34c55e568f9276afadf5709bfe9b225",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_arctic_blue.png",
+      "sourceBlob": "23a7c92eb5bab1da90bf1d7cae866e53fecfca61",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_copper.png",
+      "sourceBlob": "7790e0d98272dc2e4d978ec286e3176273717b21",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_emerald.png",
+      "sourceBlob": "efeec4047cce340a50f0a0da39387870d548fd85",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_gold.png",
+      "sourceBlob": "ec510afda34c55e568f9276afadf5709bfe9b225",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_graphite.png",
+      "sourceBlob": "933aa19b6db59d811960c56c9547cd761705a955",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_original.png",
+      "sourceBlob": "ec510afda34c55e568f9276afadf5709bfe9b225",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/drawable/app_logo_wordmark_rose_gold.png",
+      "sourceBlob": "4d2754d8701de01c9691992a37726f69a325f9e9",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/AppGate.kt",
+      "sourceBlob": "4fca1d6ad91270cdcd02e24d9d4a406a12b40bc7",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/AppIntroContent.kt",
+      "sourceBlob": "f965c837fc5ece5ffcf07f5841ab24626651d697",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoCompanion.kt",
+      "sourceBlob": "c00ff3a794453765f708b3326504834c1123b773",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoKidsGateFor.kt",
+      "sourceBlob": "ffcad4a7ebfdcd5874c8ea8fd7c477af4e3b1681",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoMediaHub.kt",
+      "sourceBlob": "0562151a6182716ab4dcdd5b4b7fb2c6aa2a0663",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt",
+      "sourceBlob": "3d30089a651e01d5a73d6f667f9303b70412b56a",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt",
+      "sourceBlob": "089c20deae30a9dac0b08edd91da00d8fb910d5e",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoAboutWork.kt",
+      "sourceBlob": "4f05c6248aaec97f5ec23d9c4c6db5f7a5384ce1",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoContinueWidget.kt",
+      "sourceBlob": "a6505086bbb12970572d97149949560f338d61a8",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCountdown.kt",
+      "sourceBlob": "96596453fdfca0d7b351b4f14ced6e123d51d92d",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCountdownSearch.kt",
+      "sourceBlob": "f0ffd4b977184c5ed6f0b03aecf56e542465e54d",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCrashReport.kt",
+      "sourceBlob": "1eaa0708eda71c36aaa040f9face8d871a1be95b",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDescribeSearch.kt",
+      "sourceBlob": "6c964329c50d9465c9d0a55dd2b81d9b1ecda2b0",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDevices.kt",
+      "sourceBlob": "8633169092babea30920b574715b07c4c668f819",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDiscoveryQueue.kt",
+      "sourceBlob": "b4904071ccdfe1543cadf6a8074bc565ea0f1d4a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoEvening.kt",
+      "sourceBlob": "c04373aea1d8df72ad47d9bbf129dc2ecffbaff0",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFeatures.kt",
+      "sourceBlob": "9584829273381e5ddcb7d8d46136a48a7c6eaf24",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFiller.kt",
+      "sourceBlob": "ad0f36be64a4f232fd9e9432e4640eb04e36f5b2",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFranchiseData.kt",
+      "sourceBlob": "03db949e1e0700e81d46ca68919e9a2420dd1f59",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFranchisePage.kt",
+      "sourceBlob": "049da3bc1e4f81ecdfa50092e95f8dd2157e68a8",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoGeminiKey.kt",
+      "sourceBlob": "e1ed95b9698065d4d76f781912b130591364595e",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoIdeas4.kt",
+      "sourceBlob": "f189e3ce479de41584b2e099600b1ebf6d522d69",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoIdeas5.kt",
+      "sourceBlob": "402d57c524f72e37573b717180621bae31722320",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoIdeas7.kt",
+      "sourceBlob": "8b62541c7e863807d3cc411da5d8d53639a765de",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoPlatform4.kt",
+      "sourceBlob": "a3ba41025cc97cb40524480c429537333fa0a5f8",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoReminders.kt",
+      "sourceBlob": "ce86598f64eca7c1378277c9f9cd489c97a36b78",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoShareCard.kt",
+      "sourceBlob": "4abac891067564330625210d436de56bcc955e57",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoSpeech.kt",
+      "sourceBlob": "67218855964a62e50b027ac40fc8f8a560212d91",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTonightPicker.kt",
+      "sourceBlob": "412be35e702d1d3376fff076ef5a9eceb8a5542e",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTraktDoctor.kt",
+      "sourceBlob": "17d5c5cd9e722defab2af2cf8f504d08ee48a6f4",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoWorldCountdown.kt",
+      "sourceBlob": "c7c64908c50f221b3add0b192f59922e218171a3",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.kt",
+      "sourceBlob": "4cb3f88bec09f8d0cd6df432dd39d330bdb16baa",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/LuxoPlayerCapture.kt",
+      "sourceBlob": "a9a0d307655d90d8cf6103c560d4f8c54e672382",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/LuxoPlayerExtras.kt",
+      "sourceBlob": "7845730cb4e575e25b17940e488849e2a9619064",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/LuxoPlayerIdeas4.kt",
+      "sourceBlob": "44bc2958747e15bffcdd354e7bbb8c306fafa2bc",
+      "sourceStatus": "added",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/LuxoPlayerIdeas5.kt",
+      "sourceBlob": "a43b685e05fe2cc7701be0ac43646f2cc8e159ea",
+      "sourceStatus": "added",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/LuxoVideoColor.kt",
+      "sourceBlob": "14e6b1c1cc0279bef58ed33136ab112cbb850c1d",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerControlActions.kt",
+      "sourceBlob": "dca7f8e19d17b07f0f1030f9c05fa6d32fefac91",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt",
+      "sourceBlob": "827b94b8926208ab3bd71f56b0516fd3e72f1a27",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/skip/PlayerNextEpisodeRules.kt",
+      "sourceBlob": "024e2cd7d5da1f4c23c9c550e0dda1df281cbe59",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AppearanceSettingsPage.kt",
+      "sourceBlob": "216c9631f21393c1f5cdde361d2268e84845420a",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoFeatureSwitches.kt",
+      "sourceBlob": "5655abd06f49b588aa297a2fae8f5342511ea018",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoFontsSettingsPage.kt",
+      "sourceBlob": "652e123fcaf35112c7953cd5deabad56e00e1dd0",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoJournal.kt",
+      "sourceBlob": "98cb05b58e7939834789b6337f0bdc3f63456d79",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoNavExtrasSettings.kt",
+      "sourceBlob": "e60113f2c60824d7b6b8134ce84e06853cf01df6",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoProfileHub.kt",
+      "sourceBlob": "7ef9b75c030a676ec3b8d513feffd63053d9d027",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoSettingsWidgets.kt",
+      "sourceBlob": "21980bec0cb5ed1c2bb38f2387bf9f1bf87cfd4c",
+      "sourceStatus": "added",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoSplashSettingsPage.kt",
+      "sourceBlob": "97725034621ff090ba4f185e2bd902581deb5289",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoTasteBento.kt",
+      "sourceBlob": "d895beb85891c81dc1b7eb7d890a6e83263b3db1",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ProfileInsightsSettingsPage.kt",
+      "sourceBlob": "215ace45d9d55d587f8a3400276cce27346be188",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/LuxoSplashScreen.kt",
+      "sourceBlob": "4a93e48a0e0237fd59c599dd0bc36906854b8950",
+      "sourceStatus": "removed",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/MawjIdents.kt",
+      "sourceBlob": "e09aba3b584c4689238a2cf56fc4f0971be7fab1",
+      "sourceStatus": "added",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/MawjSplashScene.kt",
+      "sourceBlob": "7cb24b3e217eb589c299acbf2c102b948c7fbcbd",
+      "sourceStatus": "removed",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/SplashSettings.kt",
+      "sourceBlob": "e821ce8e04cedf2d07663adc8e3e3d1133d91e32",
+      "sourceStatus": "removed",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamAutoPlaySelector.kt",
+      "sourceBlob": "a8ef8401cc4dc16e054de71c818aa39c00ffa269",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/AppUpdaterRepository.kt",
+      "sourceBlob": "02573318abd3d6f72975754296c7afb19fcd43d7",
+      "sourceStatus": "modified",
+      "decision": "retain-tayf",
+      "reason": "Keep Tayf branding, splash, update security, deployment and existing implementation"
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/watched/WatchedRepository.kt",
+      "sourceBlob": "87ba630f1c67eb78ba839cf674f0043b3802c344",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoContinueWidget.ios.kt",
+      "sourceBlob": "53c0437c6a039e78bfbbf659a7c7c8b60fa07ca9",
+      "sourceStatus": "modified",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoDevices.ios.kt",
+      "sourceBlob": "853153e16a76b3d9b43ebc9d73af7368ab8e3766",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoEvening.ios.kt",
+      "sourceBlob": "ac4449f1323b22391f99c04a41b2900876081640",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoPlatform4.ios.kt",
+      "sourceBlob": "26b6d8240afabadf72e2f36c14dcb9f6bfbd8b41",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoSpeech.ios.kt",
+      "sourceBlob": "ee26fb932d9e4f84c8d004d73fae5fedb3e7d851",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.ios.kt",
+      "sourceBlob": "a8c214697b6759f6ab46835adf4b0f7e02f93bb4",
+      "sourceStatus": "added",
+      "decision": "adapted",
+      "reason": "Integrate independent feature; preserve Tayf identity and omit player-dependent sections"
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/player/LuxoPlayerCapture.ios.kt",
+      "sourceBlob": "69066f95672ae5e78ce5ba4ef8a748fd6cc45dc4",
+      "sourceStatus": "modified",
+      "decision": "deferred-player-boundary",
+      "reason": "Owner requires unchanged video player files and behavior"
+    }
+  ]
+}

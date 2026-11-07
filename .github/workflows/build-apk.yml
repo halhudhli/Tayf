@@ -1,155 +1,162 @@
-name: Build LUXO APK
-
+name: Build Taif APK and Release
 on:
   push:
-    branches: [ "main" ]
-    # Instructions for coding assistants only: no new release for them.
-    paths-ignore: [ "AGENTS.md" ]
+    branches: [main]
+    paths-ignore: [AGENTS.md]
   workflow_dispatch:
-
-concurrency:
-  group: build-apk-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: write
-
+concurrency:
+  group: taif-release-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  build:
+  prepare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-
+    outputs:
+      version: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
     steps:
-      # سيرفر GitHub للمستودعات الخاصة ذاكرته قليلة، فنفضّي مساحة ونضيف ذاكرة احتياطية (swap)
-      - name: Free disk space and add swap
+      - uses: actions/checkout@v4
+      - name: Allocate a compatible Android version
+        id: version
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile /swapfile || true
-          sudo fallocate -l 10G /mnt/swapfile
-          sudo chmod 600 /mnt/swapfile
-          sudo mkswap /mnt/swapfile
-          sudo swapon /mnt/swapfile
-          free -h
-          df -h /
-
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+          set -euo pipefail
+          echo "name=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          # Preserve the shared counter used by already-installed, permanently signed APKs.
+          echo "code=$(($(date +%s) - 1577836800))" >> "$GITHUB_OUTPUT"
+      - name: Verify private update credential without displaying it
+        env:
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, urllib.request, urllib.error
+          token = os.environ.get('TAIF_UPDATE_TOKEN', '')
+          if not token:
+              print('::warning::TAIF_UPDATE_TOKEN is missing. APK builds will show a clear update-access error.')
+          else:
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/releases?per_page=1',
+                  headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28'})
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      assert response.status == 200
+                  print('Private Releases read access verified; credential value was not displayed.')
+              except urllib.error.HTTPError as error:
+                  raise SystemExit('Update credential verification failed: HTTP ' + str(error.code))
+          PY
+      - name: Prepare an unpublished Release for verified APK uploads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          printf 'طيف · Taif %s\n\nAndroid versionCode: %s\nSource: %s\n\nأندرويد: ثبّت ملف APK المطابق لجهازك. التوقيع ومعرّف التطبيق ثابتان.\n' "$VERSION" "$VERSION_CODE" "$GITHUB_SHA" > "$RUNNER_TEMP/taif-notes.md"
+          if gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release tag already exists. A new workflow run is required to avoid replacing an installed version.'
+            exit 1
+          fi
+          gh release create "v${VERSION}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --title "طيف · Taif ${VERSION}" --notes-file "$RUNNER_TEMP/taif-notes.md"
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64-v8a
+            suffix: arm64-v8a
+            minify: 'false'
+          - abi: armeabi-v7a
+            suffix: armeabi-v7a-TV
+            minify: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      # الإعدادات الأصلية تطلب 12 جيجا ذاكرة، نخففها عشان تناسب السيرفر المجاني
-      - name: Lower Gradle memory for CI
-        run: |
-          sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx5g -Xms512m -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC/' gradle.properties
-          sed -i -E 's/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g/' gradle.properties
-          echo "org.gradle.workers.max=2" >> gradle.properties
-          cat gradle.properties
-
-      - name: Create local.properties
-        run: touch local.properties
-
-      - name: Restore stable Tayf signing key
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Restore permanent signing identity
         uses: ./.github/actions/android-signing
         with:
           signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
-
-      - name: Build APK (full, debug, arm64)
+      - name: Build signed Android APK
         env:
-          # اختياري: لو أضفت مفتاح TMDB كـ secret يندمج في التطبيق وتطلع العناوين والأوصاف بالعربي تلقائياً
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+          TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
           MDBLIST_API_KEY: ${{ secrets.MDBLIST_API_KEY }}
-          # اختيارية: أي مفتاح تضيفه كـ secret يشغّل الخدمة المرتبطة فيه
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
           SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
-          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
           PREMIUMIZE_CLIENT_ID: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
           INTRODB_API_URL: ${{ secrets.INTRODB_API_URL }}
-          # مفتاح قراءة فقط عشان التطبيق يشوف التحديثات (المستودع خاص)
-          LUXO_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION_CODE: ${{ needs.prepare.outputs.code }}
+          ABI: ${{ matrix.abi }}
+          MINIFY: ${{ matrix.minify }}
         run: |
-          set -o pipefail
-          ./gradlew -Dorg.gradle.configuration-cache=false :androidApp:assembleFullDebug \
-            -Pnuvio.android.distribution=full \
-            -Pnuvio.ios.distribution=appstore \
-            -Pluxo.abi=arm64-v8a \
-            -Pluxo.fastDebug=true \
-            -Pnuvio.app.versionName=1.0.${{ github.run_number }} \
-            -Pnuvio.app.versionCode=$((1000 + ${{ github.run_number }})) \
+          set -euo pipefail
+          touch local.properties
+          ./gradlew :androidApp:assembleFullDebug \
+            -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore \
+            "-Pluxo.abi=$ABI" -Pluxo.fastDebug=true "-Pluxo.minify=$MINIFY" \
+            "-Ptaif.versionName=$VERSION" "-Ptaif.versionCode=$VERSION_CODE" \
+            -Dorg.gradle.configuration-cache=false \
+            -Dorg.gradle.jvmargs="-Xmx5g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process \
-            --no-daemon --stacktrace 2>&1 | tee build.log
-          # نسخة التابلت (arm64) نحفظها، وبعدين نبني نسخة الشاشات 32-bit (armeabi-v7a)
-          mkdir -p luxo-out
-          cp "$(ls androidApp/build/outputs/apk/full/debug/*.apk | head -1)" luxo-out/arm64-v8a.apk
-          ./gradlew -Dorg.gradle.configuration-cache=false :androidApp:assembleFullDebug \
-            -Pnuvio.android.distribution=full \
-            -Pnuvio.ios.distribution=appstore \
-            -Pluxo.abi=armeabi-v7a \
-            -Pluxo.fastDebug=true \
-            -Pluxo.minify=true \
-            -Pnuvio.app.versionName=1.0.${{ github.run_number }} \
-            -Pnuvio.app.versionCode=$((1000 + ${{ github.run_number }})) \
-            -Pkotlin.compiler.execution.strategy=in-process \
-            --no-daemon --stacktrace 2>&1 | tee -a build.log
-          cp "$(ls -t androidApp/build/outputs/apk/full/debug/*.apk | head -1)" luxo-out/armeabi-v7a.apk
-
-      # يحوّل أخطاء Kotlin إلى تنبيهات تظهر في صفحة البناء وتُقرأ عبر الـ API
-      - name: Report compile errors
-        if: failure()
-        run: |
-          # GitHub يعرض 10 تنبيهات فقط لكل خطوة، فنجمع الأخطاء في تنبيهات مجمّعة
-          grep -E '^e: ' build.log | sed 's#.*/composeApp/src/#src/#' | head -80 > errs.txt || true
-          split -l 8 errs.txt errpart_ || true
-          for f in errpart_*; do
-            [ -s "$f" ] && echo "::error::$(sed ':a;N;$!ba;s/\n/%0A/g' "$f")"
-          done
-          awk '/What went wrong/{f=1;c=0} f{print; if(++c>12) f=0}' build.log | head -25 > wrong.txt
-          [ -s wrong.txt ] && echo "::error::$(sed ':a;N;$!ba;s/\n/%0A/g' wrong.txt)" || true
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: LUXO-Stream-APK
-          path: luxo-out/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      # ينشر كل بناء ناجح كإصدار، والتطبيق يشيك عليه ويحدّث نفسه
-      - name: Publish release for in-app updates
-        if: success() && github.ref == 'refs/heads/main'
+            --max-workers=2 --no-daemon --no-build-cache --stacktrace
+      - name: Verify certificate and upload APK directly to Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          HAS_UPDATE_TOKEN: ${{ secrets.LUXO_UPDATE_TOKEN != '' }}
-          HAS_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY != '' }}
-          HAS_TRAKT_ID: ${{ secrets.TRAKT_CLIENT_ID != '' }}
-          HAS_TRAKT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET != '' }}
-          HAS_SIMKL: ${{ secrets.SIMKL_CLIENT_ID != '' }}
-          HAS_MDBLIST: ${{ secrets.MDBLIST_API_KEY != '' }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          APK_SUFFIX: ${{ matrix.suffix }}
         run: |
-          VERSION="1.0.${{ github.run_number }}"
-          cp luxo-out/arm64-v8a.apk "Luxo-${VERSION}-arm64-v8a.apk"
-          cp luxo-out/armeabi-v7a.apk "Luxo-${VERSION}-armeabi-v7a-TV.apk"
-          git log -1 --pretty=%B | grep -v '^Co-Authored-By\|^Claude-Session' > notes.txt
-          echo "" >> notes.txt
-          echo "<!-- luxo-build update-token=${HAS_UPDATE_TOKEN} gemini-key=${HAS_GEMINI_KEY} trakt-id=${HAS_TRAKT_ID} trakt-secret=${HAS_TRAKT_SECRET} simkl=${HAS_SIMKL} mdblist=${HAS_MDBLIST} -->" >> notes.txt
-          if gh release view "v${VERSION}" >/dev/null 2>&1; then
-            gh release upload "v${VERSION}" "Luxo-${VERSION}-arm64-v8a.apk" "Luxo-${VERSION}-armeabi-v7a-TV.apk" --clobber
-          else
-            gh release create "v${VERSION}" "Luxo-${VERSION}-arm64-v8a.apk" "Luxo-${VERSION}-armeabi-v7a-TV.apk" \
-              --title "Luxo ${VERSION}" --notes-file notes.txt --target "${{ github.sha }}"
-          fi
-          # نخلي آخر 5 إصدارات بس
-          gh release list --limit 100 --json tagName -q '.[5:][].tagName' | while read -r tag; do
-            gh release delete "$tag" --yes --cleanup-tag || true
-          done
+          set -euo pipefail
+          tools_dir="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/full/debug/*.apk)
+          [[ ${#apks[@]} == 1 ]] || { echo 'Expected exactly one APK for the requested ABI.'; exit 1; }
+          java --class-path "${tools_dir}/lib/apksigner.jar" \
+            .github/scripts/VerifyTayf.java "${apks[0]}" docs/android-signing-certificate.sha256
+          cp "${apks[0]}" "$RUNNER_TEMP/Taif-${VERSION}-${APK_SUFFIX}.apk"
+          sha256sum "$RUNNER_TEMP/Taif-${VERSION}-${APK_SUFFIX}.apk"
+          gh release upload "v${VERSION}" "$RUNNER_TEMP/Taif-${VERSION}-${APK_SUFFIX}.apk" --repo "$GITHUB_REPOSITORY"
+      - name: Remove restored key and generated credentials
+        if: always()
+        run: |
+          if [[ -n "${TAYF_SIGNING_STORE_FILE:-}" ]]; then rm -f -- "$TAYF_SIGNING_STORE_FILE"; fi
+          rm -rf composeApp/build/generated/runtime-config
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish only after both signed APKs were uploaded
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
+          gh release view "v${VERSION}" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/taif-assets.txt"
+          grep -Fx "Taif-${VERSION}-arm64-v8a.apk" "$RUNNER_TEMP/taif-assets.txt"
+          grep -Fx "Taif-${VERSION}-armeabi-v7a-TV.apk" "$RUNNER_TEMP/taif-assets.txt"
+          gh release edit "v${VERSION}" --draft=false --latest
+          # Restrict retention to this workflow's published versions; retain review drafts and unrelated tags.
+          gh release list --limit 100 --exclude-drafts --exclude-pre-releases --json tagName \
+            --jq '[.[] | select(.tagName | test("^v1[.]0[.][0-9]+$"))][5:][].tagName' > "$RUNNER_TEMP/taif-old-tags.txt"
+          while IFS= read -r tag; do
+            [[ -n "$tag" ]] || continue
+            gh release delete "$tag" --yes --cleanup-tag
+          done < "$RUNNER_TEMP/taif-old-tags.txt"

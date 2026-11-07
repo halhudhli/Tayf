@@ -1,9 +1,14 @@
 package com.nuvio.app.features.updater
 
 actual object AppUpdaterPlatform {
+    internal actual suspend fun requestUpdateMetadata(url: String): UpdateMetadataResponse = AndroidAppUpdaterPlatform.requestUpdateMetadata(url)
+    internal actual fun getLastUpdateCheck(): Long = AndroidAppUpdaterPlatform.getLastUpdateCheck()
+    internal actual fun setLastUpdateCheck(time: Long) = AndroidAppUpdaterPlatform.setLastUpdateCheck(time)
     actual val isSupported: Boolean = true
     actual val isDebugBuild: Boolean
         get() = AndroidAppUpdaterPlatform.isDebugBuild()
+
+    actual fun getApplicationId(): String? = AndroidAppUpdaterPlatform.getApplicationId()
 
     actual fun getSupportedAbis(): List<String> = AndroidAppUpdaterPlatform.getSupportedAbis()
 

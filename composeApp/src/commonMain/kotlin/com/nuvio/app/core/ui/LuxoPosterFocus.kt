@@ -43,6 +43,14 @@ internal fun Modifier.luxoPosterFocusEffect(
         label = "luxo_poster_focus",
     )
 
+    // Touch browsing needs a restrained focus cue, not a permanent shadow layer per poster.
+    if (LocalTayfInterface.current && style == LuxoPosterFocusStyle.CLEAN) {
+        return graphicsLayer {
+            scaleX = 1f + 0.025f * progress
+            scaleY = 1f + 0.025f * progress
+        }.border(1.dp, Color.White.copy(alpha = 0.08f + 0.22f * progress), shape)
+    }
+
     return when (style) {
         LuxoPosterFocusStyle.CLEAN -> this
             .graphicsLayer {

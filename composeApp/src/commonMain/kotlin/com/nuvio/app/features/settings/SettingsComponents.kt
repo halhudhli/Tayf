@@ -86,6 +86,13 @@ private fun SettingsCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        Surface(modifier = modifier.fillMaxWidth(), color = tokens.colors.surface,
+            shape = tokens.shapes.card, border = BorderStroke(1.dp, tokens.colors.borderSubtle)) {
+            Column(content = content)
+        }
+        return
+    }
     if (com.nuvio.app.core.ui.luxoDesignOn()) {
         Column(
             modifier = modifier
@@ -154,6 +161,15 @@ internal fun TabletPageHeader(
     showBack: Boolean,
     onBack: () -> Unit,
 ) {
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        com.nuvio.app.core.ui.NuvioScreenHeader(
+            title = title,
+            includeStatusBarPadding = false,
+            topPadding = 0.dp,
+            onBack = if (showBack) onBack else null,
+        )
+        return
+    }
     val tokens = MaterialTheme.nuvio
     Box(
         modifier = Modifier.fillMaxWidth(),

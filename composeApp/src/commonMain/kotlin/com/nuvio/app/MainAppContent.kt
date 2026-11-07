@@ -1578,7 +1578,7 @@ internal fun MainAppContent(
                     backStack = navBackStack,
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (settingsRouteBarVisible) Modifier.nuvioBackdropSource(settingsRouteBarBackdrop) else Modifier)
+                        .then(if (settingsRouteBarVisible && com.nuvio.app.features.luxo.luxoIsTv()) Modifier.nuvioBackdropSource(settingsRouteBarBackdrop) else Modifier)
                         .padding(start = if (settingsRouteBarVisible) settingsRouteStartInset else 0.dp),
                     onBack = { navController.popBackStack() },
                     entryDecorators = listOf(
@@ -1991,9 +1991,9 @@ internal fun MainAppContent(
                             routeDisposalDecorator.register(
                                 key = key,
                                 entry = if (posterNavigationEnabled) {
-                                    posterNavigationEntry(key, provider(key), posterNavigation)
+                                    posterNavigationEntry(key, com.nuvio.app.core.ui.tayfInterfaceEntry(key, provider(key)), posterNavigation)
                                 } else {
-                                    provider(key)
+                                    com.nuvio.app.core.ui.tayfInterfaceEntry(key, provider(key))
                                 },
                             )
                         }
@@ -2004,7 +2004,7 @@ internal fun MainAppContent(
             if (settingsRouteBarVisible) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     SettingsRouteNavigationBar(
-                        isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp,
+                        isTabletLayout = maxWidth >= 840.dp,
                         showLiveTv = showLiveTvInNavigation,
                         backdrop = settingsRouteBarBackdrop,
                         onTabSelected = ::selectTabFromSettingsRoute,

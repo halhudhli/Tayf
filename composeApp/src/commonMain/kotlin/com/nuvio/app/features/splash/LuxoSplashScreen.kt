@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,14 +47,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.app_logo_wordmark
-import nuvio.composeapp.generated.resources.app_logo_wordmark_arctic_blue
-import nuvio.composeapp.generated.resources.app_logo_wordmark_copper
-import nuvio.composeapp.generated.resources.app_logo_wordmark_emerald
-import nuvio.composeapp.generated.resources.app_logo_wordmark_gold
-import nuvio.composeapp.generated.resources.app_logo_wordmark_graphite
-import nuvio.composeapp.generated.resources.app_logo_wordmark_original
-import nuvio.composeapp.generated.resources.app_logo_wordmark_rose_gold
+import nuvio.composeapp.generated.resources.tayf_wordmark_silver
+import nuvio.composeapp.generated.resources.tayf_wordmark_arctic_blue
+import nuvio.composeapp.generated.resources.tayf_wordmark_copper
+import nuvio.composeapp.generated.resources.tayf_wordmark_emerald
+import nuvio.composeapp.generated.resources.tayf_wordmark_gold
+import nuvio.composeapp.generated.resources.tayf_wordmark_graphite
+import nuvio.composeapp.generated.resources.tayf_wordmark_original
+import nuvio.composeapp.generated.resources.tayf_wordmark_rose_gold
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.PI
@@ -71,14 +72,14 @@ internal fun rgbColor(rgb: Int, alpha: Float = 1f): Color =
     )
 
 internal fun SplashLogoVariant.resource(): DrawableResource = when (this) {
-    SplashLogoVariant.SILVER -> Res.drawable.app_logo_wordmark
-    SplashLogoVariant.ORIGINAL -> Res.drawable.app_logo_wordmark_original
-    SplashLogoVariant.GOLD -> Res.drawable.app_logo_wordmark_gold
-    SplashLogoVariant.ROSE_GOLD -> Res.drawable.app_logo_wordmark_rose_gold
-    SplashLogoVariant.COPPER -> Res.drawable.app_logo_wordmark_copper
-    SplashLogoVariant.EMERALD -> Res.drawable.app_logo_wordmark_emerald
-    SplashLogoVariant.ARCTIC_BLUE -> Res.drawable.app_logo_wordmark_arctic_blue
-    SplashLogoVariant.GRAPHITE -> Res.drawable.app_logo_wordmark_graphite
+    SplashLogoVariant.SILVER -> Res.drawable.tayf_wordmark_silver
+    SplashLogoVariant.ORIGINAL -> Res.drawable.tayf_wordmark_original
+    SplashLogoVariant.GOLD -> Res.drawable.tayf_wordmark_gold
+    SplashLogoVariant.ROSE_GOLD -> Res.drawable.tayf_wordmark_rose_gold
+    SplashLogoVariant.COPPER -> Res.drawable.tayf_wordmark_copper
+    SplashLogoVariant.EMERALD -> Res.drawable.tayf_wordmark_emerald
+    SplashLogoVariant.ARCTIC_BLUE -> Res.drawable.tayf_wordmark_arctic_blue
+    SplashLogoVariant.GRAPHITE -> Res.drawable.tayf_wordmark_graphite
 }
 
 /**
@@ -92,6 +93,7 @@ fun LuxoSplashScreen(
     settings: SplashSettings,
     modifier: Modifier = Modifier,
     replayKey: Int = 0,
+    resolvedIntroVariant: TayfIntroVariant? = null,
 ) {
     val background = rgbColor(settings.backgroundColor)
     Box(
@@ -103,8 +105,17 @@ fun LuxoSplashScreen(
         if (!settings.enabled) return@Box
 
         if (settings.style == SplashBackgroundStyle.MAWJ) {
-            // «موج»: the scene draws its own word, so no separate logo.
-            MawjSplashScene(settings, replayKey)
+            var previousPreview by remember { mutableStateOf<TayfIntroVariant?>(null) }
+            val variant = remember(settings.tayfIntro, replayKey, resolvedIntroVariant) {
+                resolvedIntroVariant ?: chooseTayfIntro(settings.tayfIntro, previousPreview)
+            }
+            androidx.compose.runtime.SideEffect { previousPreview = variant }
+            when (variant) {
+                TayfIntroVariant.STUDIO, TayfIntroVariant.COSMIC ->
+                    TayfStudioSplashScene(settings, replayKey, cosmic = variant == TayfIntroVariant.COSMIC)
+                TayfIntroVariant.PRISM -> TayfSplashScene(settings, replayKey)
+                else -> TayfAlternateSplashScene(settings, replayKey, variant)
+            }
             return@Box
         }
         SplashAnimatedBackground(settings)
@@ -270,15 +281,13 @@ private fun SplashLogo(settings: SplashSettings, replayKey: Int) {
     if (fontResource == null) {
         Image(
             painter = painterResource(settings.logoVariant.resource()),
-            contentDescription = "موج",
+            contentDescription = "طيف",
             contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .width((230 * settings.logoScale).dp)
-                .then(animatedModifier),
+            modifier = Modifier.width((230 * settings.logoScale).dp).then(animatedModifier),
         )
     } else {
         Text(
-            text = if (settings.logoFont == SplashLogoFont.MAWJ) "مَوج" else "MAWJ",
+            text = if (settings.logoFont == SplashLogoFont.MAWJ) "طيف" else "Tayf",
             fontFamily = FontFamily(Font(fontResource)),
             fontSize = (54 * settings.logoScale * settings.logoFont.sizeFactor()).sp,
             letterSpacing = if (settings.logoFont == SplashLogoFont.MAWJ) 0.sp else (10 * settings.logoScale).sp,
@@ -292,7 +301,7 @@ private fun SplashLogo(settings: SplashSettings, replayKey: Int) {
     }
 }
 
-/** Font used to write "LUXO"; null means the image wordmark. */
+/** Font used to write "Tayf"; null means the image wordmark. */
 internal fun SplashLogoFont.fontResource(): FontResource? = when (this) {
     SplashLogoFont.MAWJ -> Res.font.mawj_swash
     SplashLogoFont.DEFAULT -> null

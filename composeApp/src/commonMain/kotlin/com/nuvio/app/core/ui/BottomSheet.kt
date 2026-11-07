@@ -102,6 +102,23 @@ fun NuvioModalBottomSheet(
     fullHeight: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalTayfInterface.current) {
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = sheetState,
+            modifier = modifier,
+            shape = MaterialTheme.nuvio.shapes.sheet,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            dragHandle = if (showDragHandle) ({ androidx.compose.material3.BottomSheetDefaults.DragHandle() }) else null,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().then(if (fullHeight) Modifier.fillMaxSize() else Modifier),
+                content = content,
+            )
+        }
+        return
+    }
     if (usesNativeNuvioBottomSheet) {
         NuvioNativeModalBottomSheet(
             onDismissRequest = onDismissRequest,

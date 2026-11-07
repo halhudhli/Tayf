@@ -1,6 +1,8 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.luxo.LuxoFeatures
 import com.nuvio.app.features.luxo.LuxoFeaturesRepository
@@ -15,6 +17,7 @@ private class LuxoFeatureSwitch(
 )
 
 /** One switch per Luxo extra, so each can be turned off on its own. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun LuxoFeatureSwitches(isTablet: Boolean) {
     val features = rememberLuxoFeatures()
@@ -33,11 +36,11 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
     val switches = tvSwitches + listOf(
         LuxoFeatureSwitch(
             lx("السلاسل 🎞️", "Franchises 🎞️"),
-            lx("كتالوج الأعمال اللي لها أكثر من جزء: أفلام ومسلسلات وأنمي، بترتيب المشاهدة وعلامة على اللي تمت مشاهدته", "Multi-part works: movies, series and anime, in watch order with what's been watched"),
+            lx("فهرس الأعمال ذات الأجزاء المتعددة: أفلام ومسلسلات وأنمي، بترتيب المشاهدة مع علامة على ما تمت مشاهدته", "Multi-part works: movies, series and anime, in watch order with what's been watched"),
             { it.franchises }, { f, v -> f.copy(franchises = v) },
         ),
         LuxoFeatureSwitch(
-            lx("القنوات وشركات الإنتاج بتصميم موج 🏢", "Mawj channels and companies 🏢"),
+            lx("القنوات وشركات الإنتاج بتصميم طيف 🏢", "Tayf channels and companies 🏢"),
             lx("بطاقات داكنة بشعارات واضحة، وصفحة جديدة لكل شركة فيها الأفلام والمسلسلات مع ترتيب وفلتر تقييم", "Dark cards with clear logos and a new page per company with sorting and a rating filter"),
             { it.companiesRedesign }, { f, v -> f.copy(companiesRedesign = v) },
         ),
@@ -73,7 +76,7 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
         ),
         LuxoFeatureSwitch(
             lx("قارن بين عملين ⚖️", "Compare two titles ⚖️"),
-            lx("جنباً إلى جنب: التقييم والمدة والمواسم والإخراج والبطولة ورأي رفيق موج", "Side by side: ratings, runtime, seasons, shared cast and Mawj Companion's take"),
+            lx("جنباً إلى جنب: التقييم والمدة والمواسم والإخراج والبطولة ورأي رفيق طيف", "Side by side: ratings, runtime, seasons, shared cast and Tayf Companion's take"),
             { it.compareTitles }, { f, v -> f.copy(compareTitles = v) },
         ),
         LuxoFeatureSwitch(
@@ -102,6 +105,131 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
             { it.privateMode }, { f, v -> f.copy(privateMode = v) },
         ),
         LuxoFeatureSwitch(
+            lx("بطاقة عضوية طيف 💳", "Tayf membership card 💳"),
+            lx("أعلى صفحة الملف: بطاقة عضوية تلمع وتميل مع الجهاز، ودرجتها ترتقي بساعات المشاهدة (برونزية، فضية، ذهبية، ماسية)", "A tilting membership card that levels up with watch time"),
+            { it.membershipCard }, { f, v -> f.copy(membershipCard = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("تحميل متعدد الاتصالات ⚡", "Multi-connection download ⚡"),
+            lx("يُقسَّم الملف الكبير إلى أجزاء تُحمَّل معاً (8 اتصالات، و4 على الشاشة)، فيتضاعف التحميل من TorBox وReal-Debrid وأمثالهما. ويُستأنف كل جزء من حيث توقف", "Splits big files into parts downloaded together"),
+            { it.fastDownload }, { f, v -> f.copy(fastDownload = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("«أكمل المشاهدة» في واجهة Google TV 📺", "«أكمل المشاهدة» في واجهة Google TV 📺"),
+            lx("ما بدأته يظهر في صف «أكمل المشاهدة» في الشاشة الرئيسية للتلفزيون ويُفتح مباشرة (على الشاشة فقط)", "ما بدأته يظهر في صف «أكمل المشاهدة» في الشاشة الرئيسية للتلفزيون ويُفتح مباشرة (على الشاشة فقط)"),
+            { it.googleTvRow }, { f, v -> f.copy(googleTvRow = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("أقرب حلقة في الويدجت ⏳", "أقرب حلقة في الويدجت ⏳"),
+            lx("يُضاف إلى ويدجت «تابع المشاهدة» سطر بأقرب حلقة قادمة من متابعاتك وموعدها", "يُضاف إلى ويدجت «تابع المشاهدة» سطر بأقرب حلقة قادمة من متابعاتك وموعدها"),
+            { it.widgetNext }, { f, v -> f.copy(widgetNext = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("اقتراح المساء 🌙", "اقتراح المساء 🌙"),
+            lx("تنبيه واحد كل مساء باقتراح مبني على الذوق: أعمال تشبه ما شوهد مؤخراً ولم تُشاهَد بعد", "تنبيه واحد كل مساء باقتراح مبني على الذوق: أعمال تشبه ما شوهد مؤخراً ولم تُشاهَد بعد"),
+            { it.eveningPick }, { f, v -> f.copy(eveningPick = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ذكريات المشاهدة 🎞️", "ذكريات المشاهدة 🎞️"),
+            lx("تنبيه لطيف عندما يوافق اليوم تاريخ بدء مشاهدة عمل في سنة سابقة", "تنبيه لطيف عندما يوافق اليوم تاريخ بدء مشاهدة عمل في سنة سابقة"),
+            { it.watchMemories }, { f, v -> f.copy(watchMemories = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("كم عندي وقت؟ ⏳", "كم عندي وقت؟ ⏳"),
+            lx("قاعة في «حسابي»: يُختار الوقت المتاح فتظهر أعمال تنتهي خلاله", "قاعة في «حسابي»: يُختار الوقت المتاح فتظهر أعمال تنتهي خلاله"),
+            { it.timeBudget }, { f, v -> f.copy(timeBudget = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("التقييم بعد المشاهدة ⭐", "التقييم بعد المشاهدة ⭐"),
+            lx("بعد انتهاء فيلم أو آخر حلقة من مسلسل يُسأل عن رأيك بالإيطيفي، ويُرسل إلى Trakt إن كان مربوطاً", "بعد انتهاء فيلم أو آخر حلقة من مسلسل يُسأل عن رأيك بالإيطيفي، ويُرسل إلى Trakt إن كان مربوطاً"),
+            { it.rateAfter }, { f, v -> f.copy(rateAfter = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("تقويم الأنمي الموسمي 🌸", "تقويم الأنمي الموسمي 🌸"),
+            lx("أنميات الموسم الحالي مرتبة بأيام العرض وأوقاتها بتوقيت جهازك (من AniList)", "أنميات الموسم الحالي مرتبة بأيام العرض وأوقاتها بتوقيت جهازك (من AniList)"),
+            { it.animeSeason }, { f, v -> f.copy(animeSeason = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ماذا نشاهد معاً؟ 👨‍👩‍👧", "ماذا نشاهد معاً؟ 👨‍👩‍👧"),
+            lx("تُختار الملفات الحاضرة فتظهر الأعمال المشتركة في قوائمهم ولم يشاهدها أحد", "تُختار الملفات الحاضرة فتظهر الأعمال المشتركة في قوائمهم ولم يشاهدها أحد"),
+            { it.watchTogether }, { f, v -> f.copy(watchTogether = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ترتيبي الخاص 🏆", "ترتيبي الخاص 🏆"),
+            lx("قاعة في «حسابي» لترتيب ما شوهد في مراتب S وA وB وC وD", "قاعة في «حسابي» لترتيب ما شوهد في مراتب S وA وB وC وD"),
+            { it.tierList }, { f, v -> f.copy(tierList = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("الموسيقى التصويرية 🎵", "الموسيقى التصويرية 🎵"),
+            lx("أغاني العمل ومتى تُسمع، مع فتحها في أنغامي أو سبوتيفاي أو يوتيوب (عبر Gemini)", "أغاني العمل ومتى تُسمع، مع فتحها في أنغامي أو سبوتيفاي أو يوتيوب (عبر Gemini)"),
+            { it.soundtrack }, { f, v -> f.copy(soundtrack = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("مواقع التصوير 📍", "مواقع التصوير 📍"),
+            lx("الأماكن الحقيقية التي صُوّر فيها العمل، وكل موقع يُفتح على الخريطة (عبر Gemini)", "الأماكن الحقيقية التي صُوّر فيها العمل، وكل موقع يُفتح على الخريطة (عبر Gemini)"),
+            { it.filmingLocations }, { f, v -> f.copy(filmingLocations = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("هل تعلم؟ 💡", "هل تعلم؟ 💡"),
+            lx("معلومات من خلف الكواليس عن العمل بلا حرق (عبر Gemini)", "معلومات من خلف الكواليس عن العمل بلا حرق (عبر Gemini)"),
+            { it.trivia }, { f, v -> f.copy(trivia = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("بين الرواية والشاشة 📖", "بين الرواية والشاشة 📖"),
+            lx("إن كان العمل مقتبساً من كتاب: أهم الفروق بينهما، بعد تنبيه الحرق (عبر Gemini)", "إن كان العمل مقتبساً من كتاب: أهم الفروق بينهما، بعد تنبيه الحرق (عبر Gemini)"),
+            { it.bookVsScreen }, { f, v -> f.copy(bookVsScreen = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("أين يُعرض رسمياً؟ 📺", "أين يُعرض رسمياً؟ 📺"),
+            lx("المنصات الرسمية التي يتوفر فيها العمل في السعودية (من TMDB)", "المنصات الرسمية التي يتوفر فيها العمل في السعودية (من TMDB)"),
+            { it.whereToWatch }, { f, v -> f.copy(whereToWatch = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("دليل المحتوى للأهل 👪", "دليل المحتوى للأهل 👪"),
+            lx("التصنيف العمري ومستوى العنف والألفاظ والمشاهد غير اللائقة قبل المشاهدة", "التصنيف العمري ومستوى العنف والألفاظ والمشاهد غير اللائقة قبل المشاهدة"),
+            { it.parentsGuide }, { f, v -> f.copy(parentsGuide = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ملاحظاتي 📝", "ملاحظاتي 📝"),
+            lx("ملاحظة خاصة لكل عمل لا يراها غيرك", "ملاحظة خاصة لكل عمل لا يراها غيرك"),
+            { it.personalNotes }, { f, v -> f.copy(personalNotes = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("شاهدته خارج طيف 🎟️", "شاهدته خارج طيف 🎟️"),
+            lx("تسجيل ما شوهد في السينما أو على منصة أخرى ليكتمل السجل و«ذوقي»", "تسجيل ما شوهد في السينما أو على منصة أخرى ليكتمل السجل و«ذوقي»"),
+            { it.watchedOutside }, { f, v -> f.copy(watchedOutside = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("دليل الحلقات الحشو 🏷️", "Filler guide 🏷️"),
+            lx("في الأنمي الطويل (كونان، ون بيس، ناروتو…) تظهر شارة «حشو» أو «مختلط» بجانب رقم الحلقة", "Filler/mixed badges next to anime episode numbers"),
+            { it.fillerGuide }, { f, v -> f.copy(fillerGuide = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("شرح النهاية 🎬", "Ending explained 🎬"),
+            lx("زر في رفيق طيف يشرح نهاية العمل ومعناها، ويُطلب تأكيد قبل عرض الحرق", "A companion button that explains the ending, after a spoiler confirmation"),
+            { it.endingExplained }, { f, v -> f.copy(endingExplained = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("خريطة تقييم الحلقات 🟩", "Episode ratings map 🟩"),
+            lx("في صفحة المسلسل: مربع لكل حلقة ملوّن بحسب تقييمها، موسماً بموسم", "On series pages: a square per episode coloured by its rating"),
+            { it.episodeMap }, { f, v -> f.copy(episodeMap = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ما بدأته ولم يكتمل ⏸️", "Started, not finished ⏸️"),
+            lx("قاعة في «حسابي» تجمع الأعمال المتوقفة منذ أكثر من ثلاثة أسابيع، مع الإكمال أو الإخفاء", "A profile hall with titles paused for over three weeks"),
+            { it.unfinished }, { f, v -> f.copy(unfinished = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("التحدث مع الرفيق 🎙️", "Talk to the companion 🎙️"),
+            lx("سؤال الرفيق بالصوت، وتُقرأ الإجابة بصوت مسموع", "Ask the companion by voice; the answer is read aloud"),
+            { it.companionVoice }, { f, v -> f.copy(companionVoice = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("يوتيوب ▶️", "YouTube ▶️"),
+            lx("قاعة في «حسابي» تفتح موقع يوتيوب الرسمي داخل التطبيق، وعلى الشاشة يُفتح تطبيق يوتيوب الرسمي", "A profile hall that opens the official YouTube site in the app; on TV the official YouTube app opens"),
+            { it.youtube }, { f, v -> f.copy(youtube = v) },
+        ),
+        LuxoFeatureSwitch(
             lx("لعبة «خمّن العمل» 🎯", "«Guess the title» 🎯"),
             lx("تظهر لقطة مموّهة من عمل تمت مشاهدته، ويُختار اسمه من أربعة خيارات", "A blurred frame from something watched; pick the right title of four"),
             { it.guessGame }, { f, v -> f.copy(guessGame = v) },
@@ -122,6 +250,41 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
             { it.characterGuide }, { f, v -> f.copy(characterGuide = v) },
         ),
         LuxoFeatureSwitch(
+            lx("أين قيلت هذه العبارة؟ 🔎", "Where was this said? 🔎"),
+            lx("تُكتب عبارة من عمل، فيُحدَّد الموسم والحلقة والدقيقة التي قيلت فيها تقريبًا", "Type a line and find the season, episode and minute"),
+            { it.quoteFinder }, { f, v -> f.copy(quoteFinder = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("المصدر الذكي 🎯", "Smart source 🎯"),
+            lx("تُحدَّد الجودة والحجم والكلمات المفضلة مرة واحدة، فيُختار أفضل مصدر ويبدأ التشغيل مباشرة", "Set quality, size and preferred words once; the best source plays directly"),
+            { it.smartSource }, { f, v -> f.copy(smartSource = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("حالة المسلسلات 📣", "Series status 📣"),
+            lx("يصل إشعار عند تجديد مسلسل في المكتبة لموسم جديد أو إلغائه، أو حين تكون الحلقة القادمة ختام الموسم", "A notification when a library series is renewed, cancelled or its finale is next"),
+            { it.seriesStatus }, { f, v -> f.copy(seriesStatus = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("الإضافة إلى التقويم 📅", "Add to calendar 📅"),
+            lx("في صفحة العد التنازلي: زر يضيف موعد الحلقة إلى تقويم الجهاز", "On the countdown page: add the episode date to the device calendar"),
+            { it.calendarAdd }, { f, v -> f.copy(calendarAdd = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("البحث بصورة 🖼️", "Search by image 🖼️"),
+            lx("تُختار صورة أو لقطة شاشة، فيتعرّف رفيق طيف على العمل ويعرضه", "Pick an image or screenshot; Tayf Companion names the title"),
+            { it.imageSearch }, { f, v -> f.copy(imageSearch = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("عجلة الاختيار 🎡", "Choice wheel 🎡"),
+            lx("يختار كل فرد من العائلة عملًا، ثم تدور العجلة وتحسم ما يُشاهَد", "Everyone adds a title, the wheel decides"),
+            { it.choiceWheel }, { f, v -> f.copy(choiceWheel = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ملف الأطفال 🧸", "Kids profile 🧸"),
+            lx("عند تفعيله للملف الحالي لا تُفتح إلا الأعمال المناسبة للأطفال حسب التصنيف العمري، ويُطلب رمز لغيرها", "When on for this profile, only kid-rated titles open; others need a code"),
+            { it.kidsProfile }, { f, v -> f.copy(kidsProfile = v) },
+        ),
+        LuxoFeatureSwitch(
             lx("بكرة الفيلم 🎞️", "Film reel 🎞️"),
             lx("عند سحب شريط الوقت: ٥ لقطات مثل بكرة فيلم مع الوقت والفرق واسم الفصل، والرفع فوق الشريط يبطّئ السحب للدقة، واهتزاز خفيف كل ١٠ ثواني. الإيقاف يرجّع تصميم نوفيو", "While scrubbing: five frames like a film strip with time, difference and chapter; lifting the finger slows the scrub; a light tick every 10 s. Off returns Nuvio's preview"),
             { it.filmReel }, { f, v -> f.copy(filmReel = v) },
@@ -133,7 +296,7 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
         ),
         LuxoFeatureSwitch(
             lx("ألوان الصورة في المشغل 🎨", "Picture colours in the player 🎨"),
-            lx("تعديلات جاهزة (ذكي، زاهي، طبيعي، سينما، إنقاذ HDR…) وتعديل يدوي للإضاءة والتباين والتشبع، للشاشات اللي ما تدعم HDR", "Ready looks (smart, vivid, natural, cinema, HDR rescue…) plus manual brightness, contrast and saturation for screens without HDR"),
+            lx("تعديلات جاهزة (ذكي، زاهي، طبيعي، سينما، إنقاذ HDR…) وتعديل يدوي للإضاءة والتباين والتشبع، للشاشات التي لا تدعم HDR", "Ready looks (smart, vivid, natural, cinema, HDR rescue…) plus manual brightness, contrast and saturation for screens without HDR"),
             { it.videoColors }, { f, v -> f.copy(videoColors = v) },
         ),
         LuxoFeatureSwitch(
@@ -147,28 +310,28 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
             { it.mediaHub }, { f, v -> f.copy(mediaHub = v) },
         ),
         LuxoFeatureSwitch(
-            lx("صفحة الممثل بتصميم موج 🎭", "Mawj actor page 🎭"),
+            lx("صفحة الممثل بتصميم طيف 🎭", "Tayf actor page 🎭"),
             lx("صورة كاملة كبيرة، اشتهر بـ، أفضل المتعاونين، والأعمال بترتيب وفلتر تقييم والأفلام والمسلسلات منفصلة", "Big full photo, known for, top collaborators, and the filmography with sorting, a rating filter and movies / series apart"),
             { it.personPage }, { f, v -> f.copy(personPage = v) },
         ),
         LuxoFeatureSwitch(
             lx("ترجمة للعربي 🌐", "Arabic translation 🌐"),
-            lx("يترجم القصص والسير اللي مو بالعربي، ويكتب أسماء الممثلين بالحروف العربية (مرة وحدة وتنحفظ)", "Translates stories and biographies that aren't in Arabic and writes people's names in Arabic letters (once, then cached)"),
+            lx("تُترجم القصص والسير غير العربية، وتُكتب أسماء الممثلين بالحروف العربية (مرة واحدة ثم تُحفظ)", "Translates stories and biographies that aren't in Arabic and writes people's names in Arabic letters (once, then cached)"),
             { it.arabicTranslate }, { f, v -> f.copy(arabicTranslate = v) },
         ),
         LuxoFeatureSwitch(
-            lx("تصميم موج الكامل ✨", "Full Mawj design ✨"),
+            lx("تصميم طيف الكامل ✨", "Full Tayf design ✨"),
             lx("كروت زجاجية وعناوين متدرجة ومفاتيح متوهجة في كل الصفحات. إيقافه يرجع شكل نوفيو", "Glass cards, gradient titles and glowing switches everywhere. Off returns the original look"),
             { it.luxoDesign }, { f, v -> f.copy(luxoDesign = v) },
         ),
         LuxoFeatureSwitch(
-            lx("شريط موج Dock 🚀", "Mawj Dock bar 🚀"),
+            lx("شريط طيف Dock 🚀", "Tayf Dock bar 🚀"),
             lx("الشريط العائم الجديد: القسم المفتوح يتمدد بتدرج متوهج وحلقة ضوء عند التنقل", "The new floating bar: the open tab grows into a glowing pill with a ring of light"),
             { it.luxoDock }, { f, v -> f.copy(luxoDock = v) },
         ),
         LuxoFeatureSwitch(
-            lx("صفحة الملف الشخصي بتصميم موج 🎟️", "Mawj profile page 🎟️"),
-            lx("بطاقة موج Pass والقاعات بدل قائمة الإعدادات العادية", "The Mawj Pass and halls instead of the plain settings list"),
+            lx("صفحة الملف الشخصي بتصميم طيف 🎟️", "Tayf profile page 🎟️"),
+            lx("بطاقة طيف Pass والقاعات بدل قائمة الإعدادات العادية", "The Tayf Pass and halls instead of the plain settings list"),
             { it.profileHub }, { f, v -> f.copy(profileHub = v) },
         ),
         LuxoFeatureSwitch(
@@ -203,7 +366,7 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
         ),
         LuxoFeatureSwitch(
             lx("خريطة المشاهدة", "Watch map"),
-            lx("مربعات آخر 6 شهور، كل ما زادت المشاهدة صار المربع أغمق", "The last 6 months as squares, darker on busier days"),
+            lx("مربعات آخر ستة أشهر، وكلما زادت المشاهدة صار المربع أغمق", "The last 6 months as squares, darker on busier days"),
             { it.heatmap }, { f, v -> f.copy(heatmap = v) },
         ),
         LuxoFeatureSwitch(
@@ -252,7 +415,7 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
             { it.challenge }, { f, v -> f.copy(challenge = v) },
         ),
         LuxoFeatureSwitch(
-            lx("السنة في موج 🎬", "Your year in Mawj 🎬"),
+            lx("السنة في طيف 🎬", "Your year in Tayf 🎬"),
             lx("ملخص السنة على شكل ستوريز قابلة للمشاركة", "Your year as shareable stories"),
             { it.wrapped }, { f, v -> f.copy(wrapped = v) },
         ),
@@ -263,20 +426,36 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
         ),
         LuxoFeatureSwitch(
             lx("خلفية الرئيسية تتحرك مع الميلان", "Home artwork follows tilt"),
-            lx("صورة الفيلم الكبيرة فوق تتحرك شوي مع ميلان الجهاز", "The big artwork drifts slightly as the device tilts"),
+            lx("تتحرك الصورة الكبيرة في الأعلى قليلاً مع ميلان الجهاز", "The big artwork drifts slightly as the device tilts"),
             { it.heroTilt }, { f, v -> f.copy(heroTilt = v) },
         ),
         LuxoFeatureSwitch(
             lx("ألوان حسب الوقت 🌅", "Time-of-day colours 🌅"),
-            lx("الإضاءة أعلى الشاشات تدفى وقت المغرب وتهدى بالليل", "The glow warms at sunset and cools at night"),
+            lx("تدفأ الإضاءة أعلى الشاشات وقت الغروب وتهدأ ليلاً", "The glow warms at sunset and cools at night"),
             { it.timeTint }, { f, v -> f.copy(timeTint = v) },
         ),
         LuxoFeatureSwitch(
             lx("استوديو الثيمات", "Theme studio"),
-            lx("ألوان موج الجاهزة وتركيب ألوان خاصة ومشاركتها بكود", "Mawj palettes, your own mix and a shareable code"),
+            lx("ألوان طيف الجاهزة وتركيب ألوان خاصة ومشاركتها بكود", "Tayf palettes, your own mix and a shareable code"),
             { it.themeStudio }, { f, v -> f.copy(themeStudio = v) },
         ),
     )
+    LuxoBlock(isTablet) { com.nuvio.app.features.luxo.LuxoGeminiKeyBlock() }
+    if (features.eveningPick || features.watchMemories) {
+        LuxoBlock(isTablet) {
+            LuxoLabel(lx("موعد تنبيه المساء", "Evening notification time"))
+            var hour by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(com.nuvio.app.features.luxo.LuxoEvening.hour()) }
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                listOf(18, 19, 20, 21, 22, 23).forEach { h ->
+                    androidx.compose.material3.FilterChip(
+                        selected = hour == h,
+                        onClick = { hour = h; com.nuvio.app.features.luxo.LuxoEvening.setHour(h) },
+                        label = { androidx.compose.material3.Text("${h - 12} م") },
+                    )
+                }
+            }
+        }
+    }
     LuxoBlock(isTablet) {
         LuxoLabel(lx("شدة التوهج", "Glow strength"))
         androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
@@ -296,6 +475,13 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
                 onClick = { com.nuvio.app.features.luxo.LuxoOverlays.traktDoctor = true },
                 label = { androidx.compose.material3.Text(lx("🩺 فاحص Trakt", "🩺 Trakt doctor")) },
             )
+            if (features.smartSource) {
+                androidx.compose.material3.FilterChip(
+                    selected = com.nuvio.app.features.luxo.LuxoSmartSource.rules.enabled,
+                    onClick = { com.nuvio.app.features.luxo.LuxoOverlays.smartSource = true },
+                    label = { androidx.compose.material3.Text(lx("🎯 المصدر الذكي", "🎯 Smart source")) },
+                )
+            }
             if (features.franchises) {
                 androidx.compose.material3.FilterChip(
                     selected = false,

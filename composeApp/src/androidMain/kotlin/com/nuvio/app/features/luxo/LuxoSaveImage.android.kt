@@ -12,7 +12,7 @@ actual suspend fun luxoSaveImageFromUrl(url: String, name: String): Boolean = wi
         val bytes = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).run {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "Luxo/1.0")
+            setRequestProperty("User-Agent", "Tayf/1.0")
             try { inputStream.use { it.readBytes() } } finally { disconnect() }
         }
         val ext = when {
@@ -21,11 +21,11 @@ actual suspend fun luxoSaveImageFromUrl(url: String, name: String): Boolean = wi
             else -> "jpg"
         }
         val mime = when (ext) { "png" -> "image/png"; "svg" -> "image/svg+xml"; else -> "image/jpeg" }
-        val safe = name.replace(Regex("[^\\p{L}\\p{N} _-]"), "").take(60).ifBlank { "موج" }
+        val safe = name.replace(Regex("[^\\p{L}\\p{N} _-]"), "").take(60).ifBlank { "طيف" }
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "$safe-${System.currentTimeMillis()}.$ext")
             put(MediaStore.Images.Media.MIME_TYPE, mime)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Mawj")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Tayf")
         }
         val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return@runCatching false
         context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null

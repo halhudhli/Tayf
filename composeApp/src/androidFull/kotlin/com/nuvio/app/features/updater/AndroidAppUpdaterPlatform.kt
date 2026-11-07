@@ -3,6 +3,17 @@ package com.nuvio.app.features.updater
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import androidx.core.content.pm.PackageInfoCompat
+import java.security.MessageDigest
+import nuvio.composeapp.generated.resources.updates_rate_limited
+import nuvio.composeapp.generated.resources.updates_invalid_token
+import nuvio.composeapp.generated.resources.updates_source_unavailable
+import nuvio.composeapp.generated.resources.updates_invalid_apk
+import nuvio.composeapp.generated.resources.updates_incompatible_package
+import nuvio.composeapp.generated.resources.updates_wrong_signer
+import nuvio.composeapp.generated.resources.updates_older_apk
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -29,20 +40,31 @@ object AndroidAppUpdaterPlatform {
     private const val updateChannelKey = "update_channel"
     private const val whatsNewCacheKey = "whats_new_cache"
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = createGitHubUpdateClient().newBuilder()
         .dns(com.nuvio.app.core.network.NuvioDns)
-        .connectTimeout(60, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .followSslRedirects(true)
         .build()
+
+    internal fun getLastUpdateCheck(): Long = preferences().getLong("last_update_check", 0L)
+    internal fun setLastUpdateCheck(time: Long) { preferences().edit().putLong("last_update_check", time).apply() }
+
+    internal suspend fun requestUpdateMetadata(url: String): UpdateMetadataResponse = withContext(Dispatchers.IO) {
+        val request = githubUpdateRequest(url, "application/vnd.github+json")
+        httpClient.newCall(request).execute().use { response ->
+            currentCoroutineContext().ensureActive()
+            val body = response.body ?: return@use UpdateMetadataResponse(response.code, "")
+            val buffer = body.source()
+            check(!buffer.request(2L * 1024L * 1024L + 1L)) { "Update metadata is too large" }
+            UpdateMetadataResponse(response.code, buffer.readUtf8())
+        }
+    }
 
     private var appContext: Context? = null
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
     }
+
+    fun getApplicationId(): String? = appContext?.packageName
 
     fun getSupportedAbis(): List<String> = Build.SUPPORTED_ABIS?.toList().orEmpty()
 
@@ -92,20 +114,18 @@ object AndroidAppUpdaterPlatform {
                 destination.delete()
             }
 
-            val request = Request.Builder()
-                .url(assetUrl)
-                .apply {
-                    // Private-repo assets come from the API URL; OkHttp drops the token on the
-                    // redirect to GitHub's file host.
-                    if (assetUrl.startsWith("https://api.github.com/")) {
-                        luxoGitHubHeaders("application/octet-stream").forEach { (name, value) -> header(name, value) }
-                    }
-                }
-                .build()
+            val request = githubUpdateRequest(assetUrl, "application/octet-stream")
 
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    error(runBlocking { getString(Res.string.updates_download_failed_http, response.code) })
+                    val message = when {
+                        response.code == 429 || (response.code == 403 && response.header("X-RateLimit-Remaining") == "0") ->
+                            runBlocking { getString(Res.string.updates_rate_limited) }
+                        response.code == 401 || response.code == 403 -> runBlocking { getString(Res.string.updates_invalid_token) }
+                        response.code == 404 -> runBlocking { getString(Res.string.updates_source_unavailable) }
+                        else -> runBlocking { getString(Res.string.updates_download_failed_http, response.code) }
+                    }
+                    error(message)
                 }
 
                 val body = response.body ?: error(runBlocking { getString(Res.string.updates_empty_download_body) })
@@ -123,11 +143,13 @@ object AndroidAppUpdaterPlatform {
                             downloadedBytes += read
                             onProgress(downloadedBytes, totalBytes)
                         }
+                        check(totalBytes == null || downloadedBytes == totalBytes) { "Incomplete update download" }
                         output.flush()
                     }
                 }
             }
 
+            verifyInstalledAppUpdate(context, destination)
             destination.absolutePath
         }
     }
@@ -138,8 +160,7 @@ object AndroidAppUpdaterPlatform {
             try {
                 context.packageManager.canRequestPackageInstalls()
             } catch (_: SecurityException) {
-            
-                true
+                false
             }
         } else {
             true
@@ -161,6 +182,7 @@ object AndroidAppUpdaterPlatform {
         val apkFile = File(path)
         check(apkFile.exists()) { runBlocking { getString(Res.string.updates_downloaded_file_missing) } }
 
+        verifyInstalledAppUpdate(context, apkFile)
         val apkUri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",
@@ -173,6 +195,34 @@ object AndroidAppUpdaterPlatform {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         context.startActivity(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyInstalledAppUpdate(context: Context, file: File) {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES
+            else PackageManager.GET_SIGNATURES
+        val archive = context.packageManager.getPackageArchiveInfo(file.absolutePath, flags)
+            ?: error(runBlocking { getString(Res.string.updates_invalid_apk) })
+        check(archive.packageName == context.packageName) {
+            runBlocking { getString(Res.string.updates_incompatible_package) }
+        }
+        val installed = context.packageManager.getPackageInfo(context.packageName, flags)
+        check(PackageInfoCompat.getLongVersionCode(archive) > PackageInfoCompat.getLongVersionCode(installed)) {
+            runBlocking { getString(Res.string.updates_older_apk) }
+        }
+        val currentSigners = installed.signerFingerprints()
+        check(currentSigners.isNotEmpty() && archive.signerFingerprints() == currentSigners) {
+            runBlocking { getString(Res.string.updates_wrong_signer) }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun PackageInfo.signerFingerprints(): Set<String> {
+        val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) signingInfo?.apkContentsSigners else signatures
+        return signers.orEmpty().map { signature ->
+            MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        }.toSet()
     }
 
     private fun preferences() = requireContext().getSharedPreferences(preferencesName, Context.MODE_PRIVATE)

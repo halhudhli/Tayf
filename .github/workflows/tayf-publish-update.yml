@@ -1,0 +1,120 @@
+name: Prepare Tayf In-App Update
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful Tayf Stable Signed APK run id
+        required: true
+        type: string
+      channel:
+        description: Update channel
+        type: choice
+        options: [stable, beta]
+        default: stable
+      notes:
+        description: Release notes displayed inside Tayf
+        type: string
+        default: 'تحسينات وإصلاحات طيف'
+      publish:
+        description: Publish the draft publicly after verification
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tayf-update-publication
+  cancel-in-progress: false
+jobs:
+  prepare-update:
+    # Private-source builds now contain a read credential and must never go to public APK hosting.
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET_REPOSITORY: ${{ vars.TAYF_UPDATE_REPOSITORY || 'halhudhli/Tayf-updates' }}
+      SOURCE_RUN: ${{ inputs.build_run_id }}
+      UPDATE_CHANNEL: ${{ inputs.channel }}
+      RELEASE_NOTES: ${{ inputs.notes }}
+      PUBLISH_APPROVED: ${{ inputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate successful signed build and download its APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, re
+          assert re.fullmatch(r'[0-9]+', os.environ['SOURCE_RUN']), 'Invalid build run id'
+          assert re.fullmatch(r'[A-Za-z0-9-]+/[A-Za-z0-9._-]+', os.environ['TARGET_REPOSITORY']), 'Invalid update repository'
+          assert os.environ['TARGET_REPOSITORY'] != os.environ['GITHUB_REPOSITORY'], 'Use a separate update-only repository'
+          PY
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN}" > source-run.json
+          python - <<'PY'
+          import json, os
+          run = json.load(open('source-run.json'))
+          assert run['conclusion'] == 'success', 'APK build must have succeeded'
+          assert run['path'] == '.github/workflows/tayf-signed-apk.yml', 'Use the stable signed APK workflow'
+          assert run['head_repository']['full_name'] == os.environ['GITHUB_REPOSITORY'], 'Fork builds are not accepted'
+          PY
+          review_tag="tayf-review-${SOURCE_RUN}"
+          if gh release view "$review_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$review_tag" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir downloaded
+          else
+            gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name Tayf-Stable-Signed-Android --dir downloaded
+          fi
+      - name: Verify permanent certificate and prepare package-specific assets
+        run: |
+          set -euo pipefail
+          tools_dir="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          found=0
+          for apk in downloaded/*.apk; do
+            [ -f "$apk" ] || continue
+            found=1
+            java --class-path "${tools_dir}/lib/apksigner.jar" .github/scripts/VerifyTayf.java "$apk" docs/android-signing-certificate.sha256
+          done
+          test "$found" = 1
+          python .github/scripts/prepare_update_release.py --directory downloaded --output prepared --aapt2 "${tools_dir}/aapt2" --channel "$UPDATE_CHANNEL"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          Path('release-notes.md').write_text(os.environ['RELEASE_NOTES'])
+          PY
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Tayf-Prepared-Update
+          path: prepared/
+          if-no-files-found: error
+      - name: Create reviewable draft in the public update-only repository
+        env:
+          GH_TOKEN: ${{ secrets.TAYF_RELEASES_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo 'Set TAYF_RELEASES_TOKEN for Contents:write on the update-only repository.'; exit 1; }
+          gh api "repos/${TARGET_REPOSITORY}" > update-repository.json
+          python - <<'PY'
+          import json
+          repo = json.load(open('update-repository.json'))
+          assert repo['private'] is False, 'The APK-only update repository must be public; source remains private'
+          PY
+          tag="$(python -c 'import json; print(json.load(open("prepared/release-metadata.json"))["tag"])')"
+          if gh release view "$tag" --repo "$TARGET_REPOSITORY" >/dev/null 2>&1; then
+            echo 'This immutable update already exists; refusing to overwrite it.'
+            exit 1
+          fi
+          flags=(--draft)
+          if [[ "$UPDATE_CHANNEL" == beta ]]; then flags+=(--prerelease); fi
+          gh release create "$tag" prepared/*.apk prepared/SHA256SUMS --repo "$TARGET_REPOSITORY" --title "طيف ${tag}" --notes-file release-notes.md "${flags[@]}"
+          if [[ "$PUBLISH_APPROVED" == true ]]; then
+            if [[ "$UPDATE_CHANNEL" == stable ]]; then
+              gh release edit "$tag" --repo "$TARGET_REPOSITORY" --draft=false --latest
+            else
+              gh release edit "$tag" --repo "$TARGET_REPOSITORY" --draft=false
+            fi
+          fi

@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.nuvio.app.features.splash.TayfIntroVariant
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.splash.LuxoSplashScreen
@@ -29,7 +31,11 @@ internal fun AppIntroContent(modifier: Modifier = Modifier) {
         }
     }
 
+    val introName = rememberSaveable(settings.enabled, settings.style, settings.tayfIntro) {
+        SplashSettingsRepository.launchIntroVariant().name
+    }
     LuxoSplashScreen(
+        resolvedIntroVariant = TayfIntroVariant.valueOf(introName),
         settings = settings,
         modifier = if (settings.tapToSkip) {
             modifier.then(

@@ -1022,6 +1022,13 @@ fun HomeScreen(
                 listState = homeListState,
                 autoHidesNativeTabBar = true,
             ) {
+                item(key = "tayf_home_header") {
+                    com.nuvio.app.core.ui.NuvioScreenHeader(
+                        title = com.nuvio.app.features.luxo.lx("مساحتك للمشاهدة", "Your viewing space"),
+                        modifier = Modifier.padding(horizontal = homeSectionPadding),
+                        includeStatusBarPadding = showHeroSlot,
+                    )
+                }
                 if (showHeroSlot) {
                     item {
                         when {
@@ -1029,7 +1036,7 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
                                 mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
-                                heroStyle = homeSettingsUiState.heroStyle,
+                                heroStyle = if (com.nuvio.app.core.ui.LocalTayfInterface.current) com.nuvio.app.features.home.HomeHeroStyle.CARD else homeSettingsUiState.heroStyle,
                             )
 
                             homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
@@ -1037,7 +1044,7 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
                                 mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
-                                heroStyle = homeSettingsUiState.heroStyle,
+                                heroStyle = if (com.nuvio.app.core.ui.LocalTayfInterface.current) com.nuvio.app.features.home.HomeHeroStyle.CARD else homeSettingsUiState.heroStyle,
                                 listState = homeListState,
                                 stretchPx = { heroStretchState.stretchPx },
                                 // animateCollectionGifs doubles as "Home is the visible route" — it already
@@ -1056,7 +1063,7 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
                                 mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
-                                heroStyle = homeSettingsUiState.heroStyle,
+                                heroStyle = if (com.nuvio.app.core.ui.LocalTayfInterface.current) com.nuvio.app.features.home.HomeHeroStyle.CARD else homeSettingsUiState.heroStyle,
                             )
                         }
                     }

@@ -19,6 +19,9 @@
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.youtube.tv" />
+        <package android:name="com.google.android.youtube.googletv" />
     </queries>
 
     <application
@@ -26,7 +29,7 @@
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
-        android:banner="@drawable/luxo_tv_banner"
+        android:banner="@drawable/tayf_tv_banner"
         android:largeHeap="true"
         android:label="@string/app_name"
         android:usesCleartextTraffic="true"
@@ -204,7 +207,7 @@
         <receiver
             android:name="com.nuvio.app.features.luxo.LuxoContinueWidget"
             android:exported="true"
-            android:label="موج · تابع المشاهدة">
+            android:label="طيف · تابع المشاهدة">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

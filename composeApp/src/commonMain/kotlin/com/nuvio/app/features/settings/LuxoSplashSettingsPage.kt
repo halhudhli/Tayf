@@ -3,6 +3,13 @@
 package com.nuvio.app.features.settings
 
 import com.nuvio.app.features.splash.SplashLogoFont
+import com.nuvio.app.features.splash.TayfIntroVariant
+import com.nuvio.app.features.splash.tayfIntroOptions
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -99,7 +106,42 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = { replayKey++ }) {
-                    Text(lx("إعادة تشغيل الحركة", "Replay animation"))
+                    Text(if (settings.style == SplashBackgroundStyle.MAWJ && settings.tayfIntro == TayfIntroVariant.RANDOM)
+                        lx("جرّب افتتاحية أخرى", "Try another intro") else lx("إعادة تشغيل الحركة", "Replay animation"))
+                }
+            }
+        }
+
+        SettingsSection(title = lx("افتتاحيات طيف", "Tayf intros"), isTablet = isTablet) {
+            SettingsGroup(isTablet = isTablet) {
+                Text(
+                    lx("كل افتتاحية مدتها خمس ثوانٍ. اختر النسخة الفضائية، أو الأصلية بلا فضاء، أو أحد الأنماط الأخرى.",
+                        "Each intro lasts five seconds. Choose the cosmic version, the original without space, or another style."),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Column(Modifier.selectableGroup()) {
+                    tayfIntroOptions.forEach { variant ->
+                        TayfIntroChoice(
+                            variant = variant,
+                            selected = settings.style == SplashBackgroundStyle.MAWJ && settings.tayfIntro == variant,
+                            onSelect = {
+                                update { it.copy(style = SplashBackgroundStyle.MAWJ, tayfIntro = variant) }
+                                replayKey++
+                            },
+                        )
+                    }
+                }
+                if (settings.style == SplashBackgroundStyle.MAWJ) {
+                    SettingsGroupDivider(isTablet)
+                    SettingsSwitchRow(
+                        title = lx("إظهار عبارة الافتتاحية", "Show intro tagline"),
+                        description = lx("عبارة قصيرة ترافق شعار طيف", "A short phrase alongside the Tayf wordmark"),
+                        checked = settings.showTagline,
+                        isTablet = isTablet,
+                        onCheckedChange = { enabled -> update { it.copy(showTagline = enabled) } },
+                    )
                 }
             }
         }
@@ -108,7 +150,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
         SettingsSection(title = lx("عام", "General"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 SettingsSwitchRow(
-                    title = lx("إظهار شاشة الدخول", "Show launch screen"),
+                    title = lx("إظهار شاشة البداية", "Show launch screen"),
                     description = lx(
                         "عند الإيقاف يفتح التطبيق على طول بدون الشاشة المتحركة",
                         "When off, the app opens straight away without the animated screen",
@@ -127,7 +169,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = lx("ألوان تتموج داخل الحروف 🌊", "Colours flowing inside the letters 🌊"),
-                    description = lx("مثل أمواج «سمت»: الألوان تتحرك داخل كلمة موج", "Like Samt's waves: colours move inside the word"),
+                    description = lx("انعكاسات بنفسجية وسماوية داخل شعار طيف", "Purple and cyan reflections inside the Tayf wordmark"),
                     checked = settings.flowingLetters,
                     isTablet = isTablet,
                     onCheckedChange = { checked -> update { it.copy(flowingLetters = checked) } },
@@ -141,21 +183,24 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                     onCheckedChange = { checked -> update { it.copy(tapToSkip = checked) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
+                if (settings.style != SplashBackgroundStyle.MAWJ) {
+                    SettingsSwitchRow(
                     title = lx("الاختصار لو جهز التطبيق", "End early when ready"),
                     description = lx("تنتهي بعد ثانية ونص إذا كان التطبيق جاهز قبل المدة المختارة", "Ends after 1.5 s if the app is ready before the chosen time"),
                     checked = settings.shortenWhenReady,
                     isTablet = isTablet,
                     onCheckedChange = { checked -> update { it.copy(shortenWhenReady = checked) } },
                 )
+                }
             }
         }
 
-        // ------------------------------------------------ background
-        SettingsSection(title = lx("الخلفية", "Background"), isTablet = isTablet) {
+        val usesApprovedArtwork = settings.style == SplashBackgroundStyle.MAWJ &&
+            settings.tayfIntro in listOf(TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO)
+        SettingsSection(title = lx("الخلفية والألوان", "Background & colours"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 LuxoBlock(isTablet) {
-                    LuxoLabel(lx("نوع الحركة", "Animation style"))
+                    LuxoLabel(lx("طيف والخلفيات الإضافية", "Tayf & additional backgrounds"))
                     LuxoChips(
                         options = SplashBackgroundStyle.entries,
                         selected = settings.style,
@@ -163,29 +208,46 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                         onSelect = { style -> update { it.copy(style = style) } },
                     )
                 }
-                SettingsGroupDivider(isTablet = isTablet)
-                LuxoBlock(isTablet) {
-                    LuxoColorChooser(
-                        title = lx("لون الخلفية", "Background colour"),
-                        color = settings.backgroundColor,
-                        swatches = backgroundSwatches,
-                        pickerIndex = 0,
-                        onColor = { color -> update { it.copy(backgroundColor = color) } },
-                    )
-                }
-                SettingsGroupDivider(isTablet = isTablet)
-                LuxoBlock(isTablet) {
-                    LuxoColorChooser(
-                        title = lx("لون النجوم / الموجات / الجزيئات", "Stars / waves / particles colour"),
-                        color = settings.accentColor,
-                        swatches = accentSwatches,
-                        pickerIndex = 1,
-                        onColor = { color -> update { it.copy(accentColor = color) } },
-                    )
+                if (!usesApprovedArtwork) {
+                    SettingsGroupDivider(isTablet)
+                    LuxoBlock(isTablet) {
+                        LuxoColorChooser(
+                            title = lx("لون الخلفية", "Background colour"),
+                            color = settings.backgroundColor,
+                            swatches = backgroundSwatches,
+                            pickerIndex = 0,
+                            onColor = { color -> update { it.copy(backgroundColor = color) } },
+                        )
+                    }
+                    SettingsGroupDivider(isTablet)
+                    LuxoBlock(isTablet) {
+                        LuxoColorChooser(
+                            title = lx("لون النجوم / الموجات / الجزيئات", "Stars / waves / particles colour"),
+                            color = settings.accentColor,
+                            swatches = accentSwatches,
+                            pickerIndex = 1,
+                            onColor = { color -> update { it.copy(accentColor = color) } },
+                        )
+                    }
                 }
             }
         }
 
+        if (settings.style == SplashBackgroundStyle.MAWJ) {
+            SettingsSection(title = lx("شعار طيف", "Tayf wordmark"), isTablet = isTablet) {
+                SettingsGroup(isTablet) {
+                    LuxoBlock(isTablet) {
+                        LuxoSlider(
+                            title = lx("حجم الشعار", "Logo size"),
+                            valueLabel = "${(settings.logoScale * 100).roundToInt()}%",
+                            value = settings.logoScale,
+                            range = 0.5f..1.8f,
+                            onChange = { value -> update { it.copy(logoScale = value) } },
+                        )
+                    }
+                }
+            }
+        } else {
         // ------------------------------------------------ logo
         SettingsSection(title = lx("الشعار", "Logo"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
@@ -200,11 +262,11 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 LuxoBlock(isTablet) {
-                    LuxoLabel(lx("كلمة LUXO", "The LUXO word"))
+                    LuxoLabel(lx("كلمة Tayf", "The Tayf word"))
                     Text(
                         text = lx(
-                            "اختر «الشعار» لصورة الشعار، أو خط تنكتب فيه كلمة LUXO.",
-                            "Pick “Logo” for the logo image, or a font to write LUXO in.",
+                            "اختر «الشعار» لصورة الشعار، أو خط تنكتب فيه كلمة Tayf.",
+                            "Pick “Logo” for the logo image, or a font to write Tayf in.",
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -223,7 +285,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                     SettingsGroupDivider(isTablet = isTablet)
                     LuxoBlock(isTablet) {
                         LuxoColorChooser(
-                            title = lx("لون كلمة LUXO", "LUXO colour"),
+                            title = lx("لون كلمة Tayf", "Tayf colour"),
                             color = settings.logoTextColor,
                             swatches = accentSwatches,
                             pickerIndex = 2,
@@ -257,6 +319,8 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
             }
         }
 
+        }
+
         // ------------------------------------------------ motion & timing
         SettingsSection(title = lx("الحركة والمدة", "Motion & timing"), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
@@ -281,6 +345,9 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 LuxoBlock(isTablet) {
+                    if (settings.style == SplashBackgroundStyle.MAWJ) {
+                        Text(lx("افتتاحية طيف السينمائية: ٥ ثوانٍ كاملة", "Tayf cinematic intro: 5 full seconds"))
+                    } else {
                     LuxoSlider(
                         title = lx("مدة ظهور الشاشة", "How long it stays"),
                         valueLabel = lx(
@@ -291,6 +358,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                         range = SplashSettings.MIN_DURATION_MS.toFloat()..SplashSettings.MAX_DURATION_MS.toFloat(),
                         onChange = { value -> update { it.copy(durationMs = ((value / 100f).roundToInt() * 100)) } },
                     )
+                    }
                 }
             }
         }
@@ -308,11 +376,38 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
     }
 }
 
+@Composable
+private fun TayfIntroChoice(variant: TayfIntroVariant, selected: Boolean, onSelect: () -> Unit) {
+    val (title, description) = when (variant) {
+        TayfIntroVariant.COSMIC -> lx("طيف الفضائي — التصميم المختار", "Cosmic Tayf — approved artwork") to lx("الصورة الفضائية مع طيف يتحرك حول الاسم ولمعة داخل الحروف", "The approved space artwork with flowing spectral light and letter reflections")
+        TayfIntroVariant.STUDIO -> lx("طيف الأصلي — بلا فضاء", "Original Tayf — no space") to lx("نفس الصورة الأولى وحركة الضوء، للرجوع للتصميم الهادئ", "The original artwork with moving light and no space background")
+        TayfIntroVariant.PRISM -> lx("الانكسار السينمائي", "Cinematic prism") to lx("شرائح ضوء تتشكل في كلمة طيف", "Refracted light forms the complete Tayf word")
+        TayfIntroVariant.ORBIT -> lx("مدارات طيف", "Tayf orbits") to lx("مدارات ضوئية تتلاقى حول الشعار", "Light orbits converge around the wordmark")
+        TayfIntroVariant.HORIZON -> lx("الأفق الضوئي", "Luminous horizon") to lx("خط ضوء يفتح أفقًا وتنهض منه طيف", "A horizon opens and Tayf rises into view")
+        TayfIntroVariant.CONSTELLATION -> lx("كوكبة طيف", "Tayf constellation") to lx("نجوم وخيوط مضيئة تتجمع حول الاسم", "Stars and fine light trails gather around the name")
+        TayfIntroVariant.RANDOM -> lx("افتتاحية مختلفة كل مرة", "Alternate intros") to lx("اختيار عشوائي دون تكرار الافتتاحية السابقة", "Random selection without immediately repeating an intro")
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 76.dp)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .08f) else Color.Transparent)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 // ---------------------------------------------------------------- labels
 
 @Composable
 private fun SplashBackgroundStyle.label(): String = when (this) {
-    SplashBackgroundStyle.MAWJ -> lx("موج 🌊", "Mawj 🌊")
+    SplashBackgroundStyle.MAWJ -> lx("طيف السينمائي ✨", "Tayf cinematic ✨")
     SplashBackgroundStyle.STARS -> lx("نجوم", "Stars")
     SplashBackgroundStyle.WAVES -> lx("موجات ضوئية", "Light waves")
     SplashBackgroundStyle.PARTICLES -> lx("جزيئات", "Particles")
@@ -358,7 +453,7 @@ private fun SplashLogoVariant.label(): String = when (this) {
 
 @Composable
 private fun SplashLogoFont.label(): String = when (this) {
-    SplashLogoFont.MAWJ -> lx("مَوج (ثمانية)", "Mawj (Thmanyah)")
+    SplashLogoFont.MAWJ -> lx("طيف (ثمانية)", "Tayf (Thmanyah)")
     SplashLogoFont.DEFAULT -> lx("الشعار", "Logo")
     SplashLogoFont.CINZEL -> "Cinzel"
     SplashLogoFont.BEBAS -> "Bebas"

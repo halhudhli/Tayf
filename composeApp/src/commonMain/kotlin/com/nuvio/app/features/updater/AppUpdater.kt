@@ -1,5 +1,6 @@
 package com.nuvio.app.features.updater
 
+import kotlin.time.Clock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,16 +21,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
-
-data class AppUpdate(
-    val tag: String,
-    val title: String,
-    val notes: String,
-    val releaseUrl: String?,
-    val assetName: String,
-    val assetUrl: String,
-    val assetSizeBytes: Long?,
-)
 
 data class AppUpdaterUiState(
     val updateChannel: UpdateChannel = UpdateChannel.STABLE,
@@ -65,9 +56,7 @@ class AppUpdaterController internal constructor(
                     downloadJob?.cancel()
                     _uiState.value.downloadedApkPath?.let(AppUpdaterPlatform::deleteDownloadedApk)
                     _uiState.value = AppUpdaterUiState(updateChannel = channel)
-                    if (!AppUpdaterPlatform.isDebugBuild) {
-                        checkForUpdates(force = true, showNoUpdateFeedback = false)
-                    }
+                    checkForUpdates(force = true, showNoUpdateFeedback = false)
                 }
             }
         }
@@ -75,7 +64,7 @@ class AppUpdaterController internal constructor(
 
     fun ensureAutoCheckStarted() {
         if (autoCheckStarted || !AppFeaturePolicy.inAppUpdaterEnabled ||
-            !AppUpdaterPlatform.isSupported || AppUpdaterPlatform.isDebugBuild
+            !AppUpdaterPlatform.isSupported
         ) {
             return
         }
@@ -94,6 +83,9 @@ class AppUpdaterController internal constructor(
         }
 
         if (_uiState.value.isDownloading) return
+        val now = Clock.System.now().toEpochMilliseconds()
+        if (!force && !shouldCheckTaifUpdate(now, AppUpdaterPlatform.getLastUpdateCheck())) return
+        AppUpdaterPlatform.setLastUpdateCheck(now)
         updateCheckJob?.cancel()
         val channel = preferences.channel.value
         updateCheckJob = scope.launch {
@@ -112,7 +104,7 @@ class AppUpdaterController internal constructor(
             if (channel != preferences.channel.value) return@launch
 
             result.onSuccess { update ->
-                val remoteNewer = VersionUtils.isRemoteNewer(update.tag, AppVersionConfig.VERSION_NAME)
+                val remoteNewer = isTayfUpdateNewer(update.versionCode, AppVersionConfig.VERSION_CODE.toLong(), update.tag, AppVersionConfig.VERSION_NAME)
                 val ignored = ignoredTag != null && ignoredTag == update.tag
                 val shouldShowDialog = remoteNewer && (force || !ignored)
 
@@ -156,7 +148,7 @@ class AppUpdaterController internal constructor(
 
                 if (showNoUpdateFeedback) {
                     NuvioToastController.show(
-                        if (error is NoChannelReleaseException) noUpdateMessage(channel)
+                        if (error is NoChannelReleaseException) getString(Res.string.updates_no_compatible_release)
                         else error.message ?: getString(Res.string.updates_check_failed),
                     )
                 }
@@ -289,7 +281,7 @@ class AppUpdaterController internal constructor(
             updateChannel = preferences.channel.value,
             update = AppUpdate(
                 tag = "9.9.9",
-                title = "Nuvio 9.9.9",
+                title = "Tayf 9.9.9",
                 notes = """
                     A local preview of the new update experience.
 
@@ -298,7 +290,7 @@ class AppUpdaterController internal constructor(
                     - Release notes live behind the info button.
                 """.trimIndent(),
                 releaseUrl = null,
-                assetName = "Nuvio-debug-preview.apk",
+                assetName = "Tayf-debug-preview.apk",
                 assetUrl = "debug://update-preview",
                 assetSizeBytes = 185L * 1024L * 1024L,
             ),

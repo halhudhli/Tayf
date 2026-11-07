@@ -61,8 +61,8 @@ import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.features.watched.WatchedRepository
 import kotlinx.coroutines.launch
 
-private val FA1 = Color(0xFF6F8FBF)
-private val FA2 = Color(0xFF9DB1CF)
+private val FA1 = Color(0xFFA78BFA)
+private val FA2 = Color(0xFF67E8F9)
 private val FBg = Color(0xFF0B0D14)
 
 private enum class FranchiseFilter(val label: String) { ALL("الكل"), NOT_STARTED("لم تبدأ"), IN_PROGRESS("لم تكتمل"), DONE("مكتملة 🏆") }
@@ -74,6 +74,19 @@ fun LuxoOverlayHost() {
     LuxoOverlays.franchise?.let { key -> LuxoFranchiseDialog(startKey = key) }
     if (LuxoOverlays.traktDoctor) LuxoTraktDoctorDialog(onDismiss = { LuxoOverlays.traktDoctor = false })
     if (LuxoOverlays.guessGame) LuxoGuessGameDialog(onDismiss = { LuxoOverlays.guessGame = false })
+    if (LuxoOverlays.choiceWheel) LuxoChoiceWheelDialog(onDismiss = { LuxoOverlays.choiceWheel = false })
+    if (LuxoOverlays.kids) LuxoKidsDialog(onDismiss = { LuxoOverlays.kids = false })
+    if (LuxoOverlays.smartSource) LuxoSmartSourceDialog(onDismiss = { LuxoOverlays.smartSource = false })
+    if (LuxoOverlays.youtube) LuxoYoutubeDialog(onDismiss = { LuxoOverlays.youtube = false })
+    if (LuxoOverlays.unfinished) LuxoUnfinishedDialog(onDismiss = { LuxoOverlays.unfinished = false })
+    if (LuxoOverlays.timeBudget) LuxoTimeBudgetDialog(onDismiss = { LuxoOverlays.timeBudget = false })
+    if (LuxoOverlays.animeSeason) LuxoAnimeSeasonDialog(onDismiss = { LuxoOverlays.animeSeason = false })
+    if (LuxoOverlays.watchTogether) LuxoWatchTogetherDialog(onDismiss = { LuxoOverlays.watchTogether = false })
+    if (LuxoOverlays.tierList) LuxoTierListDialog(onDismiss = { LuxoOverlays.tierList = false })
+    LuxoRateAfterHost()
+    LuxoDeviceSync()
+    LuxoEveningPreparer()
+    LuxoSeriesStatusSync()
     LuxoScreensaverHost()
 }
 
@@ -267,7 +280,7 @@ private fun FranchiseDetail(key: String, onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         next?.let { n ->
                             Text(
-                                (if (watchedCount == 0) "▶ ابدأ السلسلة: " else "▶ كمّل السلسلة: ") + n.title,
+                                (if (watchedCount == 0) "▶ ابدأ السلسلة: " else "▶ أكمل السلسلة: ") + n.title,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,

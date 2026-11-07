@@ -1,5 +1,6 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.core.ui.nuvio
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -250,10 +251,10 @@ fun SearchScreen(
                 ) {
                     NuvioScreenHeader(
                         title = headerTitle,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
                     )
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
-                    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal)) {
                         NuvioInputField(
                             value = query,
                             onValueChange = { query = it },
@@ -296,7 +297,7 @@ fun SearchScreen(
             ) {
                 if (query.isBlank()) {
                     item {
-                        DiscoverSectionHeader(modifier = Modifier.padding(horizontal = 16.dp))
+                        DiscoverSectionHeader(modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal))
                     }
                     stickyHeader {
                         Box(modifier = Modifier.fillMaxWidth()) {

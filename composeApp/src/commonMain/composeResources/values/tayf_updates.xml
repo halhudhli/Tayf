@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_rate_limited">Update checks are temporarily rate limited. Try again later.</string>
+    <string name="updates_source_unavailable">No release was found, or this private-repository build has no update token.</string>
+    <string name="updates_no_compatible_release">No published update matches this installed app and device yet.</string>
+    <string name="updates_invalid_apk">The downloaded file is not a valid Android package.</string>
+    <string name="updates_incompatible_package">This update belongs to a different app package.</string>
+    <string name="updates_wrong_signer">The update signature does not match the installed app.</string>
+    <string name="updates_older_apk">This update is not newer than the installed app.</string>
+    <string name="updates_invalid_token">The update token is invalid, expired, or lacks Contents: Read permission.</string>
+</resources>
