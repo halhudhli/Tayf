@@ -10,7 +10,7 @@ route_source = (base / 'navigation/Routes.kt').read_text()
 routes = set(re.findall(r'data\s+(?:class|object)\s+(\w+Route)\b', route_source)) - {'PlayerRoute'}
 assert routes == set(manifest['routes']), f'Navigation coverage mismatch: {routes ^ set(manifest["routes"])}'
 settings_source = (base / 'features/settings/SettingsModels.kt').read_text().split('internal enum class SettingsPage(', 1)[1]
-settings = set(re.findall(r'^    (\w+)\(', settings_source, re.M))
+settings = set(re.findall(r'^    ([A-Z]\w*)\(', settings_source, re.M))
 assert settings == set(manifest['settingsPages']), f'Settings coverage mismatch: {settings ^ set(manifest["settingsPages"])}'
 for entry in manifest['entryPoints']:
     path = root / entry['path']

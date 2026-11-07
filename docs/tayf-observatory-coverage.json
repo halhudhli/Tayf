@@ -58,7 +58,8 @@
     "Omdb",
     "Debrid",
     "LiveTv",
-    "DiscordRpc"
+    "DiscordRpc",
+    "TraktAuthentication"
   ],
   "entryPoints": [
     {
