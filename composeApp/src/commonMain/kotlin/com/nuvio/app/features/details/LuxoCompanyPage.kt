@@ -316,7 +316,7 @@ internal fun LuxoCompanyPage(
                 .padding(8.dp)
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.45f))
+                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f))
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {

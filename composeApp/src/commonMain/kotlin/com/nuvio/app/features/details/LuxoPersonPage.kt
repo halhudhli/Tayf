@@ -448,7 +448,7 @@ private fun KnownForCard(credit: LuxoCredit, wide: Boolean, onClick: () -> Unit)
     Column(Modifier.width(if (wide) 280.dp else 230.dp).clickable(onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.06f))) {
             AsyncImage(model = credit.backdrop ?: credit.poster, contentDescription = credit.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background.copy(alpha = 0.94f)))))
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                 Text(credit.title, color = MaterialTheme.colorScheme.onBackground, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
@@ -506,7 +506,7 @@ private fun CreditCard(credit: LuxoCredit, today: String, watched: Boolean = fal
                     color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 10.sp,
                     modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 1.dp),
                 )
             }
             if ((credit.date ?: "") > today) {

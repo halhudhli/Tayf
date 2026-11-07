@@ -2004,7 +2004,7 @@ internal fun MainAppContent(
             if (settingsRouteBarVisible) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     SettingsRouteNavigationBar(
-                        isTabletLayout = maxWidth >= 840.dp,
+                        isTabletLayout = com.nuvio.app.core.ui.tayfObservatoryLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).useRail,
                         showLiveTv = showLiveTvInNavigation,
                         backdrop = settingsRouteBarBackdrop,
                         onTabSelected = ::selectTabFromSettingsRoute,

@@ -232,7 +232,7 @@ internal fun LuxoTasteBentoCard(isTablet: Boolean) {
                 .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (isTablet) {
+            if (isTablet && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.3f) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     HeroTile(stats, Modifier.weight(1.4f).height(210.dp))
                     ClockTile(stats, Modifier.weight(1f).height(210.dp))

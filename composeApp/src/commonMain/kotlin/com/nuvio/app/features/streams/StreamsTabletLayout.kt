@@ -1,5 +1,7 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.core.ui.tayfPrism
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -104,7 +106,7 @@ internal fun TabletStreamsLayout(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .nuvioBackdropSource(streamsPanelBackdrop),
+                .then(if (com.nuvio.app.core.ui.LocalTayfInterface.current) Modifier else Modifier.nuvioBackdropSource(streamsPanelBackdrop)),
         ) {
             if (tabletBackdrop != null) {
                 AsyncImage(
@@ -180,17 +182,19 @@ internal fun TabletStreamsLayout(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(observatory.shape(24.dp))
-                            .liquidGlassSurface(
-                                backdrop = streamsPanelBackdrop,
-                                shape = observatory.shape(24.dp),
-                                tint = Color.Transparent,
-                                fallback = Color.Transparent,
-                                blurRadius = 56.dp,
-                                refractionHeight = 20.dp,
-                                refractionAmount = 40.dp,
-                            )
-                            .background(observatory.background(Color.Black).copy(alpha = 0.36f)),
+                            .then(if (com.nuvio.app.core.ui.LocalTayfInterface.current)
+                                Modifier.tayfPrism(observatory.shape(24.dp))
+                            else Modifier.clip(observatory.shape(24.dp))
+                                .liquidGlassSurface(
+                                    backdrop = streamsPanelBackdrop,
+                                    shape = observatory.shape(24.dp),
+                                    tint = Color.Transparent,
+                                    fallback = Color.Transparent,
+                                    blurRadius = 56.dp,
+                                    refractionHeight = 20.dp,
+                                    refractionAmount = 40.dp,
+                                )
+                                .background(observatory.background(Color.Black).copy(alpha = 0.36f))),
                     ) {
                         Column(
                             modifier = Modifier
