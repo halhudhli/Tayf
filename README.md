@@ -155,7 +155,7 @@
 أسماء الأسرار المطلوبة:
 
 - `TAYF_SIGNING_BUNDLE`
-- `TAIF_UPDATE_TOKEN`
+- `TAYF_UPDATE_TOKEN`
 
 أسماء إعدادات الخدمات الاختيارية المستخدمة في البناء:
 

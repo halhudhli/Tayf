@@ -50,7 +50,7 @@ jobs:
           SUBDL_API_KEY: ${{ secrets.SUBDL_API_KEY }}
           LUXO_GEMINI_KEY: ${{ secrets.LUXO_GEMINI_KEY }}
           TAYF_UPDATE_REPOSITORY: halhudhli/Tayf
-          TAIF_UPDATE_TOKEN: ${{ secrets.TAIF_UPDATE_TOKEN }}
+          TAIF_UPDATE_TOKEN: ${{ secrets.TAYF_UPDATE_TOKEN }}
         run: |
           touch local.properties
           ./gradlew :androidApp:assembleFullDebug \
