@@ -113,6 +113,10 @@ internal fun decodeTayfUpdate(responseBody: String, channel: UpdateChannel, supp
             assetName = selected.name, assetUrl = selected.apiUrl!!,
             assetSizeBytes = selected.size, versionCode = legacy?.identity?.versionCode,
         )
-    }.sortedWith(compareByDescending<AppUpdate> { VersionUtils.parse(it.tag) }
-        .thenByDescending { it.versionCode ?: 0L }).firstOrNull()
+    }.let { updates ->
+        // Keep compatibility with the previous package-qualified feed. New Taif assets
+        // use numeric tag comparison; the APK versionCode is verified before install.
+        if (updates.all { it.versionCode != null }) updates.maxByOrNull { it.versionCode!! }
+        else updates.maxByOrNull { VersionUtils.parse(it.tag)!! }
+    }
 }
