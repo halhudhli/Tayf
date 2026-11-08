@@ -287,7 +287,7 @@ fun AuthScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             val screenWidth = maxWidth
-            val largeScreen = screenWidth >= 960.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.6f
+            val largeScreen = com.nuvio.app.features.luxo.luxoIsTv() && screenWidth >= 960.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.6f
             val compactLargeScreen = screenWidth < 1100.dp
 
             Box(

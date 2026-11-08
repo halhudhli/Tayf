@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import com.nuvio.app.core.ui.TayfFacetShape
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -250,6 +252,7 @@ fun TabletDetailHero(
     onHeightChanged: (Int) -> Unit,
     actions: (@Composable () -> Unit)?,
 ) {
+    val portal = com.nuvio.app.core.ui.LocalTayfInterface.current
     val colorScheme = MaterialTheme.colorScheme
     val space = NuvioTokens.Space
     val trailerAlpha by animateFloatAsState(
@@ -259,7 +262,7 @@ fun TabletDetailHero(
     )
     var logoLoadError by remember(meta.id, meta.logo) { mutableStateOf(false) }
     val logoUrl = meta.logo?.takeIf { it.isNotBlank() }
-    val heroMinHeight = if (viewportHeight > 0.dp) viewportHeight else TabletHeroHeight
+    val heroMinHeight = if (portal) (viewportHeight * .72f).coerceIn(420.dp, 640.dp) else if (viewportHeight > 0.dp) viewportHeight else TabletHeroHeight
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     Box(
@@ -270,7 +273,7 @@ fun TabletDetailHero(
     ) {
         Column(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .align(if (portal) Alignment.CenterStart else Alignment.BottomStart)
                 .fillMaxWidth()
                 .padding(
                     start = horizontalPadding,
@@ -279,6 +282,22 @@ fun TabletDetailHero(
                     bottom = bottomInset + space.s24,
                 ),
         ) {
+            if (portal) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AsyncImage(meta.poster ?: meta.background, meta.name,
+                        Modifier.width(96.dp).height(144.dp).clip(TayfFacetShape(12.dp)), contentScale = ContentScale.Crop)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(com.nuvio.app.features.luxo.lx("ملف الحكاية / طيف", "STORY FILE / TAYF"),
+                            color = colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                        if (logoUrl != null && !logoLoadError) AsyncImage(logoUrl,
+                            stringResource(Res.string.detail_logo_content_description, meta.name),
+                            Modifier.widthIn(max = 520.dp).fillMaxWidth().height(88.dp), contentScale = ContentScale.Fit,
+                            alignment = Alignment.CenterStart, onError = { logoLoadError = true })
+                        else Text(meta.name, style = MaterialTheme.typography.displayLarge,
+                            color = colorScheme.onBackground, fontWeight = FontWeight.Black, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            } else {
             if (logoUrl != null && !logoLoadError) {
                 AsyncImage(
                     model = logoUrl,
@@ -303,6 +322,7 @@ fun TabletDetailHero(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
             }
             if (showOverview) {
                 Spacer(modifier = Modifier.height(space.s20))
