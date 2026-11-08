@@ -290,34 +290,20 @@ private class LuxoHall(
 
 @Composable
 private fun LuxoHallGrid(halls: List<LuxoHall>, columns: Int) {
-    // Pack halls into rows: a wide hall takes two cells.
-    val rows = mutableListOf<MutableList<LuxoHall>>()
-    var current = mutableListOf<LuxoHall>()
-    var used = 0
-    halls.forEach { hall ->
-        val span = if (hall.wide) 2 else 1
-        if (used + span > columns) {
-            rows += current
-            current = mutableListOf()
-            used = 0
-        }
-        current += hall
-        used += span
-    }
-    if (current.isNotEmpty()) rows += current
-    var number = 0
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                var cells = 0
-                row.forEach { hall ->
-                    number += 1
-                    val span = if (hall.wide) 2 else 1
-                    cells += span
-                    LuxoHallTile(hall, number, Modifier.weight(span.toFloat()))
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        halls.forEachIndexed { index, hall ->
+            Row(Modifier.fillMaxWidth().clickable(onClick = hall.onClick).padding(vertical = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text((index + 1).toString().padStart(2, '0'), color = hall.tint,
+                    style = MaterialTheme.typography.labelLarge)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(hall.title, style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.nuvio.colors.textPrimary)
+                    Text(hall.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
                 }
-                if (cells < columns) Spacer(Modifier.weight((columns - cells).toFloat()))
+                Icon(hall.icon, null, Modifier.size(28.dp), tint = hall.tint)
             }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.nuvio.colors.borderSubtle))
         }
     }
 }

@@ -239,22 +239,21 @@ fun DetailHero(
                 )
 
                 if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
-                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                        AsyncImage(meta.poster ?: meta.background, meta.name,
-                            Modifier.width(if (isTablet) 100.dp else 76.dp).aspectRatio(2f / 3f)
-                                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 6.dp)),
-                            contentScale = ContentScale.Crop)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (logoUrl != null && !logoLoadError) AsyncImage(logoUrl,
-                                stringResource(Res.string.detail_logo_content_description, meta.name),
-                                Modifier.fillMaxWidth().height(if (isTablet) 64.dp else 52.dp),
-                                alignment = Alignment.CenterStart, contentScale = ContentScale.Fit,
-                                onError = { logoLoadError = true })
-                            else Text(meta.name, style = MaterialTheme.typography.headlineLarge,
-                                fontWeight = FontWeight.Bold, color = MaterialTheme.nuvio.colors.textPrimary,
-                                maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            if (meta.genres.isNotEmpty()) Text(meta.genres.take(3).joinToString(" · "),
+                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text(com.nuvio.app.features.luxo.lx("ملف الحكاية / طيف", "STORY FILE / TAYF"),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.nuvio.colors.accent)
+                        if (logoUrl != null && !logoLoadError) AsyncImage(logoUrl,
+                            stringResource(Res.string.detail_logo_content_description, meta.name),
+                            Modifier.fillMaxWidth(.80f).height(if (isTablet) 82.dp else 64.dp),
+                            alignment = Alignment.CenterStart, contentScale = ContentScale.Fit,
+                            onError = { logoLoadError = true })
+                        else Text(meta.name, style = MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Black, color = MaterialTheme.nuvio.colors.textPrimary,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            AsyncImage(meta.poster ?: meta.background, meta.name,
+                                Modifier.width(42.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(3.dp)), contentScale = ContentScale.Crop)
+                            if (meta.genres.isNotEmpty()) Text(meta.genres.take(3).joinToString(" / "),
                                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.nuvio.colors.textSecondary)
                         }
                     }

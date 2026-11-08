@@ -218,15 +218,17 @@ internal fun LuxoCompanyPage(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.windowInsetsPadding(WindowInsets.statusBars).height(56.dp)) }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.fillMaxWidth().tayfPrism().padding(if (wide) 30.dp else 22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = if (wide) 30.dp else 22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        Text(com.nuvio.app.features.luxo.lx("دور تصنع الحكايات", "HOUSES OF STORIES"),
+                            color = MaterialTheme.nuvio.colors.accent, style = MaterialTheme.typography.labelMedium)
                         Box(Modifier.width(if (wide) 160.dp else 100.dp).height(88.dp)
                             .clip(RoundedCornerShape(20.dp)).background(MaterialTheme.nuvio.colors.surfaceElevated).padding(14.dp), contentAlignment = Alignment.Center) {
                             val logo = header?.logo
                             if (logo != null) LuxoSmartLogo(logo, header?.name ?: fallbackName, Modifier.fillMaxSize())
                             else com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(56.dp))
                         }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(header?.name ?: fallbackName, color = MaterialTheme.nuvio.colors.textPrimary,
                                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                             header?.country?.let { Text("${luxoFlag(it)} $it", color = MaterialTheme.nuvio.colors.textSecondary, style = MaterialTheme.typography.bodyMedium) }

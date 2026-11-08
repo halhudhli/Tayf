@@ -232,38 +232,21 @@ internal fun LuxoTasteBentoCard(isTablet: Boolean) {
                 .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            HeroTile(stats, Modifier.fillMaxWidth())
+            MoodTile(stats, Modifier.fillMaxWidth())
             if (isTablet && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.3f) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HeroTile(stats, Modifier.weight(1.4f).height(210.dp))
-                    ClockTile(stats, Modifier.weight(1f).height(210.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MapTile(stats, Modifier.weight(1.4f).height(230.dp))
-                    DecadesTile(stats, Modifier.weight(1f).height(230.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ActorsTile(stats, Modifier.weight(1.4f))
-                    PeopleTile(stats, Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MoodTile(stats, Modifier.weight(1.4f))
-                    TwinTile(stats, facts, Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ClockTile(stats, Modifier.weight(1f).height(280.dp))
+                    DecadesTile(stats, Modifier.weight(1f).height(280.dp))
                 }
             } else {
-                HeroTile(stats, Modifier.fillMaxWidth())
-                if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) {
-                    ClockTile(stats, Modifier.fillMaxWidth().height((240f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp))
-                    DecadesTile(stats, Modifier.fillMaxWidth().height((240f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp))
-                } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ClockTile(stats, Modifier.weight(1f).height(220.dp))
-                    DecadesTile(stats, Modifier.weight(1f).height(220.dp))
-                }
-                MapTile(stats, Modifier.fillMaxWidth().height(210.dp))
-                ActorsTile(stats, Modifier.fillMaxWidth())
-                PeopleTile(stats, Modifier.fillMaxWidth())
-                MoodTile(stats, Modifier.fillMaxWidth())
-                TwinTile(stats, facts, Modifier.fillMaxWidth())
+                ClockTile(stats, Modifier.fillMaxWidth().height((250f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp))
+                DecadesTile(stats, Modifier.fillMaxWidth().height((250f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp))
             }
+            MapTile(stats, Modifier.fillMaxWidth().height(260.dp))
+            ActorsTile(stats, Modifier.fillMaxWidth())
+            PeopleTile(stats, Modifier.fillMaxWidth())
+            TwinTile(stats, facts, Modifier.fillMaxWidth())
             Text("طيف", color = observatory.ink(Color.White).copy(alpha = 0.35f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
         }
     }

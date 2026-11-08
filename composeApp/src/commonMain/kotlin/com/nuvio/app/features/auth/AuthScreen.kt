@@ -464,12 +464,15 @@ private fun AuthMobileLayout(
         .verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = statusBarTop + 36.dp, bottom = 36.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 520.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(26.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(76.dp))
-                AuthBrandLockup(logoHeight = 42.dp)
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(124.dp))
+                AuthBrandLockup(logoHeight = 54.dp)
+                Text(com.nuvio.app.features.luxo.lx("ابدأ حكايتك.", "Step into your next story."),
+                    style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Bold)
             }
-            Column(Modifier.fillMaxWidth().tayfPrism().padding(24.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
                 AuthHeading(isSignUp, MaterialTheme.typography.headlineLarge, MaterialTheme.typography.bodyLarge)
             AuthForm(
                 isSignUp = isSignUp,

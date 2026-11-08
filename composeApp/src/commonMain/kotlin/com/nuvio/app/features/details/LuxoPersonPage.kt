@@ -375,16 +375,18 @@ private fun PersonHero(
     val credits = extras?.credits.orEmpty()
     val rated = credits.filter { it.votes >= 20 }
     val avg = if (rated.isEmpty()) null else rated.sumOf { it.rating } / rated.size
-    Column(Modifier.fillMaxWidth().tayfPrism().padding(if (wide) 28.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (wide) 28.dp else 18.dp)) {
-            Box(Modifier.width(if (wide) 190.dp else 102.dp).aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 8.dp, bottomEnd = 24.dp, bottomStart = 8.dp))
+    Column(Modifier.fillMaxWidth().padding(vertical = if (wide) 28.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Text(com.nuvio.app.features.luxo.lx("وجوه الحكاية", "THE PEOPLE BEHIND THE STORY"),
+                style = MaterialTheme.typography.labelMedium, color = colors.accent)
+            Box(Modifier.width(if (wide) 168.dp else 124.dp).aspectRatio(1f)
+                .clip(androidx.compose.foundation.shape.CircleShape)
                 .background(colors.surfaceElevated).clickable(enabled = photos.isNotEmpty()) { onPhoto(photos, 0) }) {
                 AsyncImage(photos.firstOrNull()?.url("h632") ?: person.profilePhoto, name,
                     Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(name, style = MaterialTheme.typography.headlineLarge, color = colors.textPrimary, fontWeight = FontWeight.Bold)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(name, style = MaterialTheme.typography.displayLarge, color = colors.textPrimary, fontWeight = FontWeight.Bold)
                 secondName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary) }
                 com.nuvio.app.core.ui.Chip(
                     label = com.nuvio.app.features.luxo.lx(if (followed) "تتم متابعته" else "متابعة الممثل", if (followed) "Following" else "Follow artist"),

@@ -3735,10 +3735,10 @@ private fun LuxoMembershipHero(
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 ProfileHeroAvatar(profileName, avatarImageUrl, accent, avatarItem?.bgColor?.let(::parseHexColor) ?: accent, isTablet = false)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(profileName, color = MaterialTheme.nuvio.colors.textPrimary, style = MaterialTheme.typography.headlineLarge,
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(profileName, color = MaterialTheme.nuvio.colors.textPrimary, style = MaterialTheme.typography.displayLarge,
                         fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(listOfNotNull(since?.let { com.nuvio.app.features.luxo.lx("عضو منذ $it", "Member since $it") }, nickname).joinToString(" · "),
                         color = MaterialTheme.nuvio.colors.textSecondary, style = MaterialTheme.typography.bodySmall)

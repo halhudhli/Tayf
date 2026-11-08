@@ -13,6 +13,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,7 +104,7 @@ internal fun TayfNavigation(
 ) {
     val colors = MaterialTheme.nuvio.colors
     if (rail) {
-        Column(modifier.width(148.dp).fillMaxHeight().background(colors.background)
+        Column(modifier.width(96.dp).fillMaxHeight().background(colors.background)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
             .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -121,7 +125,7 @@ internal fun TayfNavigation(
                 val target = with(density) { (itemWidth * selected + itemWidth / 2 - viewport / 2).roundToPx() }
                 scroll.animateScrollTo(target.coerceAtLeast(0))
             }
-            Row(Modifier.fillMaxWidth().tayfPrism(RoundedCornerShape(28.dp)).horizontalScroll(scroll)
+            Row(Modifier.fillMaxWidth().tayfPrism(TayfFacetShape(16.dp)).horizontalScroll(scroll)
                 .padding(horizontal = 6.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 items.forEach { TayfNavigationItem(it, rail = false, modifier = Modifier.width(itemWidth)) }
@@ -135,9 +139,13 @@ internal fun TayfNavigation(
 private fun TayfNavigationItem(item: FloatingNavigationItem, rail: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.nuvio.colors
     val tint = if (item.selected) colors.accent else colors.textSecondary
-    val shape = RoundedCornerShape(20.dp)
+    val shape = TayfFacetShape(12.dp)
     val backdrop = if (item.selected) Modifier.tayfPrism(shape) else Modifier.clip(shape)
-    val hit = modifier.then(backdrop)
+    val hit = modifier.then(backdrop).semantics {
+            contentDescription = item.label
+            selected = item.selected
+            role = androidx.compose.ui.semantics.Role.Tab
+        }
         .combinedClickable(onClick = item.onClick, onLongClick = item.onLongClick)
         .padding(horizontal = if (rail) 12.dp else 3.dp, vertical = if (rail) 10.dp else 6.dp)
     val graphic: @Composable () -> Unit = {
@@ -152,20 +160,12 @@ private fun TayfNavigationItem(item: FloatingNavigationItem, rail: Boolean, modi
                 modifier = Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(6.dp)).background(colors.accent).padding(horizontal = 3.dp))
         }
     }
-    if (rail) {
-        Row(hit.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            graphic()
-            Text(item.label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
-                color = tint, fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-    } else {
-        Column(hit.heightIn(min = 50.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            graphic()
-            Text(item.label, style = MaterialTheme.typography.labelSmall, color = tint,
-                fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+    Column(hit.heightIn(min = if (rail) 70.dp else 54.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        graphic()
+        if (rail || item.selected) Text(item.label, style = MaterialTheme.typography.labelSmall, color = tint,
+            fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        else Box(Modifier.size(3.dp).clip(RoundedCornerShape(2.dp)).background(colors.borderDefault))
     }
 }
 
@@ -181,7 +181,7 @@ internal fun BoxScope.TayfSettingsNavigation(
 ) {
     val items = mainFloatingNavigationItems(AppScreenTab.Settings, showLiveTv, onTabSelected, onProfileSelected, onAddProfileRequested, null)
     val density = LocalDensity.current
-    SideEffect { onStartOverlayChanged(if (wide) 148.dp else 0.dp) }
+    SideEffect { onStartOverlayChanged(if (wide) 96.dp else 0.dp) }
     TayfInterface(modifier = Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomCenter).onSizeChanged {
         onBottomOverlayChanged(if (wide) 0.dp else with(density) { it.height.toDp() })
     }) {

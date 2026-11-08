@@ -12,13 +12,13 @@ internal data class TayfObservatoryLayout(
 internal fun tayfObservatoryLayout(widthDp: Float, fontScale: Float = 1f): TayfObservatoryLayout {
     val scale = fontScale.coerceIn(1f, 2.5f)
     val rail = widthDp >= 840f && widthDp / scale >= 560f
-    val railWidth = 148
+    val railWidth = 96
     val usable = widthDp - if (rail) railWidth else 0
     return TayfObservatoryLayout(
         horizontalInset = if (usable >= 1000f) 36 else if (usable >= 600f) 28 else 18,
         railWidth = railWidth,
         useRail = rail,
-        useTwoPanes = usable / scale >= 720f,
+        useTwoPanes = usable / scale >= 760f,
         minimumPosterWidth = (116 * scale.coerceAtMost(1.45f)).toInt(),
     )
 }

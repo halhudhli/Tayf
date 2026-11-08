@@ -380,6 +380,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
 @Composable
 private fun TayfIntroChoice(variant: TayfIntroVariant, selected: Boolean, onSelect: () -> Unit) {
     val (title, description) = when (variant) {
+        TayfIntroVariant.PORTAL -> lx("بوابة طيف — الشعار المداري", "Tayf portal — orbital emblem") to lx("يتكوّن المدار ثم يظهر اسم طيف خلال خمس ثوانٍ", "The emblem assembles before the wordmark in five seconds")
         TayfIntroVariant.COSMIC -> lx("طيف الفضائي — التصميم المختار", "Cosmic Tayf — approved artwork") to lx("الصورة الفضائية مع طيف يتحرك حول الاسم ولمعة داخل الحروف", "The approved space artwork with flowing spectral light and letter reflections")
         TayfIntroVariant.STUDIO -> lx("طيف الأصلي — بلا فضاء", "Original Tayf — no space") to lx("نفس الصورة الأولى وحركة الضوء، للرجوع للتصميم الهادئ", "The original artwork with moving light and no space background")
         TayfIntroVariant.PRISM -> lx("الانكسار السينمائي", "Cinematic prism") to lx("شرائح ضوء تتشكل في كلمة طيف", "Refracted light forms the complete Tayf word")

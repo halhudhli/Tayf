@@ -43,7 +43,7 @@ data class SplashSettings(
     /** Luxo: the colours flow inside the letters of the written logo. */
     val flowingLetters: Boolean = true,
     /** Applies only to the Tayf cinematic family; legacy background settings stay intact. */
-    val tayfIntro: TayfIntroVariant = TayfIntroVariant.COSMIC,
+    val tayfIntro: TayfIntroVariant = TayfIntroVariant.PORTAL,
     val showTagline: Boolean = true,
 ) {
     companion object {

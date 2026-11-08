@@ -385,7 +385,7 @@ private fun DownloadRow(
     val colors = MaterialTheme.nuvio.colors
     val displayTitle = item.displayTitle()
     val subtitle = downloadDisplaySubtitle(item, displayTitle)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).tayfPrism()
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp)
         .clickable(enabled = item.isPlayable, onClick = onOpen).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(48.dp).clip(observatory.shape(16.dp)).background(colors.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
@@ -393,7 +393,7 @@ private fun DownloadRow(
                     null, tint = colors.accent)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(displayTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                Text(displayTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
                     color = colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(statusText(item), style = MaterialTheme.typography.labelMedium, color = colors.accent)
             }

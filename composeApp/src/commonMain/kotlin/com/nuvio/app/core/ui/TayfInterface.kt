@@ -46,10 +46,10 @@ internal fun TayfInterface(modifier: Modifier = Modifier, tone: Color? = null, c
         val scheme = MaterialTheme.colorScheme
         val dark = base.colors.background.luminance() < .40f
         val tokens = remember(base, layout, dark) {
-            val ink = if (dark) lerp(base.colors.background, Color(0xFF080F19), .60f)
-                else lerp(base.colors.background, Color(0xFFF1F6F6), .55f)
-            val panel = if (dark) lerp(ink, Color(0xFF1D3040), .38f) else Color(0xFFFBFDFD)
-            val text = if (dark) Color(0xFFF2F6F8) else Color(0xFF132B37)
+            val ink = if (dark) lerp(base.colors.background, Color(0xFF08070D), .60f)
+                else lerp(base.colors.background, Color(0xFFF7F3F9), .55f)
+            val panel = if (dark) lerp(ink, Color(0xFF292037), .38f) else Color(0xFFFFFCFF)
+            val text = if (dark) Color(0xFFF2F6F8) else Color(0xFF251D31)
             val accent = base.colors.accent
             base.copy(
                 colors = base.colors.copy(background = ink, surface = panel,
@@ -60,13 +60,13 @@ internal fun TayfInterface(modifier: Modifier = Modifier, tone: Color? = null, c
                     borderSubtle = text.copy(alpha = if (dark) .09f else .12f),
                     borderDefault = accent.copy(alpha = .25f), borderSelected = accent.copy(alpha = .64f)),
                 spacing = base.spacing.copy(screenHorizontal = layout.horizontalInset.dp, screenTop = 18.dp,
-                    listGap = 16.dp, sectionGap = 30.dp, cardPadding = 22.dp, controlGap = 12.dp),
+                    listGap = 20.dp, sectionGap = 38.dp, cardPadding = 18.dp, controlGap = 12.dp),
                 shapes = base.shapes.copy(
-                    card = RoundedCornerShape(topStart = 26.dp, topEnd = 10.dp, bottomEnd = 26.dp, bottomStart = 10.dp),
-                    compactCard = RoundedCornerShape(topStart = 18.dp, topEnd = 7.dp, bottomEnd = 18.dp, bottomStart = 7.dp),
+                    card = TayfFacetShape(20.dp),
+                    compactCard = RoundedCornerShape(7.dp),
                     sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                    dialog = RoundedCornerShape(28.dp), button = RoundedCornerShape(18.dp),
-                    chip = RoundedCornerShape(14.dp), poster = RoundedCornerShape(16.dp)),
+                    dialog = TayfFacetShape(22.dp), button = RoundedCornerShape(7.dp),
+                    chip = RoundedCornerShape(5.dp), poster = RoundedCornerShape(3.dp)),
             )
         }
         val colors = tokens.colors
@@ -83,8 +83,8 @@ internal fun TayfInterface(modifier: Modifier = Modifier, tone: Color? = null, c
                     secondaryContainer = lerp(colors.surface, Color(0xFF43A99C), .14f), onSecondaryContainer = colors.textPrimary),
                 shapes = MaterialTheme.shapes.copy(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(18.dp),
                     large = RoundedCornerShape(26.dp), extraLarge = RoundedCornerShape(32.dp)),
-                typography = type.copy(displayLarge = type.displayLarge.copy(fontSize = if (layout.useTwoPanes) 42.sp else 32.sp,
-                    lineHeight = if (layout.useTwoPanes) 54.sp else 44.sp),
+                typography = type.copy(displayLarge = type.displayLarge.copy(fontSize = if (layout.useTwoPanes) 54.sp else 38.sp,
+                    lineHeight = if (layout.useTwoPanes) 66.sp else 50.sp),
                     headlineLarge = type.headlineLarge.copy(fontSize = if (layout.useTwoPanes) 32.sp else 27.sp, lineHeight = if (layout.useTwoPanes) 44.sp else 38.sp),
                     titleLarge = type.titleLarge.copy(fontSize = 22.sp, lineHeight = 32.sp),
                     bodyLarge = type.bodyLarge.copy(lineHeight = 26.sp)),

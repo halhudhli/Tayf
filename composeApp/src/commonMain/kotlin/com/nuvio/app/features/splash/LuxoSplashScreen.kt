@@ -111,6 +111,7 @@ fun LuxoSplashScreen(
             }
             androidx.compose.runtime.SideEffect { previousPreview = variant }
             when (variant) {
+                TayfIntroVariant.PORTAL -> TayfPortalSplashScene(settings, replayKey)
                 TayfIntroVariant.STUDIO, TayfIntroVariant.COSMIC ->
                     TayfStudioSplashScene(settings, replayKey, cosmic = variant == TayfIntroVariant.COSMIC)
                 TayfIntroVariant.PRISM -> TayfSplashScene(settings, replayKey)
