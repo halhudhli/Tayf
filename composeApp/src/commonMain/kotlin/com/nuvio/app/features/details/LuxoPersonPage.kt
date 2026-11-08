@@ -601,17 +601,18 @@ private fun YearChip(year: String, count: Int, max: Int, selected: Boolean, birt
 
 @Composable
 private fun RatingCurve(points: Map<String, Double>) {
+    val foreground = MaterialTheme.colorScheme.onBackground
     val entries = points.entries.toList()
     val best = entries.maxByOrNull { it.value }
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f))
-            .border(1.dp, MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+            .background(foreground.copy(alpha = 0.05f))
+            .border(1.dp, foreground.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
             .padding(16.dp),
     ) {
-        best?.let { Text("أقوى سنة: ${it.key} · ★ ${(it.value * 10).toInt() / 10.0}", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f), fontSize = 13.sp) }
+        best?.let { Text("أقوى سنة: ${it.key} · ★ ${(it.value * 10).toInt() / 10.0}", color = foreground.copy(alpha = 0.75f), fontSize = 13.sp) }
         Spacer(Modifier.height(10.dp))
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(140.dp)) {
             val minV = 4.0
@@ -620,20 +621,20 @@ private fun RatingCurve(points: Map<String, Double>) {
             fun y(v: Double) = size.height * (1f - ((v.coerceIn(minV, maxV) - minV) / (maxV - minV)).toFloat())
             // guide lines at 6, 7, 8
             listOf(6.0, 7.0, 8.0).forEach { g ->
-                drawLine(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f), androidx.compose.ui.geometry.Offset(0f, y(g)), androidx.compose.ui.geometry.Offset(size.width, y(g)), 1.5f)
+                drawLine(foreground.copy(alpha = 0.08f), androidx.compose.ui.geometry.Offset(0f, y(g)), androidx.compose.ui.geometry.Offset(size.width, y(g)), 1.5f)
             }
             val path = androidx.compose.ui.graphics.Path()
             entries.forEachIndexed { i, e -> if (i == 0) path.moveTo(x(i), y(e.value)) else path.lineTo(x(i), y(e.value)) }
             drawPath(path, Brush.horizontalGradient(listOf(PAccent1, PAccent2)), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
             entries.forEachIndexed { i, e ->
-                drawCircle(if (e == best) PAccent2 else MaterialTheme.colorScheme.onBackground, radius = if (e == best) 8f else 4.5f, center = androidx.compose.ui.geometry.Offset(x(i), y(e.value)))
+                drawCircle(if (e == best) PAccent2 else foreground, radius = if (e == best) 8f else 4.5f, center = androidx.compose.ui.geometry.Offset(x(i), y(e.value)))
             }
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
-            Text(entries.first().key, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 11.sp)
+            Text(entries.first().key, color = foreground.copy(alpha = 0.5f), fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
-            Text(entries.last().key, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontSize = 11.sp)
+            Text(entries.last().key, color = foreground.copy(alpha = 0.5f), fontSize = 11.sp)
         }
     }
 }

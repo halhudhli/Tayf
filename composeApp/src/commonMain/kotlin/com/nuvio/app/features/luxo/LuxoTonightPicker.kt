@@ -93,11 +93,11 @@ internal fun LuxoTonightCard(
     ) {
         Text("✨", style = MaterialTheme.typography.headlineSmall)
         Column(modifier = Modifier.weight(1f)) {
-            Text(lx("وش أشوف الليلة؟", "What should I watch tonight?"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.observatory.ink(Color.White))
+            Text(lx("وش أشوف الليلة؟", "What should I watch tonight?"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = observatory.ink(androidx.compose.ui.graphics.Color.White))
             Text(
                 lx("اختيار المزاج يعطي اقتراحات من الكتالوج", "Pick a mood and get picks from your catalog"),
                 style = MaterialTheme.typography.bodySmall,
-                color = androidx.compose.ui.graphics.observatory.ink(Color.White).copy(alpha = 0.75f),
+                color = observatory.ink(androidx.compose.ui.graphics.Color.White).copy(alpha = 0.75f),
             )
         }
     }

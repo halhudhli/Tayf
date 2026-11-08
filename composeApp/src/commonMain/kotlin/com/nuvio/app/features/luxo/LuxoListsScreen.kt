@@ -271,12 +271,12 @@ private fun LuxoSavedPoster(
                     text = "★ ${LuxoDateStyle.digits(badge)}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = androidx.compose.ui.graphics.observatory.ink(Color.White),
+                    color = observatory.ink(androidx.compose.ui.graphics.Color.White),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
                         .clip(observatory.shape(8.dp))
-                        .background(androidx.compose.ui.graphics.observatory.background(Color.Black).copy(alpha = 0.6f))
+                        .background(observatory.background(androidx.compose.ui.graphics.Color.Black).copy(alpha = 0.6f))
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }

@@ -49,7 +49,8 @@ fun Menu(
         containerColor = tokens.colors.surfacePopover,
         tonalElevation = tokens.elevation.flat,
         shadowElevation = tokens.elevation.overlay,
-        border = BorderStroke(tokens.borders.thin, if (LocalTayfInterface.current) tokens.colors.accent.copy(alpha = .28f) else SurfaceEdge),
+        border = if (LocalTayfInterface.current) BorderStroke(tokens.borders.thin, tokens.colors.accent.copy(alpha = .28f))
+            else BorderStroke(tokens.borders.thin, SurfaceEdge),
         content = content,
     )
 }

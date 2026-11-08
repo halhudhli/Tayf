@@ -158,11 +158,11 @@ internal fun LuxoDiscoveryCard(
     ) {
         Text("🧭", style = MaterialTheme.typography.headlineSmall)
         Column(modifier = Modifier.weight(1f)) {
-            Text(lx("طابور الاستكشاف", "Discovery queue"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.observatory.ink(Color.White))
+            Text(lx("طابور الاستكشاف", "Discovery queue"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = observatory.ink(androidx.compose.ui.graphics.Color.White))
             Text(
                 lx("السحب يميناً للإعجاب ويساراً للتخطي", "Swipe right to keep, left to skip"),
                 style = MaterialTheme.typography.bodySmall,
-                color = androidx.compose.ui.graphics.observatory.ink(Color.White).copy(alpha = 0.75f),
+                color = observatory.ink(androidx.compose.ui.graphics.Color.White).copy(alpha = 0.75f),
             )
         }
     }
