@@ -239,6 +239,7 @@ fun DetailHero(
                 )
 
                 if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+                    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
                     Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(com.nuvio.app.features.luxo.lx("ملف الحكاية / طيف", "STORY FILE / TAYF"),
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.nuvio.colors.accent)
@@ -247,10 +248,10 @@ fun DetailHero(
                             Modifier.fillMaxWidth(.80f).height(if (isTablet) 82.dp else 64.dp),
                             alignment = Alignment.CenterStart, contentScale = ContentScale.Fit,
                             onError = { logoLoadError = true })
-                        else Text(meta.name, style = MaterialTheme.typography.displayLarge,
+                        else Text(meta.name, style = if (largeText) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayLarge,
                             fontWeight = FontWeight.Black, color = MaterialTheme.nuvio.colors.textPrimary,
-                            maxLines = 3, overflow = TextOverflow.Ellipsis)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            maxLines = if (largeText) 2 else 3, overflow = TextOverflow.Ellipsis)
+                        if (!largeText) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             AsyncImage(meta.poster ?: meta.background, meta.name,
                                 Modifier.width(42.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(3.dp)), contentScale = ContentScale.Crop)
                             if (meta.genres.isNotEmpty()) Text(meta.genres.take(3).joinToString(" / "),

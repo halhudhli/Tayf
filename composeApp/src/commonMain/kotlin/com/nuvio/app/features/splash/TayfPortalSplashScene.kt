@@ -27,17 +27,18 @@ internal fun TayfPortalSplashScene(settings: SplashSettings, replayKey: Int) {
     LaunchedEffect(replayKey) { time.animateTo(5000f, tween(TAYF_INTRO_DURATION_MS, easing = LinearEasing)) }
     val purple = Color(0xFFB665FF)
     val cyan = Color(0xFF83F0DC)
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF08070D)).safeDrawingPadding()) {
+    val ambient = rgbColor(settings.accentColor)
+    BoxWithConstraints(Modifier.fillMaxSize().background(rgbColor(settings.backgroundColor)).safeDrawingPadding()) {
         val emblemSize = (minOf(maxWidth, maxHeight) * .42f * settings.logoScale).coerceIn(96.dp, 240.dp)
         Canvas(Modifier.fillMaxSize()) {
             val motion = tayfPortalMotion(time.value.toLong())
-            if (settings.glow) drawCircle(Brush.radialGradient(listOf(purple.copy(alpha = .12f * motion.emblem), Color.Transparent),
+            if (settings.glow) drawCircle(Brush.radialGradient(listOf(ambient.copy(alpha = .12f * motion.emblem), Color.Transparent),
                 center, size.minDimension * .58f), size.minDimension * .58f, center)
             val count = (10 * settings.density).toInt().coerceIn(5, 24)
             repeat(count) { i ->
                 val x = size.width * ((i * 37 + 11) % 97) / 97f
                 val y = size.height * ((i * 29 + 17) % 89) / 89f
-                drawCircle(Color.White.copy(alpha = .14f * motion.emblem), 1.dp.toPx(), Offset(x, y))
+                drawCircle(ambient.copy(alpha = .28f * motion.emblem), 1.dp.toPx(), Offset(x, y))
             }
             val y = size.height * .88f
             drawLine(purple.copy(alpha = .14f), Offset(size.width * .35f, y), Offset(size.width * .65f, y), 1.dp.toPx())
@@ -49,7 +50,7 @@ internal fun TayfPortalSplashScene(settings: SplashSettings, replayKey: Int) {
             TayfOrbitalMark(Modifier.size(emblemSize).graphicsLayer {
                 val m = tayfPortalMotion(time.value.toLong())
                 alpha = m.emblem; scaleX = .62f + .38f * m.emblem; scaleY = scaleX
-            }, accent = purple, phase = tayfPortalMotion(time.value.toLong()).orbitDegrees, orbitColor = cyan)
+            }, accent = purple, phase = tayfPortalMotion(time.value.toLong()).orbitDegrees * settings.speed, orbitColor = cyan)
             TayfBrandMark(Modifier.widthIn(max = 260.dp).fillMaxWidth(.65f).height(82.dp).graphicsLayer {
                 val m = tayfPortalMotion(time.value.toLong()); alpha = m.word; translationY = (1f - m.word) * 20.dp.toPx()
             }, phase = if (settings.flowingLetters) time.value / 5000f else 0f, glow = settings.glow,

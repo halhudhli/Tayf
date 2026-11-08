@@ -800,7 +800,7 @@ private fun HeroContentBlock(
             if (item.logo?.isNotBlank() == true && !logoError) AsyncImage(item.logo, item.name,
                 Modifier.fillMaxWidth(.80f).height(if (layout.isTablet) 80.dp else 60.dp), alignment = Alignment.CenterStart,
                 contentScale = ContentScale.Fit, onError = { logoError = true })
-            else Text(item.name, style = MaterialTheme.typography.displayLarge,
+            else Text(item.name, style = if (largeText) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Black,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
