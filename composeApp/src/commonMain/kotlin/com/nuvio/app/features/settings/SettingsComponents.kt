@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.tayfSettingsCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -358,12 +359,13 @@ internal fun SettingsNavigationRow(
     val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
         val colors = MaterialTheme.nuvio.colors
-        Row(Modifier.fillMaxWidth().heightIn(min = 88.dp)
+        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp)
+            .tayfSettingsCard()
             .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(16.dp).alpha(if (enabled) 1f else .45f),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (icon != null || iconPainter != null) {
-                Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(46.dp).tayfPrism(observatory.shape(16.dp)), contentAlignment = Alignment.Center) {
                     if (iconPainter != null) androidx.compose.foundation.Image(iconPainter, null, Modifier.size(26.dp), contentScale = ContentScale.Fit)
                     else if (icon != null) Icon(icon, null, Modifier.size(24.dp), tint = colors.accent)
                 }
@@ -486,7 +488,8 @@ internal fun SettingsSwitchRow(
 ) {
     if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
         val colors = MaterialTheme.nuvio.colors
-        Row(Modifier.fillMaxWidth().heightIn(min = 88.dp)
+        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp)
+            .tayfSettingsCard(accent = if (checked) colors.accent else colors.borderDefault)
             .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 16.dp, vertical = 18.dp).alpha(if (enabled) 1f else .45f),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

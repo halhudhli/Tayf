@@ -1,0 +1,816 @@
+{
+  "sourceRepository": "halhudhli/mawj",
+  "previousSourceCommit": "12284ba6a094c721c9e662a75ce966876852660b",
+  "sourceCommit": "3deaa7ba44fed1230f626a59f0a835ae8c3b32ff",
+  "sourceAheadBy": 13,
+  "targetBaselineCommit": "632f075a92346b7923a5ed736eda1ea2c9bda9a5",
+  "sourceFileCount": 99,
+  "files": [
+    {
+      "path": ".github/workflows/build-apk.yml",
+      "status": "modified",
+      "sha": "a96e7532fdf198922ad956a98f2732bce736709f",
+      "decision": "excluded",
+      "reason": "Source delivery/branding files do not replace Tayf workflows, documentation or assets."
+    },
+    {
+      "path": ".github/workflows/build-ipa.yml",
+      "status": "added",
+      "sha": "74c1d6d201a47e377b56fa71595ed5cf06102416",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": ".gitignore",
+      "status": "modified",
+      "sha": "cd3a63feb81a370434059e2ab42ab0b1ce663ac9",
+      "decision": "excluded",
+      "reason": "Source delivery/branding files do not replace Tayf workflows, documentation or assets."
+    },
+    {
+      "path": "README.md",
+      "status": "modified",
+      "sha": "3b56981b24a3d47a7f370edf14e38b94bc0e8e71",
+      "decision": "excluded",
+      "reason": "Source delivery/branding files do not replace Tayf workflows, documentation or assets."
+    },
+    {
+      "path": "androidApp/src/main/AndroidManifest.xml",
+      "status": "modified",
+      "sha": "48a9e766a847799f6bbf85fed52506ab43e9b50d",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/build.gradle.kts",
+      "status": "modified",
+      "sha": "bae06017ce5eb65de32f20b98493ace1329e9b8d",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/MainActivity.kt",
+      "status": "modified",
+      "sha": "9245dd14e2f134c444f1127ea0c88cc927d7c84c",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/NuvioApplication.kt",
+      "status": "modified",
+      "sha": "7ec4b600daa462fdaa557e35c43163aa3df88295",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoDialogProps.android.kt",
+      "status": "added",
+      "sha": "7b44da4344d6be2925c22956bd3c4fbdd21bc429",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoTv.android.kt",
+      "status": "modified",
+      "sha": "eea2e944d1ce6499ec2d941c8f84c33f37169e51",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/androidMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.android.kt",
+      "status": "modified",
+      "sha": "5ff9e99276f394a46f981a5f7585cd7e5a1cfb59",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-ar/strings.xml",
+      "status": "modified",
+      "sha": "3f44eb85b6e36e6bb3ecef42a2c68fbea20663c9",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-bg/strings.xml",
+      "status": "modified",
+      "sha": "866b5ce39a4d418a18d5c316e4ab76085992e8b8",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-bn/strings.xml",
+      "status": "modified",
+      "sha": "b83e13155d3623f9fdf3fce8b3c04801738d5a2d",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-cs/strings.xml",
+      "status": "modified",
+      "sha": "7e8ce6de49efcd33b7eb9a8cd4865d6f438f5399",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-de/strings.xml",
+      "status": "modified",
+      "sha": "c51e6af66059350b7713ff673bd4357d07fd5e67",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-el/strings.xml",
+      "status": "modified",
+      "sha": "70966b9ad4b34b7a11ff08e5038612b1cdafcc74",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-es/strings.xml",
+      "status": "modified",
+      "sha": "cdd98a9b124d957a4d3bc8b67175f635d73d4e9d",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-fr/strings.xml",
+      "status": "modified",
+      "sha": "7cd98efc8fbf1a4327816c11e1312ae3c6fb962e",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-he/strings.xml",
+      "status": "modified",
+      "sha": "baca0960f2990ca2ada57109fe4ba47b9a9c1431",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-hr/strings.xml",
+      "status": "modified",
+      "sha": "01dd81f7dbcb55dde71c18c26dd4cdf8bcba2b68",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-hu/strings.xml",
+      "status": "modified",
+      "sha": "7d7cb03a42c8949ec8dd1e80e36affb7a2f5a4af",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-id/strings.xml",
+      "status": "modified",
+      "sha": "133fcced33b8e10b77ace1527e3ec561e3250c52",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-in/strings.xml",
+      "status": "modified",
+      "sha": "7cd24cc4e8bda06b8a4ca4e827da75013dc31386",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-it/strings.xml",
+      "status": "modified",
+      "sha": "c14804524565b794333601277fe5e47afd12a133",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-ja/strings.xml",
+      "status": "modified",
+      "sha": "76c270b9aea3e2ca295c262be3a5e62d9c3035f9",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-nb/strings.xml",
+      "status": "modified",
+      "sha": "872d1bed20d5adfdaea00024e218ca37a8b0defb",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-nl/strings.xml",
+      "status": "modified",
+      "sha": "3664a54b1e750416599dcd9463d66087e5cf5f3d",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-pl/strings.xml",
+      "status": "modified",
+      "sha": "8f6471f7d379645a075aa3a7ff28d995d9f3736d",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-pt-rBR/strings.xml",
+      "status": "modified",
+      "sha": "2cb8e68e60bf6b1b711b557ef142139fd01e1783",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-pt/strings.xml",
+      "status": "modified",
+      "sha": "6bf655e9cdb24d9bbc5c6b10b2bb8132580db797",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-ro/strings.xml",
+      "status": "modified",
+      "sha": "d641c125cd05b7d22164dbde39e484b931c63c47",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-ru/strings.xml",
+      "status": "modified",
+      "sha": "9f3362281f1a8486dca199b1059f134e5a3b9e9c",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-sk/strings.xml",
+      "status": "modified",
+      "sha": "c57529a5c932b14e96d3c6cd010248ee77daf78c",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-tr/strings.xml",
+      "status": "modified",
+      "sha": "1294d30ba5a14dcbf8077ef59c59c430c2571198",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-ur/strings.xml",
+      "status": "modified",
+      "sha": "876525818c035eefcb6557c91796e4a97379b40c",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values-vi/strings.xml",
+      "status": "modified",
+      "sha": "33224ab6a7688ef417278350fcc3028b68ca82ec",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/composeResources/values/strings.xml",
+      "status": "modified",
+      "sha": "b9a36531d3ba44e43b65e498c6317d1b32fcb099",
+      "decision": "excluded",
+      "reason": "Source rebranding/localization batch; existing Tayf identity and translations retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/AppGate.kt",
+      "status": "modified",
+      "sha": "3d05a3d5aa957eb194b2435f93fd0714a85feaa8",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/AppGateController.kt",
+      "status": "modified",
+      "sha": "28370df2999336018ce12c75b6645e1fa37940f6",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt",
+      "status": "modified",
+      "sha": "a69dcff4388175128b46fba74358d87295fceb64",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt",
+      "status": "modified",
+      "sha": "e8b069b4b122a6af39d2244e50a308748e8b1513",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/RootTabHost.kt",
+      "status": "modified",
+      "sha": "2b423ab132d1af314ed5a503bf55c8c0ef2a687c",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt",
+      "status": "modified",
+      "sha": "7bf02235c6629482ee89b695eead7432718b5e7d",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterLift.kt",
+      "status": "modified",
+      "sha": "01fcc57229f71bcda56c40806e109a5519092c7a",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/ShelfComponents.kt",
+      "status": "modified",
+      "sha": "a09645acfe2c7556eb800d698f19124a73a79204",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/glass/LiquidGlass.kt",
+      "status": "modified",
+      "sha": "b3aca0e450ddda7383cccf8e7cb747856b0c3033",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoCompanyHall.kt",
+      "status": "added",
+      "sha": "401c9aaa576205ae7fc931bc61ba00690766b3aa",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoCompanyPage.kt",
+      "status": "modified",
+      "sha": "e09d8ce961dcb3129a0ef32f731f8a5027d3d320",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoMediaHub.kt",
+      "status": "modified",
+      "sha": "0fa726f35c5e77338c0569072153a30ab6fc38fe",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoPersonPage.kt",
+      "status": "modified",
+      "sha": "1633fefa0f6e758468042af48543d2021a80e517",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/LuxoPersonPlus.kt",
+      "status": "added",
+      "sha": "53c1bfa47bc51608fbe3203f18a296361f89201d",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt",
+      "status": "modified",
+      "sha": "edc73511ef7310986f38028943b53713c1667535",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt",
+      "status": "modified",
+      "sha": "165761692b13fe805ae175f8fd480d8852c8cff1",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/TabletDetailHero.kt",
+      "status": "modified",
+      "sha": "46befce031d15ddccb45bd7fcf73684c2d5fb99d",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeCollectionRowSection.kt",
+      "status": "modified",
+      "sha": "7a46e1025062db7d255e5e2c6ece1a0efe2bc851",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt",
+      "status": "modified",
+      "sha": "c39439ec52e2c7d7378df03713a2b530596d202f",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoCountdown.kt",
+      "status": "modified",
+      "sha": "5741e239d34b41977fb0b4d2ee1bac4b423326c8",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDialogProps.kt",
+      "status": "added",
+      "sha": "db3eb05576e7f84c8e44ce4a260f50ea31dc0e77",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoDiscoveryQueue.kt",
+      "status": "modified",
+      "sha": "41d2fe5ed9e65fec48de62df880c954fbb6df373",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoEvening.kt",
+      "status": "modified",
+      "sha": "74d0c844815f190801a2e58c37d59e93c696f98b",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFeatures.kt",
+      "status": "modified",
+      "sha": "05856761dc45f467234292ed5bacd26eabaf066b",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFolderMotion.kt",
+      "status": "added",
+      "sha": "f074c68cead61329a1b9bede782d789683727752",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFranchiseData.kt",
+      "status": "modified",
+      "sha": "3f478117a2519418d40d7ca2bc084af945b7b1d7",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoFranchisePage.kt",
+      "status": "modified",
+      "sha": "727587024b160e662ac3ea997b65f2a9c25cecd8",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoNavRail.kt",
+      "status": "modified",
+      "sha": "0b284bae0d9bf2175096946dd9b7e6093694250f",
+      "decision": "excluded",
+      "reason": "Source shell/TV/iOS crash handling or layout adaptation; preserve current Tayf layouts and build configuration. Independent TV focus helper and compatible stream/dialog fixes are ported separately."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoRelease3.kt",
+      "status": "modified",
+      "sha": "b9224d4f5070655ed99c7c111bdfa85915e5e226",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoSeasons.kt",
+      "status": "modified",
+      "sha": "19cdacd2b9ddbceb4cddf8bfca01b50b3cd4c476",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTasteActor.kt",
+      "status": "added",
+      "sha": "d1f5eba268254bc0a58145e23ff6dd67751b025d",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoTvLite.kt",
+      "status": "modified",
+      "sha": "901e6a5ef334c66aeadea0649cac204acbb0ba9d",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoWorldCountdown.kt",
+      "status": "modified",
+      "sha": "2771f17d543fa8cd80f3941d5ae3fac1e431a2b8",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.kt",
+      "status": "modified",
+      "sha": "954df48f8516d8efd347dfdd016ea11cf8dada71",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoFeatureSwitches.kt",
+      "status": "modified",
+      "sha": "0e71379904759795065084805e0504a4f2ba9093",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoJournal.kt",
+      "status": "modified",
+      "sha": "34e170729e37c66f3556ca44b31ee41e9118718f",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoProfileHub.kt",
+      "status": "modified",
+      "sha": "3bdf7ea9912dbb777c813fe6953ad73e5fb7c32b",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoSplashSettingsPage.kt",
+      "status": "modified",
+      "sha": "39015eb9c67c456eb1a3a45094213308ecc22de5",
+      "decision": "excluded",
+      "reason": "Keep approved Tayf Portal entrance, artwork and settings intact."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/LuxoTasteBento.kt",
+      "status": "modified",
+      "sha": "2b9c960ff27c821f7cfdded6d162e92599c97395",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/MawjIdents.kt",
+      "status": "modified",
+      "sha": "7de58885a6349c26e58ebdb8b74257a92d916d42",
+      "decision": "excluded",
+      "reason": "Keep approved Tayf Portal entrance, artwork and settings intact."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/LuxoStreamFormat.kt",
+      "status": "modified",
+      "sha": "c50233cffeea578d471ccfb170096485152e3c06",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt",
+      "status": "modified",
+      "sha": "741e8d96a880a41f72dc55322193462d655f44c0",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/AppUpdaterRepository.kt",
+      "status": "modified",
+      "sha": "e027c51f14b858d1372e182252695eb50f6a041b",
+      "decision": "excluded",
+      "reason": "Preserve Tayf updater and distribution security; source updater is unrelated to this import."
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/MainViewController.kt",
+      "status": "modified",
+      "sha": "6cb69c51ba83c713a1114666ea32c4f5edacdc7b",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/core/ui/NuvioAsyncImage.ios.kt",
+      "status": "modified",
+      "sha": "a9c4e14a4cdd40191837e57dde2a0f575fef00b0",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/core/ui/SkiaAnimatedImage.ios.kt",
+      "status": "modified",
+      "sha": "e329fcb1bb8ccfd9efbfc76c4b390dc0df428471",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoCrashHook.ios.kt",
+      "status": "added",
+      "sha": "0056cacf8c0ab79686aa06d427f98ef0a69865a8",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoDialogProps.ios.kt",
+      "status": "added",
+      "sha": "0c0b8753d23dce70e36d60dbfbb1bd45c4ea47e3",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "composeApp/src/iosMain/kotlin/com/nuvio/app/features/luxo/LuxoYoutube.ios.kt",
+      "status": "modified",
+      "sha": "0223dbc1313d34d34335b2e2807c09570cd7f9de",
+      "decision": "imported-with-tayf-adaptation",
+      "reason": "Ported feature or compatibility fix; Tayf branding, design, signing and player boundaries retained."
+    },
+    {
+      "path": "docs/assets/mawj-banner.svg",
+      "status": "added",
+      "sha": "58c115edd8b54ac7abe16c65d29164ddeb7da1bd",
+      "decision": "excluded",
+      "reason": "Source delivery/branding files do not replace Tayf workflows, documentation or assets."
+    },
+    {
+      "path": "iosApp/Configuration/Config.xcconfig",
+      "status": "modified",
+      "sha": "fe5623427056a40ac5293f7cfba2606905658937",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp.xcodeproj/project.pbxproj",
+      "status": "modified",
+      "sha": "5d1f545dccc943f8a86d8816b6df96b13c842f25",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+      "status": "modified",
+      "sha": "6f32e41c1657f9857559d8161a5e351bc398852e",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Assets.xcassets/AppIconArcticBlue.appiconset/app-icon-1024.png",
+      "status": "modified",
+      "sha": "8993790e316d46565b67c4ff7e0d5bc5f9b7f99e",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Assets.xcassets/AppIconCopper.appiconset/app-icon-1024.png",
+      "status": "modified",
+      "sha": "b752454cbc9a04e84b8569f2db7a0d0116df5cf8",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Assets.xcassets/AppIconEmerald.appiconset/app-icon-1024.png",
+      "status": "modified",
+      "sha": "a8284ca31efeb4ef01f20a899b69952c0887746f",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Assets.xcassets/AppIconGraphite.appiconset/app-icon-1024.png",
+      "status": "modified",
+      "sha": "f069ea26f862df7b20e5973d945f5589179aa765",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Assets.xcassets/AppIconRoseGold.appiconset/app-icon-1024.png",
+      "status": "modified",
+      "sha": "e2cbcf3f6ce90c6393bf56976e42349b65a92675",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "iosApp/iosApp/Info.plist",
+      "status": "modified",
+      "sha": "10d0bc9ca406bd0ebad10c12412e2fe55dd35ff8",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "scripts/build-ios-ipa.sh",
+      "status": "added",
+      "sha": "7181bb3df2b95cf49be049ff8741c4b3173c963e",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    },
+    {
+      "path": "scripts/prepare-ios-dependencies.sh",
+      "status": "added",
+      "sha": "d050584f01bc4fb55f229e9890bdce21bb709cb7",
+      "decision": "excluded",
+      "reason": "iOS-only delivery or diagnostics; current requested target is Android."
+    }
+  ],
+  "preservedFeatureDefaults": {
+    "luxoDesign": true,
+    "luxoDock": true,
+    "trailerFit": true,
+    "heroTilt": true,
+    "timeTint": true,
+    "countdown": true,
+    "diary": true,
+    "challenge": true,
+    "wrapped": true,
+    "profileHub": true,
+    "passTilt": true,
+    "seasonalThemes": true,
+    "achievements": true,
+    "heatmap": true,
+    "shareCard": true,
+    "haptics": true,
+    "discoveryQueue": true,
+    "animeSection": true,
+    "themeStudio": true,
+    "playerScreenshot": true,
+    "playerAbLoop": true,
+    "ambientGlow": false,
+    "streamRanking": true,
+    "hideCamReleases": true,
+    "tvLite": true,
+    "tvRemote": true,
+    "videoColors": true,
+    "mediaHub": true,
+    "personPage": true,
+    "arabicTranslate": true,
+    "stallGuard": true,
+    "franchises": true,
+    "companiesRedesign": true,
+    "saveImages": true,
+    "filmReel": true,
+    "subtitleTranslate": true,
+    "bookmarks": true,
+    "audioFx": true,
+    "shareScene": true,
+    "releaseReminders": true,
+    "describeSearch": true,
+    "compareTitles": true,
+    "animeThemes": true,
+    "tasteBento": true,
+    "timeLeft": true,
+    "seriesMemory": true,
+    "privateMode": true,
+    "guessGame": true,
+    "screensaver": true,
+    "becauseWatched": true,
+    "characterGuide": true,
+    "previouslyOn": false,
+    "quoteFinder": true,
+    "quotes": false,
+    "gifClip": false,
+    "smartSource": true,
+    "remote": false,
+    "seriesStatus": true,
+    "calendarAdd": true,
+    "imageSearch": true,
+    "choiceWheel": true,
+    "kidsProfile": true,
+    "youtube": true,
+    "endingExplained": true,
+    "episodeMap": true,
+    "unfinished": true,
+    "whoInScene": false,
+    "kidsTimeLimit": false,
+    "companionVoice": true,
+    "fillerGuide": true,
+    "fillerSkip": false,
+    "soundtrack": true,
+    "filmingLocations": true,
+    "trivia": true,
+    "bookVsScreen": true,
+    "whereToWatch": true,
+    "parentsGuide": true,
+    "personalNotes": true,
+    "watchedOutside": true,
+    "timeBudget": true,
+    "rateAfter": true,
+    "animeSeason": true,
+    "watchTogether": true,
+    "episodeQuiz": false,
+    "watchMemories": true,
+    "tierList": true,
+    "eveningPick": true,
+    "googleTvRow": true,
+    "widgetNext": true,
+    "secondScreen": false,
+    "sceneWallpaper": false,
+    "fastDownload": true,
+    "membershipCard": true
+  },
+  "newFeatures": [
+    "actorBirthday",
+    "actorCompare",
+    "actorFacts",
+    "actorMarathon",
+    "actorPhotosYears",
+    "actorProgress",
+    "actorSixDegrees",
+    "actorStartHere",
+    "actorStillQuiz",
+    "actorVoiceRoles",
+    "actorWorldMap",
+    "animatedCatalog",
+    "companyHall",
+    "tasteActorDetail",
+    "youtubeAdBlock",
+    "youtubeAdFreeApp"
+  ]
+}

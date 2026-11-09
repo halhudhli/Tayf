@@ -95,7 +95,7 @@ private fun LuxoFranchiseDialog(startKey: String) {
     val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Dialog(
         onDismissRequest = { LuxoOverlays.franchise = null },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = com.nuvio.app.features.luxo.luxoFullScreenDialogProperties(),
     ) {
         var openKey by remember(startKey) { mutableStateOf(startKey.takeIf { it.isNotBlank() }) }
         val startedOnDetail = startKey.isNotBlank()

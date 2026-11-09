@@ -510,7 +510,7 @@ internal fun LuxoImageViewer(images: List<LuxoImage>, start: Int, onDismiss: () 
     val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = com.nuvio.app.features.luxo.luxoFullScreenDialogProperties(),
     ) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (images.size - 1).coerceAtLeast(0))) { images.size }
         Box(Modifier.fillMaxSize().background(observatory.background(Color.Black))) {

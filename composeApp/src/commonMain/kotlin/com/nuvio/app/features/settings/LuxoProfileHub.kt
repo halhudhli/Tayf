@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.AppLoadingProfileAvatar
 import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.ui.tayfSettingsCard
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.luxo.LuxoUserData
@@ -140,7 +141,7 @@ internal fun rememberLuxoPassStats(): LuxoPassStats {
         // Finished titles rarely keep a position, so count a typical runtime for them.
         val hours = ((inProgressMs / 3_600_000L) + movies * 2 + (episodes * 45) / 60).toInt()
         val stamps = watched.items.map { it.markedAtEpochMs } + progress.entries.map { it.lastUpdatedEpochMs }
-        val days = stamps.filter { it > 0 }.map { it / DAY_MS }.toSortedSet()
+        val days = stamps.filter { it > 0 }.map { it / DAY_MS }.distinct().sorted()
         var streak = 0
         var best = 0
         var previous: Long? = null
@@ -236,7 +237,7 @@ internal fun LazyListScope.luxoProfileHubContent(
                     add(LuxoHall(lx("ما بدأته ولم يكتمل", "Unfinished"), lx("أعمال متوقفة منذ مدة", "Paused for a while"), Icons.Rounded.PlayArrow, Color(0xFFB39DDB), { com.nuvio.app.features.luxo.LuxoOverlays.unfinished = true }))
                 }
                 if (luxoF.youtube && !com.nuvio.app.features.luxo.LuxoKids.isOn()) {
-                    add(LuxoHall(lx("يوتيوب", "YouTube"), lx(if (com.nuvio.app.features.luxo.luxoIsTv()) "يُفتح تطبيق يوتيوب الرسمي" else "يوتيوب الرسمي داخل التطبيق", "Official YouTube"), Icons.Rounded.PlayArrow, Color(0xFFFF4E45), { com.nuvio.app.features.luxo.LuxoOverlays.youtube = true }))
+                    add(LuxoHall(lx("يوتيوب", "YouTube"), lx("يوتيوب وتطبيقاته المتوافقة", "YouTube and compatible apps"), Icons.Rounded.PlayArrow, Color(0xFFFF4E45), { com.nuvio.app.features.luxo.LuxoOverlays.youtube = true }))
                 }
                 if (luxoF.guessGame) {
                     add(LuxoHall(lx("خمّن العمل", "Guess the title"), lx("لقطة مموّهة وأربعة خيارات", "A blurred frame, four choices"), Icons.Rounded.SportsEsports, Color(0xFF5ED6C9), { com.nuvio.app.features.luxo.LuxoOverlays.guessGame = true }))
@@ -290,20 +291,34 @@ private class LuxoHall(
 
 @Composable
 private fun LuxoHallGrid(halls: List<LuxoHall>, columns: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        halls.forEachIndexed { index, hall ->
-            Row(Modifier.fillMaxWidth().clickable(onClick = hall.onClick).padding(vertical = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text((index + 1).toString().padStart(2, '0'), color = hall.tint,
-                    style = MaterialTheme.typography.labelLarge)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(hall.title, style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.nuvio.colors.textPrimary)
-                    Text(hall.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
+    // Pack halls into rows: a wide hall takes two cells.
+    val rows = mutableListOf<MutableList<LuxoHall>>()
+    var current = mutableListOf<LuxoHall>()
+    var used = 0
+    halls.forEach { hall ->
+        val span = if (hall.wide) 2 else 1
+        if (used + span > columns) {
+            rows += current
+            current = mutableListOf()
+            used = 0
+        }
+        current += hall
+        used += span
+    }
+    if (current.isNotEmpty()) rows += current
+    var number = 0
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                var cells = 0
+                row.forEach { hall ->
+                    number += 1
+                    val span = if (hall.wide) 2 else 1
+                    cells += span
+                    LuxoHallTile(hall, number, Modifier.weight(span.toFloat()))
                 }
-                Icon(hall.icon, null, Modifier.size(28.dp), tint = hall.tint)
+                if (cells < columns) Spacer(Modifier.weight((columns - cells).toFloat()))
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.nuvio.colors.borderSubtle))
         }
     }
 }
@@ -312,7 +327,7 @@ private fun LuxoHallGrid(halls: List<LuxoHall>, columns: Int) {
 private fun RowScope.LuxoHallTile(hall: LuxoHall, number: Int, modifier: Modifier) {
     val colors = MaterialTheme.nuvio.colors
     Column(modifier.heightIn(min = if (hall.wide) 136.dp else 166.dp)
-        .luxoTvFocus(22.dp).tayfPrism(MaterialTheme.nuvio.shapes.card, hall.tint)
+        .luxoTvFocus(22.dp).tayfSettingsCard(accent = hall.tint)
         .clickable(onClick = hall.onClick).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(hall.tint.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
