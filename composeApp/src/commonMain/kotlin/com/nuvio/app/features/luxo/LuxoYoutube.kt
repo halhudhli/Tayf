@@ -39,6 +39,7 @@ expect fun LuxoYoutubeWeb(modifier: Modifier, onBackHandler: ((() -> Boolean)) -
 fun LuxoYoutubeDialog(onDismiss: () -> Unit) {
     val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tv = luxoIsTv()
+    val missingAppMessage = lx("لا يوجد تطبيق متوافق مثبت", "No compatible app is installed")
     var appMissing by remember { mutableStateOf(false) }
     if (tv) {
         LaunchedEffect(Unit) {
@@ -58,7 +59,7 @@ fun LuxoYoutubeDialog(onDismiss: () -> Unit) {
             ) {
                 if (rememberLuxoFeatures().youtubeAdFreeApp) androidx.compose.material3.TextButton(onClick = {
                     if (luxoOpenYoutubeAdFree()) onDismiss()
-                    else com.nuvio.app.core.ui.NuvioToastController.show(lx("لا يوجد تطبيق متوافق مثبت", "No compatible app is installed"))
+                    else com.nuvio.app.core.ui.NuvioToastController.show(missingAppMessage)
                 }) { Text(lx("تطبيق خارجي", "External app")) }
                 Text(
                     lx("يوتيوب", "YouTube"),

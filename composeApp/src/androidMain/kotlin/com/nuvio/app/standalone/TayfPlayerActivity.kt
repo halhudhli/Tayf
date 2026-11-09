@@ -81,12 +81,15 @@ class TayfPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun playerText(ar: String, en: String): String =
+        if (resources.configuration.locales[0].language == "ar") ar else en
+
     private fun acceptIntent(input: Intent?) {
         if (input == null || input.action !in setOf(Intent.ACTION_VIEW, Intent.ACTION_SEND)) return
         externalLaunch = true
         runCatching { decodeExternalIntent(input) }.onFailure {
             media = null; PlayerEntrySession.current = null
-            error = lx("تعذّر قراءة طلب الفيديو. اختر الملف أو أدخل رابطه من جديد.", "Could not read the video request. Choose the file or enter its URL again.")
+            error = playerText("تعذّر قراءة طلب الفيديو. اختر الملف أو أدخل رابطه من جديد.", "Could not read the video request. Choose the file or enter its URL again.")
         }
     }
 
@@ -106,13 +109,13 @@ class TayfPlayerActivity : AppCompatActivity() {
     private fun openSource(raw: String?, title: String?, headers: Map<String, String>, subtitles: List<StreamSubtitle>, position: Long) {
         val clean = externalMediaSource(raw)
         if (clean == null || runCatching { Uri.parse(clean).authority.isNullOrBlank() }.getOrDefault(true)) {
-            error = lx("اختر ملف فيديو أو أدخل رابط HTTP/HTTPS صالحًا.", "Choose a video or enter a valid HTTP/HTTPS URL.")
+            error = playerText("اختر ملف فيديو أو أدخل رابط HTTP/HTTPS صالحًا.", "Choose a video or enter a valid HTTP/HTTPS URL.")
             media = null; PlayerEntrySession.current = null
             return
         }
         val id = "external:" + MessageDigest.getInstance("SHA-256").digest(clean.toByteArray()).joinToString("") { "%02x".format(it) }
         error = null
-        media = MediaInput(++sequence, clean, title?.take(512)?.takeIf { it.isNotBlank() } ?: lx("فيديو", "Video"),
+        media = MediaInput(++sequence, clean, title?.take(512)?.takeIf { it.isNotBlank() } ?: playerText("فيديو", "Video"),
             externalMediaPosition(position), headers, subtitles, id)
         PlayerEntrySession.current = media; PlayerEntrySession.external = externalLaunch
     }
