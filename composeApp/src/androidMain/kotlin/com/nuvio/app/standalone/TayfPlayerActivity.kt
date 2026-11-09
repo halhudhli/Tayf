@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +48,8 @@ class TayfPlayerActivity : AppCompatActivity() {
         } else acceptIntent(intent)
         setContent {
             AppEnvironment {
+                var showLicenses by remember { mutableStateOf(false) }
+                BackHandler(enabled = showLicenses) { showLicenses = false }
                 val source = rememberNuvioBackdrop()
                 val sheets = remember(source) { NuvioSheetBackdrop(source) }
                 Box(Modifier.fillMaxSize()) {
@@ -54,7 +57,8 @@ class TayfPlayerActivity : AppCompatActivity() {
                     val current = media
                     if (current == null) {
                         TayfInterface(Modifier.fillMaxSize()) {
-                            PlayerStart(error = error, onOpen = { raw -> openSource(raw, null, emptyMap(), emptyList(), 0) },
+                            if (showLicenses) com.nuvio.app.features.settings.LicensesAttributionsSettingsScreen(onBack = { showLicenses = false })
+                            else PlayerStart(error = error, onLicenses = { showLicenses = true }, onOpen = { raw -> openSource(raw, null, emptyMap(), emptyList(), 0) },
                                 onFile = { uri ->
                                     runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                                     val name = runCatching {
@@ -143,7 +147,7 @@ class TayfPlayerActivity : AppCompatActivity() {
 }
 
 @Composable
-private fun PlayerStart(error: String?, onOpen: (String) -> Unit, onFile: (Uri) -> Unit) {
+private fun PlayerStart(error: String?, onLicenses: () -> Unit, onOpen: (String) -> Unit, onFile: (Uri) -> Unit) {
     var url by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(onFile) }
     NuvioScreen {
@@ -156,6 +160,7 @@ private fun PlayerStart(error: String?, onOpen: (String) -> Unit, onFile: (Uri) 
                 Button(onClick = { onOpen(url) }, enabled = url.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(lx("تشغيل الرابط", "Play URL")) }
                 OutlinedButton(onClick = { picker.launch(arrayOf("video/*", "application/vnd.apple.mpegurl", "application/x-mpegurl")) },
                     modifier = Modifier.fillMaxWidth()) { Text(lx("اختيار ملف فيديو", "Choose video file")) }
+                TextButton(onClick = onLicenses) { Text(lx("التراخيص والشكر", "Licenses and credits")) }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 Text(lx("يظهر مشغّل طيف أيضًا في قائمة «فتح باستخدام» من طيف والتطبيقات الأخرى.",
                     "Tayf Player also appears in Open with from Tayf and other apps."), style = MaterialTheme.typography.bodyMedium)

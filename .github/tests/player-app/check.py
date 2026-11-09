@@ -22,4 +22,5 @@ flags={k:v=='true' for k,v in re.findall(r'val (\w+): Boolean = (true|false)',so
 assert all(flags.get(k)==v for k,v in report['preservedFeatureDefaults'].items()), 'Existing feature defaults changed'
 assert len(report['files'])==report['sourceFileCount']==99
 assert set(report['newFeatures'])<=set(flags)
+assert (root/'playerApp/src/main/assets/LICENSE').read_bytes()==(root/'LICENSE').read_bytes(), 'Standalone license missing or altered'
 print('Standalone package/intents/signing boundaries and existing feature defaults verified.')

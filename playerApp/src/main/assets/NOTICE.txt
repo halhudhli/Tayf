@@ -1,0 +1,6 @@
+Tayf Player / مشغّل طيف
+Derived from Tayf, Mawj/Luxo and Nuvio Mobile.
+Nuvio Mobile: https://github.com/NuvioMedia/NuvioMobile
+Source for this modified application: https://github.com/halhudhli/Tayf
+GNU GPL version 3; see the bundled LICENSE.
+Original copyright notices and third-party attributions remain in the source and the Licenses and credits screen.
