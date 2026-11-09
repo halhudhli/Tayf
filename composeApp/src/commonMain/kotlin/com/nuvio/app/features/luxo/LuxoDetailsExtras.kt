@@ -58,28 +58,30 @@ private val X2 = Color(0xFF9DB1CF)
 
 @Composable
 private fun XChip(text: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .background(observatory.ink(Color.White).copy(alpha = 0.08f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
-    ) { Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+    ) { Text(text, color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
 }
 
 @Composable
 private fun XDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         com.nuvio.app.features.luxo.LuxoIdleBusy()
         Column(
             Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(max = 720.dp).padding(16.dp)
-                .clip(RoundedCornerShape(26.dp)).background(Color(0xFF14121C)).padding(18.dp),
+                .clip(observatory.shape(26.dp)).background(observatory.surface(Color(0xFF14121C))).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                Box(Modifier.clip(CircleShape).clickable(onClick = onDismiss).padding(8.dp)) { Text("✕", color = Color.White) }
+                Text(title, color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                Box(Modifier.clip(CircleShape).clickable(onClick = onDismiss).padding(8.dp)) { Text("✕", color = observatory.ink(Color.White)) }
             }
             content()
         }
@@ -102,6 +104,7 @@ private data class TimeLeft(val left: Int, val total: Int, val minutes: Int)
 
 @Composable
 fun LuxoTimeLeftChip(metaId: String, tmdbId: String?, mediaType: String?) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().timeLeft || tmdbId == null || mediaType != "tv") return
     val watchedEps = rememberWatchedEpisodes(metaId)
     var info by remember { mutableStateOf<TimeLeft?>(null) }
@@ -129,21 +132,21 @@ fun LuxoTimeLeftChip(metaId: String, tmdbId: String?, mediaType: String?) {
     if (open) {
         XDialog("⏳ خطة الإنهاء", { open = false }) {
             var perDay by remember { mutableIntStateOf(2) }
-            Text("تمت مشاهدة ${t.total - t.left} من ${t.total} حلقة · المتبقي ${hm(t.minutes)}", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.06f))) {
+            Text("تمت مشاهدة ${t.total - t.left} من ${t.total} حلقة · المتبقي ${hm(t.minutes)}", color = observatory.ink(Color.White).copy(alpha = 0.75f), fontSize = 13.sp)
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                 Box(
                     Modifier.fillMaxWidth(((t.total - t.left).toFloat() / t.total).coerceIn(0.02f, 1f)).padding(vertical = 5.dp)
                         .clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(X1, X2))),
                 )
             }
-            Text("عدد الحلقات يومياً", color = Color.White, fontWeight = FontWeight.Bold)
+            Text("عدد الحلقات يومياً", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1, 2, 3, 5, 8).forEach { n ->
                     Box(
                         Modifier.clip(RoundedCornerShape(50))
-                            .background(if (perDay == n) Brush.horizontalGradient(listOf(X1, X2)) else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))))
+                            .background(if (perDay == n) Brush.horizontalGradient(listOf(X1, X2)) else Brush.horizontalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.08f))))
                             .clickable { perDay = n }.padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) { Text("$n", color = Color.White, fontWeight = FontWeight.Bold) }
+                    ) { Text("$n", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold) }
                 }
             }
             val days = (t.left + perDay - 1) / perDay
@@ -151,12 +154,12 @@ fun LuxoTimeLeftChip(metaId: String, tmdbId: String?, mediaType: String?) {
                 LocalDate.parse(com.nuvio.app.features.watchprogress.CurrentDateProvider.todayIsoDate().take(10)).plus(DatePeriod(days = days))
             }.getOrNull()
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                Modifier.fillMaxWidth().clip(observatory.shape(18.dp))
                     .background(Brush.linearGradient(listOf(X1.copy(alpha = 0.22f), X2.copy(alpha = 0.16f)))).padding(16.dp),
             ) {
-                Text("يُنتهى منه خلال $days يوم", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                finish?.let { Text("بتاريخ ${it.dayOfMonth}/${it.month.ordinal + 1}/${it.year}", color = Color.White.copy(alpha = 0.8f)) }
-                Text("بمعدل ${hm(perDay * (t.minutes / t.left.coerceAtLeast(1)))} يومياً", color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
+                Text("يُنتهى منه خلال $days يوم", color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                finish?.let { Text("بتاريخ ${it.dayOfMonth}/${it.month.ordinal + 1}/${it.year}", color = observatory.ink(Color.White).copy(alpha = 0.8f)) }
+                Text("بمعدل ${hm(perDay * (t.minutes / t.left.coerceAtLeast(1)))} يومياً", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 12.sp)
             }
         }
     }
@@ -176,6 +179,7 @@ private val guideCache = mutableMapOf<String, List<GuideCharacter>>()
 
 @Composable
 fun LuxoCharacterGuideChip(metaId: String, title: String, tmdbId: String?, mediaType: String?, enTitle: String?, year: String?) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().characterGuide || tmdbId == null) return
     var open by remember { mutableStateOf(false) }
     XChip("👥 دليل الشخصيات") { open = true }
@@ -236,14 +240,14 @@ fun LuxoCharacterGuideChip(metaId: String, title: String, tmdbId: String?, media
             l == null -> Box(Modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = X1) }
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(l) { c ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.05f)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f))) {
+                    Row(Modifier.fillMaxWidth().clip(observatory.shape(16.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(56.dp).clip(CircleShape).background(observatory.ink(Color.White).copy(alpha = 0.08f))) {
                             if (c.photo != null) AsyncImage(c.photo, c.actor, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         }
                         Column(Modifier.padding(start = 12.dp)) {
-                            Text(c.name, color = Color.White, fontWeight = FontWeight.Bold)
-                            Text("يؤديها ${c.actor}", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
-                            if (c.about.isNotBlank()) Text(c.about, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+                            Text(c.name, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
+                            Text("يؤديها ${c.actor}", color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 11.sp)
+                            if (c.about.isNotBlank()) Text(c.about, color = observatory.ink(Color.White).copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
                         }
                     }
                 }

@@ -139,21 +139,23 @@ object LuxoCompareData {
 
 @Composable
 fun LuxoCompareChip(title: String, tmdbId: String?, mediaType: String?) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().compareTitles || tmdbId == null) return
     var open by remember { mutableStateOf(false) }
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .background(observatory.ink(Color.White).copy(alpha = 0.08f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable { open = true }
             .padding(horizontal = 16.dp, vertical = 9.dp),
-    ) { Text("⚖️ مقارنة مع عمل آخر", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+    ) { Text("⚖️ مقارنة مع عمل آخر", color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
     if (open) LuxoCompareDialog(title, tmdbId, if (mediaType == "movie") "movie" else "tv") { open = false }
 }
 
 @Composable
 fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var left by remember { mutableStateOf<LuxoCompareSide?>(null) }
     var right by remember { mutableStateOf<LuxoCompareSide?>(null) }
     var picking by remember { mutableStateOf(true) }
@@ -187,23 +189,23 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
                 .fillMaxWidth()
                 .heightIn(max = 760.dp)
                 .padding(16.dp)
-                .clip(RoundedCornerShape(26.dp))
-                .background(Color(0xFF14121C))
+                .clip(observatory.shape(26.dp))
+                .background(observatory.surface(Color(0xFF14121C)))
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("⚖️ مقارنة", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
+                Text("⚖️ مقارنة", color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White)) }
             }
             if (picking) {
-                Text("يتم اختيار العمل الثاني للمقارنة مع «$title»", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                Text("يتم اختيار العمل الثاني للمقارنة مع «$title»", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp)
                 OutlinedTextField(value = query, onValueChange = { query = it }, placeholder = { Text("اسم العمل…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (loadingRight) Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CAccent1) }
                 LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(hits, key = { it.type + it.id }) { h ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.05f)).clickable {
+                            Modifier.fillMaxWidth().clip(observatory.shape(12.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).clickable {
                                 loadingRight = true
                                 picking = false
                                 right = null
@@ -211,12 +213,12 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
                             }.padding(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(Modifier.width(44.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.06f))) {
+                            Box(Modifier.width(44.dp).aspectRatio(2f / 3f).clip(observatory.shape(8.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                                 if (h.poster != null) AsyncImage(h.poster, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             }
                             Column(Modifier.padding(start = 10.dp)) {
-                                Text(h.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(listOfNotNull(h.year, if (h.type == "movie") "فيلم" else "مسلسل").joinToString(" · "), color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+                                Text(h.title, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(listOfNotNull(h.year, if (h.type == "movie") "فيلم" else "مسلسل").joinToString(" · "), color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 12.sp)
                             }
                         }
                     }
@@ -226,8 +228,8 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
                 val b = right
                 if (!loadingRight && (a == null || b == null)) {
                     Text("تعذّر تحميل بيانات المقارنة", color = Color(0xFFFFB4A9), fontSize = 13.sp)
-                    Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).clickable { picking = true }.padding(horizontal = 16.dp, vertical = 9.dp)) {
-                        Text("↺ اختيار عمل آخر", color = Color.White, fontSize = 13.sp)
+                    Box(Modifier.clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.08f)).clickable { picking = true }.padding(horizontal = 16.dp, vertical = 9.dp)) {
+                        Text("↺ اختيار عمل آخر", color = observatory.ink(Color.White), fontSize = 13.sp)
                     }
                 } else if (a == null || b == null) {
                     Box(Modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = CAccent1) }
@@ -258,7 +260,7 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
                                 "عدد المقيّمين" -> compareValues(a.votes, b.votes)
                                 else -> 0
                             }
-                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.04f)).padding(10.dp)) {
+                            Column(Modifier.fillMaxWidth().clip(observatory.shape(12.dp)).background(observatory.ink(Color.White).copy(alpha = 0.04f)).padding(10.dp)) {
                                 Text(label, color = CAccent2, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Cell(x, better > 0, Modifier.weight(1f))
@@ -268,23 +270,23 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
                         }
                         item {
                             Column(
-                                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp))
+                                Modifier.fillMaxWidth().padding(top = 6.dp).clip(observatory.shape(16.dp))
                                     .background(Brush.linearGradient(listOf(CAccent1.copy(alpha = 0.18f), CAccent2.copy(alpha = 0.14f))))
                                     .padding(14.dp),
                             ) {
-                                Text("✨ رأي رفيق طيف", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("✨ رأي رفيق طيف", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
                                 when {
-                                    verdictLoading -> Text("جارٍ التحليل…", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
-                                    verdict != null -> Text(verdict!!, color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp, lineHeight = 20.sp)
-                                    else -> Text("لم يتوفر رأي الرفيق (يلزم ضبط مفتاحه)", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+                                    verdictLoading -> Text("جارٍ التحليل…", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
+                                    verdict != null -> Text(verdict!!, color = observatory.ink(Color.White).copy(alpha = 0.88f), fontSize = 13.sp, lineHeight = 20.sp)
+                                    else -> Text("لم يتوفر رأي الرفيق (يلزم ضبط مفتاحه)", color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 12.sp)
                                 }
                             }
                         }
                         item {
                             Box(
-                                Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f))
+                                Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.08f))
                                     .clickable { picking = true }.padding(horizontal = 16.dp, vertical = 9.dp),
-                            ) { Text("↺ تغيير العمل الثاني", color = Color.White, fontSize = 13.sp) }
+                            ) { Text("↺ تغيير العمل الثاني", color = observatory.ink(Color.White), fontSize = 13.sp) }
                         }
                     }
                 }
@@ -295,19 +297,21 @@ fun LuxoCompareDialog(title: String, tmdbId: String, mediaType: String, onDismis
 
 @Composable
 private fun PosterHead(s: LuxoCompareSide, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth(0.7f).aspectRatio(2f / 3f).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.06f))) {
+        Box(Modifier.fillMaxWidth(0.7f).aspectRatio(2f / 3f).clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
             if (s.poster != null) AsyncImage(s.poster, s.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
-        Text(s.title, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(s.title, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
 @Composable
 private fun Cell(text: String?, winner: Boolean, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Text(
         (text ?: "—") + if (winner) " 🏆" else "",
-        color = if (winner) Color(0xFFFFD27A) else Color.White.copy(alpha = 0.9f),
+        color = if (winner) Color(0xFFFFD27A) else observatory.ink(Color.White).copy(alpha = 0.9f),
         fontSize = 13.sp,
         fontWeight = if (winner) FontWeight.Bold else FontWeight.Normal,
         textAlign = TextAlign.Center,

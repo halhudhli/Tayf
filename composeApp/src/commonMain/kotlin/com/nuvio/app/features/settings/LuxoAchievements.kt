@@ -70,6 +70,7 @@ private fun luxoBadges(stats: LuxoPassStats): List<LuxoBadge> {
 /** Badges unlocked by watching; locked ones show faded with their goal. */
 @Composable
 internal fun LuxoAchievementsCard(isTablet: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().achievements) return
     val stats = rememberLuxoPassStats()
     val badges = luxoBadges(stats)
@@ -78,7 +79,7 @@ internal fun LuxoAchievementsCard(isTablet: Boolean) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = if (isTablet) 0.dp else 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(observatory.shape(24.dp))
             .background(tokens.colors.surface)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -95,9 +96,9 @@ internal fun LuxoAchievementsCard(isTablet: Boolean) {
                 Column(
                     Modifier
                         .width(92.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(observatory.shape(18.dp))
                         .background(if (badge.unlocked) tokens.colors.accent.copy(alpha = 0.14f) else tokens.colors.background.copy(alpha = 0.5f))
-                        .border(1.dp, if (badge.unlocked) tokens.colors.accent.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.06f), RoundedCornerShape(18.dp))
+                        .border(1.dp, if (badge.unlocked) tokens.colors.accent.copy(alpha = 0.4f) else observatory.ink(Color.White).copy(alpha = 0.06f), observatory.shape(18.dp))
                         .padding(10.dp)
                         .alpha(if (badge.unlocked) 1f else 0.45f),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -116,6 +117,7 @@ private const val HEATMAP_DAY_MS = 24L * 60 * 60 * 1000
 /** A GitHub-style map of the last 26 weeks: darker squares mean more watching that day. */
 @Composable
 internal fun LuxoWatchHeatmapCard(isTablet: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().heatmap) return
     val watched by remember {
         WatchedRepository.ensureLoaded()
@@ -137,12 +139,12 @@ internal fun LuxoWatchHeatmapCard(isTablet: Boolean) {
     val activeDays = counts.keys.count { it > today - weeks * 7 }
     val tokens = MaterialTheme.nuvio
     val accent = tokens.colors.accent
-    val empty = Color.White.copy(alpha = 0.06f)
+    val empty = observatory.ink(Color.White).copy(alpha = 0.06f)
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = if (isTablet) 0.dp else 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(observatory.shape(24.dp))
             .background(tokens.colors.surface)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -178,7 +180,7 @@ internal fun LuxoWatchHeatmapCard(isTablet: Boolean) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(lx("أقل", "Less"), color = tokens.colors.textMuted, fontSize = 10.sp)
             listOf(0f, 0.3f, 0.55f, 0.8f, 1f).forEach { a ->
-                Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(if (a == 0f) empty else accent.copy(alpha = a)))
+                Box(Modifier.size(10.dp).clip(observatory.shape(2.dp)).background(if (a == 0f) empty else accent.copy(alpha = a)))
             }
             Text(lx("أكثر", "More"), color = tokens.colors.textMuted, fontSize = 10.sp)
         }

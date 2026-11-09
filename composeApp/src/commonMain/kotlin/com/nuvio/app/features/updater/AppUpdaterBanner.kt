@@ -114,14 +114,16 @@ fun AppUpdaterHost(
             ) + fadeOut(animationSpec = tween(durationMillis = 150)),
         ) {
             update?.let { availableUpdate ->
-                AppUpdateBanner(
-                    state = state,
-                    update = availableUpdate,
-                    onDownload = controller::downloadUpdate,
-                    onInstall = controller::installDownloadedUpdate,
-                    onShowReleaseNotes = { showReleaseNotes = true },
-                    onDismiss = controller::dismissDialog,
-                )
+                com.nuvio.app.core.ui.TayfInterface {
+                    AppUpdateBanner(
+                        state = state,
+                        update = availableUpdate,
+                        onDownload = controller::downloadUpdate,
+                        onInstall = controller::installDownloadedUpdate,
+                        onShowReleaseNotes = { showReleaseNotes = true },
+                        onDismiss = controller::dismissDialog,
+                    )
+                }
             }
         }
 
@@ -142,17 +144,21 @@ fun AppUpdaterHost(
     }
 
     if (showReleaseNotes && update != null) {
-        ReleaseNotesDialog(
-            update = update,
-            onDismiss = { showReleaseNotes = false },
-        )
+        com.nuvio.app.core.ui.TayfInterface {
+            ReleaseNotesDialog(
+                update = update,
+                onDismiss = { showReleaseNotes = false },
+            )
+        }
     }
 
     if (state.showUnknownSourcesDialog) {
-        UnknownSourcesDialog(
-            onContinue = controller::resumeInstallation,
-            onDismiss = controller::dismissDialog,
-        )
+        com.nuvio.app.core.ui.TayfInterface {
+            UnknownSourcesDialog(
+                onContinue = controller::resumeInstallation,
+                onDismiss = controller::dismissDialog,
+            )
+        }
     }
 }
 

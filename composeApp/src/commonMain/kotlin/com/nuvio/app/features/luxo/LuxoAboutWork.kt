@@ -93,24 +93,25 @@ fun LuxoAboutWorkChip(work: LuxoWork) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LuxoAboutWorkDialog(work: LuxoWork, tabs: List<AboutTab>, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var tab by remember { mutableStateOf<AboutTab?>(null) }
     IDialog(tab?.let { "${it.emoji} ${it.label}" } ?: "✨ المزيد عن العمل", onDismiss = { if (tab != null) tab = null else onDismiss() }) {
-        Text(work.title + (work.year?.let { " · $it" } ?: ""), color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+        Text(work.title + (work.year?.let { " · $it" } ?: ""), color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
         val current = tab
         if (current == null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 tabs.forEach { t ->
                     Column(
-                        Modifier.width(150.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.06f))
+                        Modifier.width(150.dp).clip(observatory.shape(18.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))
                             .clickable { tab = t }.padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(t.emoji, fontSize = 26.sp)
-                        Text(t.label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(t.label, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
                 }
             }
-            Text("بعض الأقسام تعتمد على Gemini، وقد لا تكون دقيقة دائماً.", color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
+            Text("بعض الأقسام تعتمد على Gemini، وقد لا تكون دقيقة دائماً.", color = observatory.ink(Color.White).copy(alpha = 0.4f), fontSize = 11.sp)
         } else {
             Text("‹ رجوع", color = Color(0xFF9DB8E0), fontSize = 13.sp, modifier = Modifier.clickable { tab = null }.padding(vertical = 2.dp))
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -162,16 +163,18 @@ private fun rememberAnswer(w: LuxoWork, kind: String, prompt: String, search: Bo
 
 @Composable
 private fun Loading(text: String = "يُجهَّز…") {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-        Text(text, color = Color.White.copy(alpha = 0.7f))
+        Text(text, color = observatory.ink(Color.White).copy(alpha = 0.7f))
     }
 }
 
 @Composable
 private fun AskView(w: LuxoWork, kind: String, prompt: String, search: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val a = rememberAnswer(w, kind, prompt, search)
-    if (a == null) Loading() else Text(a, color = Color.White, fontSize = 15.sp, lineHeight = 24.sp)
+    if (a == null) Loading() else Text(a, color = observatory.ink(Color.White), fontSize = 15.sp, lineHeight = 24.sp)
 }
 
 private fun triviaPrompt(w: LuxoWork) =
@@ -182,22 +185,23 @@ private fun triviaPrompt(w: LuxoWork) =
 
 @Composable
 private fun SoundtrackView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val prompt = "اذكر الأغاني والمقطوعات المعروفة في ${workLine(w)} (الأغاني المرخّصة والموسيقى الرئيسية). " +
         "أعد كل أغنية في سطر بهذا الشكل فقط: اسم الأغنية | الفنان | متى تُسمع (وصف قصير بلا حرق). " +
         "حتى 20 سطراً، بلا مقدمة ولا خاتمة. إن لم تتوفر معلومات موثوقة فاكتب: لا تتوفر معلومات."
     val a = rememberAnswer(w, "ost", prompt, search = true) ?: return Loading("تُجمع الأغاني…")
     val rows = a.lines().map { it.trim().trimStart('•', '-', '*', ' ') }.filter { it.count { c -> c == '|' } >= 1 }
-    if (rows.isEmpty()) { Text(a, color = Color.White); return }
+    if (rows.isEmpty()) { Text(a, color = observatory.ink(Color.White)); return }
     val uri = LocalUriHandler.current
     rows.forEach { line ->
         val parts = line.split('|').map { it.trim() }
         val song = parts.getOrNull(0).orEmpty()
         val artist = parts.getOrNull(1).orEmpty()
         val q = LuxoTmdbLite.enc("$song $artist")
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(song, color = Color.White, fontWeight = FontWeight.Bold)
-            if (artist.isNotBlank()) Text(artist, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-            parts.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp) }
+        Column(Modifier.fillMaxWidth().clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(song, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
+            if (artist.isNotBlank()) Text(artist, color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp)
+            parts.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Text(it, color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 12.sp) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IChip("أنغامي") { runCatching { uri.openUri("https://play.anghami.com/search/$q") } }
                 IChip("سبوتيفاي") { runCatching { uri.openUri("https://open.spotify.com/search/$q") } }
@@ -211,22 +215,23 @@ private fun SoundtrackView(w: LuxoWork) {
 
 @Composable
 private fun LocationsView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val prompt = "اذكر مواقع تصوير ${workLine(w)} الحقيقية. أعد كل موقع في سطر بهذا الشكل فقط: " +
         "اسم المكان | المدينة، الدولة | ما الذي صُوّر فيه (بلا حرق). حتى 15 سطراً بلا مقدمة. " +
         "اكتب اسم المكان كما يُبحث عنه في الخرائط. إن لم تتوفر معلومات موثوقة فاكتب: لا تتوفر معلومات."
     val a = rememberAnswer(w, "locations", prompt, search = true) ?: return Loading("تُجمع المواقع…")
     val rows = a.lines().map { it.trim().trimStart('•', '-', '*', ' ') }.filter { it.contains('|') }
-    if (rows.isEmpty()) { Text(a, color = Color.White); return }
+    if (rows.isEmpty()) { Text(a, color = observatory.ink(Color.White)); return }
     val uri = LocalUriHandler.current
     rows.forEach { line ->
         val p = line.split('|').map { it.trim() }
         val place = p.getOrNull(0).orEmpty()
         val city = p.getOrNull(1).orEmpty()
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(place, color = Color.White, fontWeight = FontWeight.Bold)
-                if (city.isNotBlank()) Text(city, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-                p.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp) }
+                Text(place, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
+                if (city.isNotBlank()) Text(city, color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp)
+                p.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { Text(it, color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 12.sp) }
             }
             IChip("🗺️ الخريطة") { runCatching { uri.openUri("https://www.google.com/maps/search/?api=1&query=" + LuxoTmdbLite.enc("$place $city")) } }
         }
@@ -237,9 +242,10 @@ private fun LocationsView(w: LuxoWork) {
 
 @Composable
 private fun BookView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var confirmed by remember { mutableStateOf(false) }
     if (!confirmed) {
-        Text("يكشف هذا القسم فروقاً قد تتضمن أحداثاً من القصة.", color = Color.White.copy(alpha = 0.75f))
+        Text("يكشف هذا القسم فروقاً قد تتضمن أحداثاً من القصة.", color = observatory.ink(Color.White).copy(alpha = 0.75f))
         IButton("عرض المقارنة") { confirmed = true }
         return
     }
@@ -256,6 +262,7 @@ private fun BookView(w: LuxoWork) {
 
 @Composable
 private fun ProvidersView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val type = if (w.mediaType == "tv" || w.metaType == "series") "tv" else "movie"
     var result by remember { mutableStateOf<List<Pair<String, List<Pair<String, String?>>>>?>(null) }
     LaunchedEffect(w.tmdbId) {
@@ -269,27 +276,28 @@ private fun ProvidersView(w: LuxoWork) {
     }
     val r = result ?: return Loading()
     if (r.isEmpty()) {
-        Text("لا تتوفر بيانات عن عرضه رسمياً في السعودية حالياً.", color = Color.White.copy(alpha = 0.75f))
+        Text("لا تتوفر بيانات عن عرضه رسمياً في السعودية حالياً.", color = observatory.ink(Color.White).copy(alpha = 0.75f))
         return
     }
     r.forEach { (label, providers) ->
-        Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
         providers.forEach { (name, logo) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha = 0.08f))) {
+                Box(Modifier.size(36.dp).clip(observatory.shape(9.dp)).background(observatory.ink(Color.White).copy(alpha = 0.08f))) {
                     logo?.let { AsyncImage(it, null, modifier = Modifier.size(36.dp)) }
                 }
-                Text(name, color = Color.White, fontSize = 15.sp)
+                Text(name, color = observatory.ink(Color.White), fontSize = 15.sp)
             }
         }
     }
-    Text("المصدر: TMDB و JustWatch · المنطقة: السعودية", color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
+    Text("المصدر: TMDB و JustWatch · المنطقة: السعودية", color = observatory.ink(Color.White).copy(alpha = 0.4f), fontSize = 11.sp)
 }
 
 // ---------------------------------------------------------------- 👪 parents' guide
 
 @Composable
 private fun ParentsView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tv = w.mediaType == "tv" || w.metaType == "series"
     var rating by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(w.tmdbId) {
@@ -303,7 +311,7 @@ private fun ParentsView(w: LuxoWork) {
             r?.a("release_dates")?.mapNotNull { it.s("certification") }?.firstOrNull()
         }
     }
-    rating?.let { Text("التصنيف العمري: $it", color = Color.White, fontWeight = FontWeight.Bold) }
+    rating?.let { Text("التصنيف العمري: $it", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold) }
     AskView(
         w, "parents",
         "قدّم دليلاً مختصراً للأهل عن محتوى ${workLine(w)}. لكل بند اذكر المستوى (لا يوجد، خفيف، متوسط، شديد) مع سطر توضيح بلا حرق: " +
@@ -323,9 +331,10 @@ object LuxoNotes {
 
 @Composable
 private fun NotesView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var text by remember { mutableStateOf(LuxoNotes.get(w.metaId)) }
     var saved by remember { mutableStateOf(false) }
-    Text("ملاحظات خاصة بهذا العمل، تُحفظ على هذا الجهاز ولا يراها غيرك.", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+    Text("ملاحظات خاصة بهذا العمل، تُحفظ على هذا الجهاز ولا يراها غيرك.", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
     OutlinedTextField(
         value = text,
         onValueChange = { text = it; saved = false },
@@ -355,18 +364,19 @@ object LuxoOutside {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OutsideView(w: LuxoWork) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var place by remember { mutableStateOf(LuxoOutside.place(w.metaId)) }
     val isMovie = !(w.mediaType == "tv" || w.metaType == "series")
     Text(
         if (isMovie) "يُسجَّل الفيلم كمُشاهَد في سجلك وفي «ذوقي»، مع مكان المشاهدة."
         else "يُسجَّل المسلسل في سجلك مع مكان المشاهدة. ولتعليم حلقات بعينها يُضغط مطولاً على الحلقة أو الموسم.",
-        color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp,
+        color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 13.sp,
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("🎬 في السينما", "📱 منصة أخرى", "📺 على التلفزيون", "✈️ في رحلة").forEach { p ->
             Box(
                 Modifier.clip(RoundedCornerShape(50))
-                    .background(if (place == p) Color(0xFFA78BFA) else Color.White.copy(alpha = 0.08f))
+                    .background(if (place == p) Color(0xFFA78BFA) else observatory.ink(Color.White).copy(alpha = 0.08f))
                     .clickable {
                         place = p
                         LuxoOutside.set(w.metaId, p, w.title)
@@ -378,7 +388,7 @@ private fun OutsideView(w: LuxoWork) {
                         }
                     }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
-            ) { Text(p, color = Color.White, fontSize = 14.sp) }
+            ) { Text(p, color = observatory.ink(Color.White), fontSize = 14.sp) }
         }
     }
     place?.let { Text("سُجّل: $it ✓", color = Color(0xFF8FD19E), fontSize = 13.sp) }

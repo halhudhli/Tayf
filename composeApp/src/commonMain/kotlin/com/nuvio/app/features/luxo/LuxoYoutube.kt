@@ -28,6 +28,8 @@ import androidx.compose.ui.window.DialogProperties
 /** Opens the official YouTube app (used on TV). Returns false when it is not installed. */
 expect fun luxoOpenYoutubeApp(): Boolean
 
+expect fun luxoOpenYoutubeAdFree(): Boolean
+
 /** The official YouTube site inside the app. [goBack] is set to a function that steps back in its history (false when nothing is left). */
 @Composable
 expect fun LuxoYoutubeWeb(modifier: Modifier, onBackHandler: ((() -> Boolean)) -> Unit)
@@ -35,27 +37,33 @@ expect fun LuxoYoutubeWeb(modifier: Modifier, onBackHandler: ((() -> Boolean)) -
 /** «يوتيوب»: the official site inside Tayf on tablets; the official app on TV. No key is needed. */
 @Composable
 fun LuxoYoutubeDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tv = luxoIsTv()
+    val missingAppMessage = lx("لا يوجد تطبيق متوافق مثبت", "No compatible app is installed")
     var appMissing by remember { mutableStateOf(false) }
     if (tv) {
         LaunchedEffect(Unit) {
-            if (luxoOpenYoutubeApp()) onDismiss() else appMissing = true
+            if ((LuxoFeaturesRepository.current().youtubeAdFreeApp && luxoOpenYoutubeAdFree()) || luxoOpenYoutubeApp()) onDismiss() else appMissing = true
         }
         if (!appMissing) return
     }
     var webBack by remember { mutableStateOf<(() -> Boolean)?>(null) }
     Dialog(
         onDismissRequest = { if (webBack?.invoke() != true) onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = luxoFullScreenDialogProperties(),
     ) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF0F0F0F))) {
+        Column(Modifier.fillMaxSize().background(observatory.surface(Color(0xFF0F0F0F)))) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (rememberLuxoFeatures().youtubeAdFreeApp) androidx.compose.material3.TextButton(onClick = {
+                    if (luxoOpenYoutubeAdFree()) onDismiss()
+                    else com.nuvio.app.core.ui.NuvioToastController.show(missingAppMessage)
+                }) { Text(lx("تطبيق خارجي", "External app")) }
                 Text(
                     lx("يوتيوب", "YouTube"),
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),

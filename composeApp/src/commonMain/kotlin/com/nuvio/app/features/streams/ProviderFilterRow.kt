@@ -249,6 +249,7 @@ private fun FilterChip(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -281,9 +282,9 @@ private fun FilterChip(
                 scaleY = scale
             }
             .height(36.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(observatory.shape(16.dp))
             .ambientLiquidGlass(
-                shape = RoundedCornerShape(16.dp),
+                shape = observatory.shape(16.dp),
                 tint = containerColor,
                 fallback = containerColor,
                 blurRadius = 14.dp,

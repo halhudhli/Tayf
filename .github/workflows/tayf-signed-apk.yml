@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - androidApp/**
+      - playerApp/**
+      - settings.gradle.kts
       - composeApp/**
       - .github/actions/android-signing/**
       - .github/workflows/tayf-signed-apk.yml
@@ -36,6 +38,17 @@ jobs:
         uses: ./.github/actions/android-signing
         with:
           signing-bundle: ${{ secrets.TAYF_SIGNING_BUNDLE }}
+      - name: Align review version with the latest published base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release_tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq '.tagName')"
+          [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo 'Latest release must have a numeric vMAJOR.MINOR.PATCH tag.'
+            exit 1
+          }
+          echo "TAYF_REVIEW_VERSION_NAME=${release_tag#v}+observatory.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
       - name: Build signed Android APK
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -56,16 +69,51 @@ jobs:
           ./gradlew :androidApp:assembleFullDebug \
             -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore \
             -Pluxo.abi=arm64-v8a -Pluxo.fastDebug=true \
+            -Ptaif.versionName="$TAYF_REVIEW_VERSION_NAME" \
             -Dorg.gradle.configuration-cache=false \
             -Dorg.gradle.jvmargs="-Xmx5g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process \
             --max-workers=2 --no-daemon --stacktrace
+      - name: Build independent player without app API credentials
+        env:
+          TAIF_UPDATE_TOKEN: ''
+        run: |
+          set -euo pipefail
+          build_flags=(
+            -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore
+            -Pluxo.abi=arm64-v8a -Pluxo.fastDebug=true
+            "-Ptaif.versionName=$TAYF_REVIEW_VERSION_NAME"
+            -Dorg.gradle.configuration-cache=false
+            "-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8"
+            -Pkotlin.compiler.execution.strategy=in-process
+            --max-workers=2 --no-daemon --stacktrace
+          )
+          # Force regeneration: the earlier app build's embedded read token must not reach this APK.
+          ./gradlew :composeApp:generateRuntimeConfigs --rerun-tasks "${build_flags[@]}"
+          ./gradlew :playerApp:assembleDebug "${build_flags[@]}"
+          cp playerApp/build/outputs/apk/debug/playerApp-debug.apk playerApp/build/outputs/apk/debug/Tayf-Player-arm64-v8a.apk
+      - name: Ensure standalone player contains no private updater credential
+        env:
+          PROBE_UPDATE_TOKEN: ${{ secrets.TAYF_UPDATE_TOKEN }}
+        run: |
+          python - <<'PYPLAYER'
+          import os, zipfile
+          from pathlib import Path
+          config = Path('composeApp/build/generated/runtimeConfig/com/nuvio/app/features/updater/TayfUpdateConfig.kt')
+          # Check generated configs by filename rather than assuming a Gradle implementation path.
+          files = list(Path('composeApp/build').rglob('TayfUpdateConfig.kt'))
+          assert files and all('const val TOKEN = ""' in f.read_text() for f in files), 'Standalone update config must be empty'
+          token = os.environ.get('PROBE_UPDATE_TOKEN', '').encode()
+          with zipfile.ZipFile('playerApp/build/outputs/apk/debug/Tayf-Player-arm64-v8a.apk') as apk:
+              assert not token or not any(token in apk.read(n) for n in apk.namelist() if n.endswith('.dex')), 'Unexpected credential in player APK'
+          print('Standalone player credential isolation verified; no token was printed.')
+          PYPLAYER
       - name: Verify APK signer matches the permanent certificate
         run: |
           set -euo pipefail
           tools_dir="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           found=0
-          for apk in androidApp/build/outputs/apk/full/debug/*.apk; do
+          for apk in androidApp/build/outputs/apk/full/debug/*.apk playerApp/build/outputs/apk/debug/Tayf-Player-arm64-v8a.apk; do
             [ -f "$apk" ] || continue
             found=1
             java --class-path "${tools_dir}/lib/apksigner.jar" \
@@ -81,7 +129,7 @@ jobs:
           import os
           from pathlib import Path
           notes = (
-              'نسخة طيف للمراجعة، بُنيت ووُقّعت وفُحصت شهادتها على GitHub Actions.\n\n'
+              'نسخة طيف مع إضافات موج وبطاقات الإعدادات، وAPK مستقل لمشغّل طيف. بُني الملفان وفُحص توقيعهما الدائم على GitHub Actions.\n\n'
               f"التزام المصدر: {os.environ['SOURCE_COMMIT']}\n\n"
               f"البناء: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}\n\n"
               'هذه مسودة في المستودع الخاص؛ لا تظهر كتحديث داخل التطبيق. '
@@ -105,7 +153,7 @@ jobs:
             exit 0
           fi
           shopt -s nullglob
-          apks=(androidApp/build/outputs/apk/full/debug/*.apk)
+          apks=(androidApp/build/outputs/apk/full/debug/*.apk playerApp/build/outputs/apk/debug/Tayf-Player-arm64-v8a.apk)
           [[ ${#apks[@]} -gt 0 ]] || { echo 'No verified APK found.'; exit 1; }
           gh release create "$review_tag" "${apks[@]}" \
             --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" \

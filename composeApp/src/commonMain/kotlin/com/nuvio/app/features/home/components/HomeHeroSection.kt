@@ -781,12 +781,46 @@ internal fun HomeHeroReservedSpace(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun HeroContentBlock(
     item: MetaPreview,
     layout: HomeHeroLayout,
     onItemClick: ((MetaPreview) -> Unit)?,
 ) {
+    if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+        val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.35f
+        var logoError by remember(item.type, item.id, item.logo) { mutableStateOf(false) }
+        val state = remember(item.type, item.id) { mutableStateOf(MetaDetailsRepository.peek(item.type, item.id)) }
+        LaunchedEffect(item.type, item.id) { if (state.value == null) state.value = runCatching { MetaDetailsRepository.fetch(item.type, item.id) }.getOrNull() }
+        val details = state.value
+        Column(Modifier.fillMaxWidth().clickable(enabled = onItemClick != null) { onItemClick?.invoke(item) }, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(com.nuvio.app.features.luxo.lx("تحت الضوء / طيف", "IN THE SPOTLIGHT / TAYF"),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+            if (item.logo?.isNotBlank() == true && !logoError) AsyncImage(item.logo, item.name,
+                Modifier.fillMaxWidth(.80f).height(if (layout.isTablet) 80.dp else 60.dp), alignment = Alignment.CenterStart,
+                contentScale = ContentScale.Fit, onError = { logoError = true })
+            else Text(item.name, style = if (largeText) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Black,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                (item.imdbRating ?: details?.imdbRating)?.takeIf { it.toDoubleOrNull()?.let { n -> n > 0 } == true }?.let { HeroMetaText("★ $it") }
+                (item.releaseInfo ?: details?.releaseInfo)?.takeIf { it.isNotBlank() }?.let { HeroMetaText(formatReleaseDateForDisplay(it)) }
+                (item.genres.firstOrNull() ?: details?.genres?.firstOrNull())?.let { HeroMetaText(it) }
+            }
+            if (!largeText) (item.description ?: details?.description)?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            androidx.compose.material3.TextButton(onClick = { onItemClick?.invoke(item) }, enabled = onItemClick != null,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 8.dp)) {
+                Text(com.nuvio.app.features.luxo.lx("اكتشف الحكاية  ←", "Explore the story  →"),
+                    color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold)
+            }
+        }
+        return
+    }
+
     var logoLoadError by remember(item.type, item.id, item.logo) {
         mutableStateOf(false)
     }

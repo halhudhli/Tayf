@@ -84,7 +84,7 @@ fun luxoAccentColors(): List<Color> {
 fun Modifier.luxoGlass(shape: Shape, glowScale: Float = 1f): Modifier {
     if (LocalTayfInterface.current) {
         val colors = MaterialTheme.nuvio.colors
-        return clip(shape).background(colors.surface).border(1.dp, colors.borderSubtle, shape)
+        return tayfPrism(shape)
     }
     val glow = glowScale * luxoGlowAmount()
     val tokens = MaterialTheme.nuvio

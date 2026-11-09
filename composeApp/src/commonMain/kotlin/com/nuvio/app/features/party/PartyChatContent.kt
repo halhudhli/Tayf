@@ -220,6 +220,7 @@ private fun MessageRow(
     bubbleWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val message = row.message
     val member = members.firstOrNull { it.id == message.memberId }
@@ -269,7 +270,7 @@ private fun MessageRow(
                 text = stringResource(Res.string.party_chat_not_sent),
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(observatory.shape(6.dp))
                     .clickable { PartyChat.retry(message.key) }
                     .padding(horizontal = 4.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelSmall,
@@ -483,12 +484,13 @@ internal fun PartyTabs(
     onSelect: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .height(40.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(observatory.shape(12.dp))
             .background(tokens.colors.surfaceCard)
             .padding(3.dp),
     ) {
@@ -502,7 +504,7 @@ internal fun PartyTabs(
                 .offset { IntOffset(offset.roundToPx(), 0) }
                 .width(segment)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(9.dp))
+                .clip(observatory.shape(9.dp))
                 .background(tokens.colors.textPrimary.copy(alpha = 0.12f)),
         )
         Row(modifier = Modifier.fillMaxSize()) {
@@ -529,13 +531,14 @@ private fun RowScope.PartyTab(
     badge: Int,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val color by animateColorAsState(if (selected) tokens.colors.textPrimary else tokens.colors.textSecondary)
     Row(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(9.dp))
+            .clip(observatory.shape(9.dp))
             .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

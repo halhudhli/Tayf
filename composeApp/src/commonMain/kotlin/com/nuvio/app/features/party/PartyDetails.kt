@@ -338,11 +338,12 @@ private fun MemberRow(
 
 @Composable
 private fun OpenSeatRow(onInvite: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(observatory.shape(12.dp))
             .clickable(onClick = onInvite)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

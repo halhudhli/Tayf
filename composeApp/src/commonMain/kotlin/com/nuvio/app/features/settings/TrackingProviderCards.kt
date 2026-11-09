@@ -392,6 +392,7 @@ internal fun TrackingProviderCard(
     onInfoRequested: (() -> Unit)? = null,
     onDisconnect: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val uriHandler = LocalUriHandler.current
     val actionScope = rememberCoroutineScope()
@@ -426,7 +427,7 @@ internal fun TrackingProviderCard(
             .background(brand.cardBrush(), tokens.shapes.card)
             .border(
                 width = tokens.borders.hairline,
-                color = Color.White.copy(alpha = 0.2f),
+                color = observatory.ink(Color.White).copy(alpha = 0.2f),
                 shape = tokens.shapes.card,
             ),
     ) {
@@ -468,18 +469,18 @@ internal fun TrackingProviderCard(
                     Text(
                         text = headerError ?: connectionLabel,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (headerError != null) TrackingErrorColor else Color.White.copy(alpha = 0.82f),
+                        color = if (headerError != null) TrackingErrorColor else observatory.ink(Color.White).copy(alpha = 0.82f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (isLoading || isSyncing) {
-                    NuvioLoadingIndicator(color = Color.White, modifier = Modifier.size(18.dp))
+                    NuvioLoadingIndicator(color = observatory.ink(Color.White), modifier = Modifier.size(18.dp))
                 }
                 Icon(
                     imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.84f),
+                    tint = observatory.ink(Color.White).copy(alpha = 0.84f),
                     modifier = Modifier.size(24.dp).rotate(chevronRotation),
                 )
             }
@@ -504,7 +505,7 @@ internal fun TrackingProviderCard(
                             Text(
                                 text = connectedDescription,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.76f),
+                                color = observatory.ink(Color.White).copy(alpha = 0.76f),
                             )
                             if (syncLabel != null && onSyncRequested != null) {
                                 TrackingBrandPrimaryButton(
@@ -521,16 +522,16 @@ internal fun TrackingProviderCard(
                             Text(
                                 text = finishSignInLabel,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = Color.White,
+                                color = observatory.ink(Color.White),
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
                                 text = approvalDescription,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.78f),
+                                color = observatory.ink(Color.White).copy(alpha = 0.78f),
                             )
                             authorizationCode?.let { code ->
-                                Text(code, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                                Text(code, style = MaterialTheme.typography.headlineSmall, color = observatory.ink(Color.White))
                             }
                             TrackingBrandPrimaryButton(
                                 label = openLoginLabel,
@@ -544,10 +545,10 @@ internal fun TrackingProviderCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.44f)),
+                                border = BorderStroke(1.dp, observatory.ink(Color.White).copy(alpha = 0.44f)),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = Color.White,
-                                    disabledContentColor = Color.White.copy(alpha = 0.45f),
+                                    contentColor = observatory.ink(Color.White),
+                                    disabledContentColor = observatory.ink(Color.White).copy(alpha = 0.45f),
                                 ),
                             ) {
                                 Text(stringResource(Res.string.action_cancel))
@@ -558,7 +559,7 @@ internal fun TrackingProviderCard(
                             Text(
                                 text = signInDescription,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.82f),
+                                color = observatory.ink(Color.White).copy(alpha = 0.82f),
                             )
                             TrackingBrandPrimaryButton(
                                 label = connectLabel,
@@ -572,7 +573,7 @@ internal fun TrackingProviderCard(
                                     enabled = credentialsConfigured && !isLoading,
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = Color.White,
+                                        contentColor = observatory.ink(Color.White),
                                     ),
                                 ) {
                                     Text(
@@ -619,7 +620,7 @@ internal fun TrackingProviderCard(
                                     onClick = { openUrl(websiteUrl) },
                                     modifier = if (footerActionCount > 1) Modifier.weight(0.95f) else Modifier,
                                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
-                                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                                    colors = ButtonDefaults.textButtonColors(contentColor = observatory.ink(Color.White)),
                                 ) {
                                     Text(
                                         text = websiteLabel.orEmpty(),
@@ -636,8 +637,8 @@ internal fun TrackingProviderCard(
                                     enabled = !isLoading && !isSyncing,
                                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
                                     colors = ButtonDefaults.textButtonColors(
-                                        contentColor = Color.White.copy(alpha = 0.84f),
-                                        disabledContentColor = Color.White.copy(alpha = 0.38f),
+                                        contentColor = observatory.ink(Color.White).copy(alpha = 0.84f),
+                                        disabledContentColor = observatory.ink(Color.White).copy(alpha = 0.38f),
                                     ),
                                 ) {
                                     Text(
@@ -653,7 +654,7 @@ internal fun TrackingProviderCard(
                                     onClick = { onInfoRequested?.invoke() },
                                     modifier = if (footerActionCount > 1) Modifier.weight(1.55f) else Modifier,
                                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
-                                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                                    colors = ButtonDefaults.textButtonColors(contentColor = observatory.ink(Color.White)),
                                 ) {
                                     Text(
                                         text = infoLabel.orEmpty(),
@@ -690,6 +691,7 @@ private fun TrackingBrandPrimaryButton(
     onClick: () -> Unit,
     showSyncIcon: Boolean = false,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -697,15 +699,15 @@ private fun TrackingBrandPrimaryButton(
             .fillMaxWidth()
             .heightIn(min = 48.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.White,
-            contentColor = Color(0xFF171717),
-            disabledContainerColor = Color.White.copy(alpha = 0.34f),
-            disabledContentColor = Color.White.copy(alpha = 0.7f),
+            containerColor = observatory.ink(Color.White),
+            contentColor = observatory.surface(Color(0xFF171717)),
+            disabledContainerColor = observatory.ink(Color.White).copy(alpha = 0.34f),
+            disabledContentColor = observatory.ink(Color.White).copy(alpha = 0.7f),
         ),
     ) {
         when {
             loading -> NuvioLoadingIndicator(
-                color = Color(0xFF171717),
+                color = observatory.surface(Color(0xFF171717)),
                 modifier = Modifier.size(18.dp),
             )
             showSyncIcon -> Icon(
@@ -726,16 +728,17 @@ private fun TrackingBrandMessage(
     text: String,
     isError: Boolean,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = if (isError) TrackingErrorColor.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.1f),
+        color = if (isError) TrackingErrorColor.copy(alpha = 0.14f) else observatory.ink(Color.White).copy(alpha = 0.1f),
         shape = RoundedCornerShape(NuvioTokens.Radius.md),
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             style = MaterialTheme.typography.bodySmall,
-            color = if (isError) TrackingErrorColor else Color.White.copy(alpha = 0.82f),
+            color = if (isError) TrackingErrorColor else observatory.ink(Color.White).copy(alpha = 0.82f),
         )
     }
 }
@@ -842,6 +845,7 @@ private fun TrackingBrandWordmark(
     brand: TrackingBrand,
     contentDescription: String,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val painter: Painter = when (brand) {
         TrackingBrand.TRAKT -> traktBrandPainter(TraktBrandAsset.Wordmark)
         TrackingBrand.SIMKL -> simklBrandPainter(SimklBrandAsset.Wordmark)
@@ -855,7 +859,7 @@ private fun TrackingBrandWordmark(
     if (brand == TrackingBrand.MDBLIST || brand == TrackingBrand.ANILIST || brand == TrackingBrand.WETRAKR) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(painter, contentDescription = null, modifier = Modifier.size(32.dp))
-            Text(contentDescription, style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold)
+            Text(contentDescription, style = MaterialTheme.typography.titleLarge, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
         }
         return
     }

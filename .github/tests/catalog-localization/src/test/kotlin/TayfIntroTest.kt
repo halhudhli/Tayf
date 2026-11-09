@@ -7,10 +7,10 @@ import kotlin.test.*
 class TayfIntroTest {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    @Test fun `existing saved settings keep their values and default to the approved cosmic scene`() {
+    @Test fun `existing saved settings keep their values and use the requested portal by default`() {
         val saved = """{"style":"MAWJ","accentColor":11259375,"tapToSkip":false,"durationMs":5000,"unknownOldOption":true}"""
         val settings = json.decodeFromString<SplashSettings>(saved)
-        assertEquals(TayfIntroVariant.COSMIC, settings.tayfIntro)
+        assertEquals(TayfIntroVariant.PORTAL, settings.tayfIntro)
         assertEquals(11259375, settings.accentColor)
         assertFalse(settings.tapToSkip)
         assertTrue(settings.showTagline)
@@ -35,7 +35,7 @@ class TayfIntroTest {
             seen += selected
             previous = selected
         }
-        assertEquals(setOf(TayfIntroVariant.PRISM, TayfIntroVariant.ORBIT, TayfIntroVariant.HORIZON, TayfIntroVariant.CONSTELLATION, TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO), seen)
+        assertEquals(setOf(TayfIntroVariant.PORTAL, TayfIntroVariant.PRISM, TayfIntroVariant.ORBIT, TayfIntroVariant.HORIZON, TayfIntroVariant.CONSTELLATION, TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO), seen)
     }
 
     @Test fun `a fixed selection stays fixed even if it was shown previously`() {
@@ -84,7 +84,7 @@ class TayfIntroTest {
     }
 
     @Test fun `clean original and all previous intro choices remain selectable after migration`() {
-        val choices = setOf(TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO, TayfIntroVariant.PRISM,
+        val choices = setOf(TayfIntroVariant.PORTAL, TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO, TayfIntroVariant.PRISM,
             TayfIntroVariant.ORBIT, TayfIntroVariant.HORIZON, TayfIntroVariant.CONSTELLATION, TayfIntroVariant.RANDOM)
         assertEquals(choices, tayfIntroOptions.toSet())
         val changed = SplashSettings().withApprovedStudioIntro(false).copy(tayfIntro = TayfIntroVariant.STUDIO)

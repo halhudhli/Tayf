@@ -106,11 +106,14 @@ fun NuvioModalBottomSheet(
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             sheetState = sheetState,
-            modifier = modifier,
+            modifier = modifier.border(1.dp, MaterialTheme.nuvio.colors.accent.copy(alpha = .24f), MaterialTheme.nuvio.shapes.sheet),
             shape = MaterialTheme.nuvio.shapes.sheet,
             containerColor = containerColor,
             contentColor = contentColor,
-            dragHandle = if (showDragHandle) ({ androidx.compose.material3.BottomSheetDefaults.DragHandle() }) else null,
+            dragHandle = if (showDragHandle) ({
+                Box(Modifier.padding(vertical = 14.dp).size(width = 44.dp, height = 4.dp)
+                    .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(MaterialTheme.nuvio.colors.accent, MaterialTheme.colorScheme.secondary)), RoundedCornerShape(4.dp)))
+            }) else null,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().then(if (fullHeight) Modifier.fillMaxSize() else Modifier),

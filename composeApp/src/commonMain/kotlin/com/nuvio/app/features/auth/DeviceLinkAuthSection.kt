@@ -50,6 +50,7 @@ internal fun DeviceLinkAuthSection(
     onStart: () -> Unit,
     onCancel: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val uriHandler = LocalUriHandler.current
     var openFailed by remember(state) { mutableStateOf(false) }
 
@@ -80,9 +81,9 @@ internal fun DeviceLinkAuthSection(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(observatory.shape(16.dp))
                         .background(AuthFieldBackground)
-                        .border(1.dp, AuthFieldBorder, RoundedCornerShape(16.dp))
+                        .border(1.dp, AuthFieldBorder, observatory.shape(16.dp))
                         .padding(horizontal = 18.dp, vertical = 18.dp),
                     contentAlignment = Alignment.Center,
                 ) {

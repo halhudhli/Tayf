@@ -99,17 +99,18 @@ fun LiveTvEpgProgressBar(
     progressColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = modifier
             .height(3.dp)
-            .clip(RoundedCornerShape(99.dp))
+            .clip(observatory.shape(99.dp))
             .background(trackColor),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .clip(RoundedCornerShape(99.dp))
+                .clip(observatory.shape(99.dp))
                 .background(progressColor),
         )
     }
@@ -122,6 +123,7 @@ internal fun LiveTvEpgNowNext(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val current = programs.currentProgram(nowMillis)
     val next = programs.nextProgram(nowMillis)
@@ -130,7 +132,7 @@ internal fun LiveTvEpgNowNext(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(observatory.shape(8.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -184,6 +186,7 @@ fun LiveTvEpgGuideSheet(
     onPlayClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
@@ -206,7 +209,7 @@ fun LiveTvEpgGuideSheet(
             Box(
                 modifier = Modifier
                     .size(52.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(observatory.shape(14.dp))
                     .background(tokens.colors.surfaceCard),
                 contentAlignment = Alignment.Center,
             ) {
@@ -311,6 +314,7 @@ private fun LiveTvEpgProgramRow(
     program: LiveTvEpgProgram,
     nowMillis: Long,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val isLive = program.isAiringAt(nowMillis)
     var expanded by rememberSaveable(program.startMillis, program.title) { mutableStateOf(false) }
@@ -343,7 +347,7 @@ private fun LiveTvEpgProgramRow(
                 if (isLive) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(99.dp))
+                            .clip(observatory.shape(99.dp))
                             .background(tokens.colors.accent.copy(alpha = 0.18f))
                             .padding(horizontal = 8.dp, vertical = 2.dp),
                     ) {

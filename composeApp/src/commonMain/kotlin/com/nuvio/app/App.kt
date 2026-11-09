@@ -66,9 +66,11 @@ fun App(
             nativeProfileSwitcherController = nativeProfileSwitcherController,
             appGateController = appGateController,
         )
-        com.nuvio.app.features.luxo.LuxoAppLockOverlay()
-        com.nuvio.app.features.luxo.LuxoCrashReportDialog()
-        com.nuvio.app.features.luxo.LuxoOverlayHost()
+        com.nuvio.app.core.ui.TayfInterface {
+            com.nuvio.app.features.luxo.LuxoAppLockOverlay()
+            com.nuvio.app.features.luxo.LuxoCrashReportDialog()
+            com.nuvio.app.features.luxo.LuxoOverlayHost()
+        }
       }
     }
 }

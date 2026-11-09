@@ -128,15 +128,16 @@ private fun rememberWatchedItems(): List<WatchedItem> {
 
 @Composable
 private fun JournalCard(title: String, subtitle: String, emoji: String, isTablet: Boolean, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val accents = luxoAccentColors()
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = if (isTablet) 0.dp else 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(observatory.shape(22.dp))
             .background(Brush.horizontalGradient(listOf(accents.first().copy(alpha = 0.18f), tokens.colors.surface)))
-            .border(1.dp, accents.first().copy(alpha = 0.2f), RoundedCornerShape(22.dp))
+            .border(1.dp, accents.first().copy(alpha = 0.2f), observatory.shape(22.dp))
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -172,6 +173,7 @@ private data class DiaryEntry(val day: Long, val key: String, val sample: Watche
 
 @Composable
 private fun LuxoDiaryDialog(items: List<WatchedItem>, onDismiss: () -> Unit, onPosterClick: (MetaPreview) -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     val accents = luxoAccentColors()
     val userData by LuxoUserData.state.collectAsStateWithLifecycle()
@@ -183,7 +185,7 @@ private fun LuxoDiaryDialog(items: List<WatchedItem>, onDismiss: () -> Unit, onP
             .sortedByDescending { it.sample.markedAtEpochMs }
     }
     val months = entries.groupBy { civilOf(it.day).let { c -> c.year * 100 + c.month } }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = com.nuvio.app.features.luxo.luxoFullScreenDialogProperties()) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -231,7 +233,7 @@ private fun LuxoDiaryDialog(items: List<WatchedItem>, onDismiss: () -> Unit, onP
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(observatory.shape(16.dp))
                                 .clickable { onPosterClick(MetaPreview(id = item.id, type = item.type, name = item.name, poster = item.poster)) }
                                 .padding(vertical = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -245,7 +247,7 @@ private fun LuxoDiaryDialog(items: List<WatchedItem>, onDismiss: () -> Unit, onP
                                 model = item.poster,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.width(46.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.05f)),
+                                modifier = Modifier.width(46.dp).aspectRatio(2f / 3f).clip(observatory.shape(8.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)),
                             )
                             Column(Modifier.weight(1f)) {
                                 Text(item.name, fontWeight = FontWeight.SemiBold, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -308,6 +310,7 @@ internal fun rememberChallengeProgress(): Pair<Int, Int> {
 
 @Composable
 internal fun LuxoChallengeCard(isTablet: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().challenge) return
     val tokens = MaterialTheme.nuvio
     val accents = luxoAccentColors()
@@ -319,9 +322,9 @@ internal fun LuxoChallengeCard(isTablet: Boolean) {
         Modifier
             .fillMaxWidth()
             .padding(horizontal = if (isTablet) 0.dp else 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(observatory.shape(22.dp))
             .background(tokens.colors.surface)
-            .border(1.dp, accents.first().copy(alpha = 0.2f), RoundedCornerShape(22.dp))
+            .border(1.dp, accents.first().copy(alpha = 0.2f), observatory.shape(22.dp))
             .clickable { editing = true }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -332,7 +335,7 @@ internal fun LuxoChallengeCard(isTablet: Boolean) {
             Canvas(Modifier.size(72.dp)) {
                 val stroke = 7.dp.toPx()
                 val arc = Size(size.width - stroke, size.height - stroke)
-                drawArc(Color.White.copy(alpha = 0.1f), -90f, 360f, false, Offset(stroke / 2, stroke / 2), arc, style = Stroke(stroke))
+                drawArc(observatory.ink(Color.White).copy(alpha = 0.1f), -90f, 360f, false, Offset(stroke / 2, stroke / 2), arc, style = Stroke(stroke))
                 drawArc(Brush.sweepGradient(accents + accents.first()), -90f, 360f * fraction, false, Offset(stroke / 2, stroke / 2), arc, style = Stroke(stroke, cap = StrokeCap.Round))
             }
             Text(
@@ -403,6 +406,7 @@ internal fun LuxoWrappedCard(isTablet: Boolean) {
 
 @Composable
 private fun LuxoWrappedDialog(year: Int, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val items = rememberWatchedItems()
     val library by remember {
         LibraryRepository.ensureLoaded()
@@ -428,7 +432,7 @@ private fun LuxoWrappedDialog(year: Int, onDismiss: () -> Unit) {
         userData.ratings.values.filter { it.ratedAtMs == 0L || civilOf(epochDayOf(it.ratedAtMs)).year == year }.maxByOrNull { it.score }
     }
     val hoursYear = movies.size * 2 + episodes.size * 45 / 60
-    val white = Color.White
+    val white = observatory.ink(Color.White)
     val slides = buildList {
         add(WrappedSlide(listOf(Color(0xFF2B1B5C), Color(0xFF7B2E8F))) {
             WrappedBig(lx("السنة في", "Your year in"), "طيف", LuxoDateStyle.digits(year.toString()))
@@ -448,10 +452,10 @@ private fun LuxoWrappedDialog(year: Int, onDismiss: () -> Unit) {
             }
         })
         favorite?.let { fav ->
-            add(WrappedSlide(listOf(Color(0xFF3B2414), Color(0xFFB8860B))) {
+            add(WrappedSlide(listOf(observatory.surface(Color(0xFF3B2414)), Color(0xFFB8860B))) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(lx("الأعلى تقييماً", "Your top rated"), color = white.copy(alpha = 0.8f), fontSize = 20.sp)
-                    AsyncImage(fav.title.poster, null, contentScale = ContentScale.Crop, modifier = Modifier.width(150.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(16.dp)))
+                    AsyncImage(fav.title.poster, null, contentScale = ContentScale.Crop, modifier = Modifier.width(150.dp).aspectRatio(2f / 3f).clip(observatory.shape(16.dp)))
                     Text(fav.title.name, color = white, fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                     Text("★ ${luxoStarsLabel(fav.score)}/5", color = Color(0xFFFFD86B), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
@@ -480,8 +484,8 @@ private fun LuxoWrappedDialog(year: Int, onDismiss: () -> Unit) {
         progress.animateTo(1f, tween(5500, easing = LinearEasing))
         if (index < slides.lastIndex) index += 1
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+    Dialog(onDismissRequest = onDismiss, properties = com.nuvio.app.features.luxo.luxoFullScreenDialogProperties()) {
+        Box(Modifier.fillMaxSize().background(observatory.background(Color.Black)), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
                     .fillMaxHeight()
@@ -544,10 +548,11 @@ private fun LuxoWrappedDialog(year: Int, onDismiss: () -> Unit) {
 
 @Composable
 private fun WrappedBig(top: String, big: String, bottom: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(top, color = Color.White.copy(alpha = 0.8f), fontSize = 22.sp, textAlign = TextAlign.Center)
-        Text(big, color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 76.sp)
-        Text(bottom, color = Color.White.copy(alpha = 0.85f), fontSize = 18.sp, textAlign = TextAlign.Center)
+        Text(top, color = observatory.ink(Color.White).copy(alpha = 0.8f), fontSize = 22.sp, textAlign = TextAlign.Center)
+        Text(big, color = observatory.ink(Color.White), fontSize = 72.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, lineHeight = 76.sp)
+        Text(bottom, color = observatory.ink(Color.White).copy(alpha = 0.85f), fontSize = 18.sp, textAlign = TextAlign.Center)
     }
 }
 

@@ -60,6 +60,7 @@ fun PinEntryDialog(
     onVerified: ((String) -> Unit)? = null,
     onForgotPin: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var isVerifying by remember { mutableStateOf(false) }
@@ -158,7 +159,7 @@ fun PinEntryDialog(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(observatory.shape(8.dp))
                         .clickable(onClick = onForgotPin)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 )

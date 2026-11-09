@@ -237,9 +237,10 @@ internal fun ImdbRatingSourceLabel(
     storeTextStyle: TextStyle,
     storeTextColor: Color,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (AppFeaturePolicy.imdbRatingLogoEnabled) {
         Surface(
-            shape = RoundedCornerShape(4.dp),
+            shape = observatory.shape(4.dp),
             color = ImdbYellow,
         ) {
             Text(
@@ -288,11 +289,12 @@ internal fun DetailHeroMetaBadge(
     text: String,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .border(
                 border = BorderStroke(1.dp, contentColor.copy(alpha = 0.55f)),
-                shape = RoundedCornerShape(6.dp),
+                shape = observatory.shape(6.dp),
             )
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center,

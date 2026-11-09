@@ -191,8 +191,9 @@ internal fun EpisodeNavigatorBar(
     onSubmitNumber: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
-    val fieldShape = RoundedCornerShape(14.dp)
+    val fieldShape = observatory.shape(14.dp)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -277,8 +278,9 @@ internal fun EpisodeNavigatorBar(
 
 @Composable
 private fun EpisodeNavigatorChip(text: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(14.dp)
+    val shape = observatory.shape(14.dp)
     Box(
         modifier = Modifier
             .heightIn(min = 44.dp)
@@ -319,9 +321,10 @@ internal fun EpisodeNavigatorEmptyState(query: String, onClear: () -> Unit, modi
 
 @Composable
 internal fun Modifier.episodeJumpHighlight(active: Boolean): Modifier {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!active) return this
     val accent = MaterialTheme.nuvio.colors.accent
-    return this.border(2.dp, accent, RoundedCornerShape(16.dp))
+    return this.border(2.dp, accent, observatory.shape(16.dp))
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -333,6 +336,7 @@ internal fun EpisodeGoToSheet(
     onPick: (MetaVideo) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val tokens = MaterialTheme.nuvio
@@ -379,7 +383,7 @@ internal fun EpisodeGoToSheet(
                 color = tokens.colors.textPrimary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                val fieldShape = RoundedCornerShape(14.dp)
+                val fieldShape = observatory.shape(14.dp)
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -413,7 +417,7 @@ internal fun EpisodeGoToSheet(
                 Box(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(observatory.shape(14.dp))
                         .background(tokens.colors.accent)
                         .clickable { submit() }
                         .padding(horizontal = 20.dp),
@@ -443,7 +447,7 @@ internal fun EpisodeGoToSheet(
                 numbered.forEach { episode ->
                     val watched = isWatched(episode)
                     val upNext = episode.navigatorKey() == upNextKey
-                    val shape = RoundedCornerShape(12.dp)
+                    val shape = observatory.shape(12.dp)
                     Box(
                         modifier = Modifier
                             .width(52.dp)

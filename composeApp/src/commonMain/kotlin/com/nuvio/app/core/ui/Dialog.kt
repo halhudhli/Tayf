@@ -61,7 +61,9 @@ fun DialogSurface(
             shape = tokens.shapes.dialog,
             color = tokens.colors.surfaceDialog,
             contentColor = tokens.colors.textPrimary,
-            border = BorderStroke(tokens.borders.thin, SurfaceEdge),
+            border = if (LocalTayfInterface.current) BorderStroke(tokens.borders.thin,
+                androidx.compose.ui.graphics.Brush.linearGradient(listOf(tokens.colors.accent.copy(alpha = .40f), tokens.colors.borderSubtle)))
+                else BorderStroke(tokens.borders.thin, SurfaceEdge),
         ) {
             Column(
                 modifier = Modifier.padding(tokens.spacing.dialogPadding),

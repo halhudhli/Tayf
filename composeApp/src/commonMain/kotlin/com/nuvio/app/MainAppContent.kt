@@ -2004,7 +2004,7 @@ internal fun MainAppContent(
             if (settingsRouteBarVisible) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     SettingsRouteNavigationBar(
-                        isTabletLayout = maxWidth >= 840.dp,
+                        isTabletLayout = com.nuvio.app.core.ui.tayfObservatoryLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale).useRail,
                         showLiveTv = showLiveTvInNavigation,
                         backdrop = settingsRouteBarBackdrop,
                         onTabSelected = ::selectTabFromSettingsRoute,
@@ -2043,395 +2043,399 @@ internal fun MainAppContent(
                 )
             }
 
-            selectedPosterActionTarget?.let { posterActionTarget ->
-                key(posterActionTarget) {
-                    val preview = posterActionTarget.preview
-                    val isSaved = LibraryRepository.isSaved(preview.id, preview.type)
-                    val isWatched = WatchingState.isPosterWatched(
-                        watchedKeys = watchedUiState.watchedKeys,
-                        item = preview,
-                        fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
-                    )
-                    val removesFromLibrary = isSaved &&
-                        (posterActionTarget.libraryItem != null || !isRemoteLibrarySource)
-                    NuvioPosterZoomActionOverlay(
-                        imageUrl = selectedPosterAnchor?.imageUrl ?: preview.poster,
-                        title = preview.name,
-                        subtitle = preview.releaseInfo
-                            ?.takeIf { it.isNotBlank() }
-                            ?.let { formatReleaseDateForDisplay(it) }
-                            ?: preview.type.replaceFirstChar { char ->
-                                if (char.isLowerCase()) char.titlecase() else char.toString()
-                            },
-                        isWatched = isWatched,
-                        anchor = selectedPosterAnchor,
-                        actions = listOf(
-                            PosterZoomOverlayAction(
-                                icon = if (isSaved) Icons.Default.DeleteOutline else Icons.Default.Add,
-                                label = if (isSaved) {
-                                    stringResource(Res.string.hero_remove_from_library)
-                                } else {
-                                    stringResource(Res.string.hero_add_to_library)
-                                },
-                                isDestructive = removesFromLibrary,
-                                exitAnimation = if (removesFromLibrary && !isRemoteLibrarySource) {
-                                    PosterZoomOverlayExitAnimation.DISINTEGRATE
-                                } else {
-                                    PosterZoomOverlayExitAnimation.COLLAPSE
-                                },
-                                onSelected = {
-                                    val libraryItem = posterActionTarget.libraryItem
-                                        ?: preview.toLibraryItem(savedAtEpochMs = 0L)
-                                    if (posterActionTarget.libraryItem != null) {
-                                        val animationKey = posterActionTarget.libraryListKey
-                                            ?.let { listKey -> librarySectionItemKey(listKey, libraryItem) }
-                                        if (isRemoteLibrarySource) {
-                                            coroutineScope.launch {
-                                                val listKey = posterActionTarget.libraryListKey
-                                                val removeMembership: suspend (Set<TrackingProviderId>) ->
-                                                    TrackingMembershipApplyResult = { confirmedProviders ->
-                                                    if (listKey.isNullOrBlank()) {
-                                                        val currentMembership = LibraryRepository.getMembershipSnapshot(libraryItem)
-                                                        LibraryRepository.applyMembershipChanges(
-                                                            item = libraryItem,
-                                                            desiredMembership = currentMembership.mapValues { false },
-                                                            confirmedRemovalProviders = confirmedProviders,
-                                                        )
-                                                    } else {
-                                                        LibraryRepository.removeFromList(
-                                                            item = libraryItem,
-                                                            listKey = listKey,
-                                                            confirmedRemovalProviders = confirmedProviders,
-                                                        )
-                                                    }
-                                                }
-                                                val removeMembershipWithAnimation:
-                                                    suspend (Set<TrackingProviderId>) -> TrackingMembershipApplyResult =
-                                                    { confirmedProviders ->
-                                                        val request = if (removesFromLibrary) {
-                                                            animationKey?.let(libraryDisintegrationRequests::arm)
-                                                        } else {
-                                                            null
+            com.nuvio.app.core.ui.TayfInterface(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize()) {
+                    selectedPosterActionTarget?.let { posterActionTarget ->
+                        key(posterActionTarget) {
+                            val preview = posterActionTarget.preview
+                            val isSaved = LibraryRepository.isSaved(preview.id, preview.type)
+                            val isWatched = WatchingState.isPosterWatched(
+                                watchedKeys = watchedUiState.watchedKeys,
+                                item = preview,
+                                fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                            )
+                            val removesFromLibrary = isSaved &&
+                                (posterActionTarget.libraryItem != null || !isRemoteLibrarySource)
+                            NuvioPosterZoomActionOverlay(
+                                imageUrl = selectedPosterAnchor?.imageUrl ?: preview.poster,
+                                title = preview.name,
+                                subtitle = preview.releaseInfo
+                                    ?.takeIf { it.isNotBlank() }
+                                    ?.let { formatReleaseDateForDisplay(it) }
+                                    ?: preview.type.replaceFirstChar { char ->
+                                        if (char.isLowerCase()) char.titlecase() else char.toString()
+                                    },
+                                isWatched = isWatched,
+                                anchor = selectedPosterAnchor,
+                                actions = listOf(
+                                    PosterZoomOverlayAction(
+                                        icon = if (isSaved) Icons.Default.DeleteOutline else Icons.Default.Add,
+                                        label = if (isSaved) {
+                                            stringResource(Res.string.hero_remove_from_library)
+                                        } else {
+                                            stringResource(Res.string.hero_add_to_library)
+                                        },
+                                        isDestructive = removesFromLibrary,
+                                        exitAnimation = if (removesFromLibrary && !isRemoteLibrarySource) {
+                                            PosterZoomOverlayExitAnimation.DISINTEGRATE
+                                        } else {
+                                            PosterZoomOverlayExitAnimation.COLLAPSE
+                                        },
+                                        onSelected = {
+                                            val libraryItem = posterActionTarget.libraryItem
+                                                ?: preview.toLibraryItem(savedAtEpochMs = 0L)
+                                            if (posterActionTarget.libraryItem != null) {
+                                                val animationKey = posterActionTarget.libraryListKey
+                                                    ?.let { listKey -> librarySectionItemKey(listKey, libraryItem) }
+                                                if (isRemoteLibrarySource) {
+                                                    coroutineScope.launch {
+                                                        val listKey = posterActionTarget.libraryListKey
+                                                        val removeMembership: suspend (Set<TrackingProviderId>) ->
+                                                            TrackingMembershipApplyResult = { confirmedProviders ->
+                                                            if (listKey.isNullOrBlank()) {
+                                                                val currentMembership = LibraryRepository.getMembershipSnapshot(libraryItem)
+                                                                LibraryRepository.applyMembershipChanges(
+                                                                    item = libraryItem,
+                                                                    desiredMembership = currentMembership.mapValues { false },
+                                                                    confirmedRemovalProviders = confirmedProviders,
+                                                                )
+                                                            } else {
+                                                                LibraryRepository.removeFromList(
+                                                                    item = libraryItem,
+                                                                    listKey = listKey,
+                                                                    confirmedRemovalProviders = confirmedProviders,
+                                                                )
+                                                            }
                                                         }
-                                                        try {
-                                                            removeMembership(confirmedProviders).also { result ->
-                                                                if (result.requiresRemovalConfirmation && request != null) {
-                                                                    libraryDisintegrationRequests.cancel(request)
+                                                        val removeMembershipWithAnimation:
+                                                            suspend (Set<TrackingProviderId>) -> TrackingMembershipApplyResult =
+                                                            { confirmedProviders ->
+                                                                val request = if (removesFromLibrary) {
+                                                                    animationKey?.let(libraryDisintegrationRequests::arm)
+                                                                } else {
+                                                                    null
+                                                                }
+                                                                try {
+                                                                    removeMembership(confirmedProviders).also { result ->
+                                                                        if (result.requiresRemovalConfirmation && request != null) {
+                                                                            libraryDisintegrationRequests.cancel(request)
+                                                                        }
+                                                                    }
+                                                                } catch (error: Throwable) {
+                                                                    request?.let(libraryDisintegrationRequests::cancel)
+                                                                    throw error
                                                                 }
                                                             }
-                                                        } catch (error: Throwable) {
-                                                            request?.let(libraryDisintegrationRequests::cancel)
-                                                            throw error
-                                                        }
-                                                    }
-                                                executeTrackingMembershipOperation(
-                                                    operation = { removeMembershipWithAnimation(emptySet()) },
-                                                    onSuccess = { result ->
-                                                        if (result.requiresRemovalConfirmation) {
-                                                            pendingTrackingRemoval = PendingTrackingMembershipRemoval(
-                                                                itemTitle = libraryItem.name,
-                                                                confirmations = result.requiredRemovalConfirmations,
-                                                                retry = removeMembershipWithAnimation,
-                                                                onApplied = {},
-                                                                onFailure = { error ->
-                                                                    NuvioToastController.show(
-                                                                        error.message
-                                                                            ?: trackingListsUpdateFailedMessage,
+                                                        executeTrackingMembershipOperation(
+                                                            operation = { removeMembershipWithAnimation(emptySet()) },
+                                                            onSuccess = { result ->
+                                                                if (result.requiresRemovalConfirmation) {
+                                                                    pendingTrackingRemoval = PendingTrackingMembershipRemoval(
+                                                                        itemTitle = libraryItem.name,
+                                                                        confirmations = result.requiredRemovalConfirmations,
+                                                                        retry = removeMembershipWithAnimation,
+                                                                        onApplied = {},
+                                                                        onFailure = { error ->
+                                                                            NuvioToastController.show(
+                                                                                error.message
+                                                                                    ?: trackingListsUpdateFailedMessage,
+                                                                            )
+                                                                        },
                                                                     )
-                                                                },
-                                                            )
-                                                        }
-                                                    },
-                                                    onFailure = { error ->
-                                                        NuvioToastController.show(
-                                                            error.message ?: trackingListsUpdateFailedMessage,
+                                                                }
+                                                            },
+                                                            onFailure = { error ->
+                                                                NuvioToastController.show(
+                                                                    error.message ?: trackingListsUpdateFailedMessage,
+                                                                )
+                                                            },
                                                         )
-                                                    },
-                                                )
-                                            }
-                                        } else {
-                                            if (removesFromLibrary) {
-                                                animationKey?.let(libraryDisintegrationRequests::arm)
-                                            }
-                                            LibraryRepository.remove(libraryItem.id)
-                                        }
-                                    } else {
-                                        if (!isRemoteLibrarySource) {
-                                            LibraryRepository.toggleLocalSaved(libraryItem)
-                                        } else {
-                                            pickerItem = libraryItem
-                                            pickerTitle = preview.name
-                                            pickerTabs = LibraryRepository.libraryListTabs(libraryItem)
-                                            pickerMembership = pickerTabs.associate { it.key to false }
-                                            pickerPending = true
-                                            pickerError = null
-                                            showLibraryListPicker = true
-                                            coroutineScope.launch {
-                                                runCatching {
-                                                    val snapshot = LibraryRepository.getMembershipSnapshot(libraryItem)
-                                                    val tabs = LibraryRepository.libraryListTabs(libraryItem)
-                                                    pickerTabs = tabs
-                                                    pickerMembership = tabs.associate { tab ->
-                                                        tab.key to (snapshot[tab.key] == true)
                                                     }
-                                                }.onFailure { error ->
-                                                    pickerError = error.message ?: getString(Res.string.trakt_lists_load_failed)
+                                                } else {
+                                                    if (removesFromLibrary) {
+                                                        animationKey?.let(libraryDisintegrationRequests::arm)
+                                                    }
+                                                    LibraryRepository.remove(libraryItem.id)
                                                 }
-                                                pickerPending = false
+                                            } else {
+                                                if (!isRemoteLibrarySource) {
+                                                    LibraryRepository.toggleLocalSaved(libraryItem)
+                                                } else {
+                                                    pickerItem = libraryItem
+                                                    pickerTitle = preview.name
+                                                    pickerTabs = LibraryRepository.libraryListTabs(libraryItem)
+                                                    pickerMembership = pickerTabs.associate { it.key to false }
+                                                    pickerPending = true
+                                                    pickerError = null
+                                                    showLibraryListPicker = true
+                                                    coroutineScope.launch {
+                                                        runCatching {
+                                                            val snapshot = LibraryRepository.getMembershipSnapshot(libraryItem)
+                                                            val tabs = LibraryRepository.libraryListTabs(libraryItem)
+                                                            pickerTabs = tabs
+                                                            pickerMembership = tabs.associate { tab ->
+                                                                tab.key to (snapshot[tab.key] == true)
+                                                            }
+                                                        }.onFailure { error ->
+                                                            pickerError = error.message ?: getString(Res.string.trakt_lists_load_failed)
+                                                        }
+                                                        pickerPending = false
+                                                    }
+                                                }
                                             }
-                                        }
-                                    }
-                                },
-                            ),
-                            PosterZoomOverlayAction(
-                                icon = if (isWatched) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline,
-                                label = if (isWatched) {
-                                    stringResource(Res.string.hero_mark_unwatched)
-                                } else {
-                                    stringResource(Res.string.hero_mark_watched)
-                                },
-                                onSelected = {
-                                    coroutineScope.launch {
-                                        WatchingActions.togglePosterWatched(preview)
-                                    }
-                                },
-                            ),
-                        ),
-                        backdrop = posterOverlayBackdrop,
-                        onDismissed = {
-                            selectedPosterActionTarget = null
-                            selectedPosterAnchor = null
-                        },
-                    )
-                }
-            }
-
-            selectedContinueWatchingForActions?.let { item ->
-                selectedContinueWatchingZoomAnchor?.let { anchor ->
-                    key(item.videoId, anchor) {
-                        val showManualPlayOption = StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState) && canSelectContinueWatchingStreams(item)
-                        val showDetailsOption = !item.isCloudLibraryContinueWatchingItem()
-                        NuvioPosterZoomActionOverlay(
-                            imageUrl = cloudLibraryDisplayArtworkUrl(anchor.imageUrl ?: item.poster ?: item.imageUrl),
-                            title = item.title,
-                            subtitle = localizedContinueWatchingSubtitle(item),
-                            blurred = item.shouldBlurContinueWatchingArtwork(
-                                blurUnwatchedEpisodes = continueWatchingPreferencesUiState.blurNextUp,
-                                useEpisodeThumbnails = continueWatchingPreferencesUiState.useEpisodeThumbnails,
-                                artworkUrl = anchor.imageUrl ?: item.poster ?: item.imageUrl,
-                            ),
-                            depthSurface = NuvioCardDepthSurface.ContinueWatching,
-                            anchor = anchor,
-                            actions = buildList {
-                                if (showDetailsOption) {
-                                    add(
-                                        PosterZoomOverlayAction(
-                                            icon = Icons.Default.Info,
-                                            label = stringResource(Res.string.cw_action_go_to_details),
-                                            onSelected = {
-                                                navController.navigate(
-                                                    DetailRoute(
-                                                        type = item.parentMetaType,
-                                                        id = item.parentMetaId,
-                                                        title = item.title,
-                                                    ),
-                                                )
-                                            },
-                                        ),
-                                    )
-                                }
-                                if (showManualPlayOption) {
-                                    add(
-                                        PosterZoomOverlayAction(
-                                            icon = Icons.Default.PlayArrow,
-                                            label = stringResource(Res.string.play_manually),
-                                            onSelected = { onContinueWatchingPlayManually(item) },
-                                        ),
-                                    )
-                                }
-                                if (!item.isNextUp && canPlayContinueWatching(item)) {
-                                    add(
-                                        PosterZoomOverlayAction(
-                                            icon = Icons.Default.Replay,
-                                            label = stringResource(Res.string.cw_action_start_from_beginning),
-                                            onSelected = { onContinueWatchingStartFromBeginning(item) },
-                                        ),
-                                    )
-                                }
-                                add(
-                                    PosterZoomOverlayAction(
-                                        icon = Icons.Default.DeleteOutline,
-                                        label = stringResource(Res.string.cw_action_remove),
-                                        isDestructive = true,
-                                        onSelected = { onContinueWatchingRemove(item) },
+                                        },
                                     ),
-                                )
-                            },
-                            backdrop = posterOverlayBackdrop,
-                            onDismissed = {
-                                selectedContinueWatchingForActions = null
-                                selectedContinueWatchingZoomAnchor = null
-                            },
-                        )
-                    }
-                }
-            }
-
-            NuvioContinueWatchingActionSheet(
-                item = selectedContinueWatchingForActions.takeIf { selectedContinueWatchingZoomAnchor == null },
-                showManualPlayOption = StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState) &&
-                    selectedContinueWatchingForActions?.let(::canSelectContinueWatchingStreams) == true,
-                showDetailsOption = selectedContinueWatchingForActions?.isCloudLibraryContinueWatchingItem() != true,
-                onDismiss = { selectedContinueWatchingForActions = null },
-                onOpenDetails = {
-                    selectedContinueWatchingForActions?.let { item ->
-                        navController.navigate(
-                            DetailRoute(
-                                type = item.parentMetaType,
-                                id = item.parentMetaId,
-                                title = item.title,
-                            ),
-                        )
-                    }
-                },
-                onStartFromBeginning = selectedContinueWatchingForActions
-                    ?.takeIf { !it.isNextUp && canPlayContinueWatching(it) }
-                    ?.let { item -> { onContinueWatchingStartFromBeginning(item) } },
-                onPlayManually = selectedContinueWatchingForActions
-                    ?.let { item -> { onContinueWatchingPlayManually(item) } },
-                onRemove = {
-                    selectedContinueWatchingForActions?.let(onContinueWatchingRemove)
-                },
-            )
-
-            TrackingListPickerDialog(
-                visible = showLibraryListPicker,
-                title = pickerTitle,
-                tabs = pickerTabs,
-                membership = pickerMembership,
-                isPending = pickerPending,
-                errorMessage = pickerError,
-                onToggle = { listKey ->
-                    pickerMembership = toggleTrackingLibraryMembership(
-                        tabs = pickerTabs,
-                        membership = pickerMembership,
-                        key = listKey,
-                    )
-                },
-                onDismiss = {
-                    if (!pickerPending) {
-                        showLibraryListPicker = false
-                        pickerItem = null
-                        pickerError = null
-                    }
-                },
-                onSave = {
-                    val item = pickerItem ?: return@TrackingListPickerDialog
-                    coroutineScope.launch {
-                        pickerPending = true
-                        pickerError = null
-                        val desiredMembership = pickerMembership.toMap()
-                        val applyMembership: suspend (Set<TrackingProviderId>) ->
-                            TrackingMembershipApplyResult = { confirmedProviders ->
-                            LibraryRepository.applyMembershipChanges(
-                                item = item,
-                                desiredMembership = desiredMembership,
-                                confirmedRemovalProviders = confirmedProviders,
+                                    PosterZoomOverlayAction(
+                                        icon = if (isWatched) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline,
+                                        label = if (isWatched) {
+                                            stringResource(Res.string.hero_mark_unwatched)
+                                        } else {
+                                            stringResource(Res.string.hero_mark_watched)
+                                        },
+                                        onSelected = {
+                                            coroutineScope.launch {
+                                                WatchingActions.togglePosterWatched(preview)
+                                            }
+                                        },
+                                    ),
+                                ),
+                                backdrop = posterOverlayBackdrop,
+                                onDismissed = {
+                                    selectedPosterActionTarget = null
+                                    selectedPosterAnchor = null
+                                },
                             )
                         }
-                        val completeMembershipUpdate: suspend (TrackingMembershipApplyResult) -> Unit = { result ->
-                            showTrackingMembershipRewriteFeedback(result)
-                            showLibraryListPicker = false
-                            pickerItem = null
-                            pickerError = null
-                        }
-                        executeTrackingMembershipOperation(
-                            operation = { applyMembership(emptySet()) },
-                            onSuccess = { result ->
-                                if (result.requiresRemovalConfirmation) {
-                                    pendingTrackingRemoval = PendingTrackingMembershipRemoval(
-                                        itemTitle = item.name,
-                                        confirmations = result.requiredRemovalConfirmations,
-                                        retry = applyMembership,
-                                        onApplied = completeMembershipUpdate,
-                                        onFailure = { error ->
-                                            pickerError = error.message ?: trackingListsUpdateFailedMessage
-                                        },
-                                    )
-                                } else {
-                                    completeMembershipUpdate(result)
-                                }
-                            },
-                            onFailure = { error ->
-                                pickerError = error.message ?: trackingListsUpdateFailedMessage
-                            },
-                        )
-                        pickerPending = false
                     }
-                },
-            )
 
-            TrackingMembershipRemovalConfirmationHost(
-                pending = pendingTrackingRemoval,
-                onPendingChange = { pendingTrackingRemoval = it },
-            )
+                    selectedContinueWatchingForActions?.let { item ->
+                        selectedContinueWatchingZoomAnchor?.let { anchor ->
+                            key(item.videoId, anchor) {
+                                val showManualPlayOption = StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState) && canSelectContinueWatchingStreams(item)
+                                val showDetailsOption = !item.isCloudLibraryContinueWatchingItem()
+                                NuvioPosterZoomActionOverlay(
+                                    imageUrl = cloudLibraryDisplayArtworkUrl(anchor.imageUrl ?: item.poster ?: item.imageUrl),
+                                    title = item.title,
+                                    subtitle = localizedContinueWatchingSubtitle(item),
+                                    blurred = item.shouldBlurContinueWatchingArtwork(
+                                        blurUnwatchedEpisodes = continueWatchingPreferencesUiState.blurNextUp,
+                                        useEpisodeThumbnails = continueWatchingPreferencesUiState.useEpisodeThumbnails,
+                                        artworkUrl = anchor.imageUrl ?: item.poster ?: item.imageUrl,
+                                    ),
+                                    depthSurface = NuvioCardDepthSurface.ContinueWatching,
+                                    anchor = anchor,
+                                    actions = buildList {
+                                        if (showDetailsOption) {
+                                            add(
+                                                PosterZoomOverlayAction(
+                                                    icon = Icons.Default.Info,
+                                                    label = stringResource(Res.string.cw_action_go_to_details),
+                                                    onSelected = {
+                                                        navController.navigate(
+                                                            DetailRoute(
+                                                                type = item.parentMetaType,
+                                                                id = item.parentMetaId,
+                                                                title = item.title,
+                                                            ),
+                                                        )
+                                                    },
+                                                ),
+                                            )
+                                        }
+                                        if (showManualPlayOption) {
+                                            add(
+                                                PosterZoomOverlayAction(
+                                                    icon = Icons.Default.PlayArrow,
+                                                    label = stringResource(Res.string.play_manually),
+                                                    onSelected = { onContinueWatchingPlayManually(item) },
+                                                ),
+                                            )
+                                        }
+                                        if (!item.isNextUp && canPlayContinueWatching(item)) {
+                                            add(
+                                                PosterZoomOverlayAction(
+                                                    icon = Icons.Default.Replay,
+                                                    label = stringResource(Res.string.cw_action_start_from_beginning),
+                                                    onSelected = { onContinueWatchingStartFromBeginning(item) },
+                                                ),
+                                            )
+                                        }
+                                        add(
+                                            PosterZoomOverlayAction(
+                                                icon = Icons.Default.DeleteOutline,
+                                                label = stringResource(Res.string.cw_action_remove),
+                                                isDestructive = true,
+                                                onSelected = { onContinueWatchingRemove(item) },
+                                            ),
+                                        )
+                                    },
+                                    backdrop = posterOverlayBackdrop,
+                                    onDismissed = {
+                                        selectedContinueWatchingForActions = null
+                                        selectedContinueWatchingZoomAnchor = null
+                                    },
+                                )
+                            }
+                        }
+                    }
 
-            NuvioStatusModal(
-                title = stringResource(Res.string.app_exit_title),
-                message = stringResource(Res.string.app_exit_message),
-                isVisible = showExitConfirmation,
-                confirmText = stringResource(Res.string.action_yes),
-                dismissText = stringResource(Res.string.action_no),
-                onConfirm = {
-                    showExitConfirmation = false
-                    platformExitApp()
-                },
-                onDismiss = {
-                    showExitConfirmation = false
-                },
-            )
+                    NuvioContinueWatchingActionSheet(
+                        item = selectedContinueWatchingForActions.takeIf { selectedContinueWatchingZoomAnchor == null },
+                        showManualPlayOption = StreamAutoPlayPolicy.isEffectivelyEnabled(playerSettingsUiState) &&
+                            selectedContinueWatchingForActions?.let(::canSelectContinueWatchingStreams) == true,
+                        showDetailsOption = selectedContinueWatchingForActions?.isCloudLibraryContinueWatchingItem() != true,
+                        onDismiss = { selectedContinueWatchingForActions = null },
+                        onOpenDetails = {
+                            selectedContinueWatchingForActions?.let { item ->
+                                navController.navigate(
+                                    DetailRoute(
+                                        type = item.parentMetaType,
+                                        id = item.parentMetaId,
+                                        title = item.title,
+                                    ),
+                                )
+                            }
+                        },
+                        onStartFromBeginning = selectedContinueWatchingForActions
+                            ?.takeIf { !it.isNextUp && canPlayContinueWatching(it) }
+                            ?.let { item -> { onContinueWatchingStartFromBeginning(item) } },
+                        onPlayManually = selectedContinueWatchingForActions
+                            ?.let { item -> { onContinueWatchingPlayManually(item) } },
+                        onRemove = {
+                            selectedContinueWatchingForActions?.let(onContinueWatchingRemove)
+                        },
+                    )
 
-            androidx.compose.animation.AnimatedVisibility(
-                visibleState = launchOverlayState,
-                enter = fadeIn(),
-                exit = fadeOut(androidx.compose.animation.core.tween(400)),
-            ) {
-                AppLaunchOverlay(
-                    profile = launchOverlayProfile,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+                    TrackingListPickerDialog(
+                        visible = showLibraryListPicker,
+                        title = pickerTitle,
+                        tabs = pickerTabs,
+                        membership = pickerMembership,
+                        isPending = pickerPending,
+                        errorMessage = pickerError,
+                        onToggle = { listKey ->
+                            pickerMembership = toggleTrackingLibraryMembership(
+                                tabs = pickerTabs,
+                                membership = pickerMembership,
+                                key = listKey,
+                            )
+                        },
+                        onDismiss = {
+                            if (!pickerPending) {
+                                showLibraryListPicker = false
+                                pickerItem = null
+                                pickerError = null
+                            }
+                        },
+                        onSave = {
+                            val item = pickerItem ?: return@TrackingListPickerDialog
+                            coroutineScope.launch {
+                                pickerPending = true
+                                pickerError = null
+                                val desiredMembership = pickerMembership.toMap()
+                                val applyMembership: suspend (Set<TrackingProviderId>) ->
+                                    TrackingMembershipApplyResult = { confirmedProviders ->
+                                    LibraryRepository.applyMembershipChanges(
+                                        item = item,
+                                        desiredMembership = desiredMembership,
+                                        confirmedRemovalProviders = confirmedProviders,
+                                    )
+                                }
+                                val completeMembershipUpdate: suspend (TrackingMembershipApplyResult) -> Unit = { result ->
+                                    showTrackingMembershipRewriteFeedback(result)
+                                    showLibraryListPicker = false
+                                    pickerItem = null
+                                    pickerError = null
+                                }
+                                executeTrackingMembershipOperation(
+                                    operation = { applyMembership(emptySet()) },
+                                    onSuccess = { result ->
+                                        if (result.requiresRemovalConfirmation) {
+                                            pendingTrackingRemoval = PendingTrackingMembershipRemoval(
+                                                itemTitle = item.name,
+                                                confirmations = result.requiredRemovalConfirmations,
+                                                retry = applyMembership,
+                                                onApplied = completeMembershipUpdate,
+                                                onFailure = { error ->
+                                                    pickerError = error.message ?: trackingListsUpdateFailedMessage
+                                                },
+                                            )
+                                        } else {
+                                            completeMembershipUpdate(result)
+                                        }
+                                    },
+                                    onFailure = { error ->
+                                        pickerError = error.message ?: trackingListsUpdateFailedMessage
+                                    },
+                                )
+                                pickerPending = false
+                            }
+                        },
+                    )
 
-            if (profileSwitchLoading) {
-                LaunchedEffect(Unit) {
-                    kotlinx.coroutines.delay(1200)
-                    profileSwitchLoading = false
+                    TrackingMembershipRemovalConfirmationHost(
+                        pending = pendingTrackingRemoval,
+                        onPendingChange = { pendingTrackingRemoval = it },
+                    )
+
+                    NuvioStatusModal(
+                        title = stringResource(Res.string.app_exit_title),
+                        message = stringResource(Res.string.app_exit_message),
+                        isVisible = showExitConfirmation,
+                        confirmText = stringResource(Res.string.action_yes),
+                        dismissText = stringResource(Res.string.action_no),
+                        onConfirm = {
+                            showExitConfirmation = false
+                            platformExitApp()
+                        },
+                        onDismiss = {
+                            showExitConfirmation = false
+                        },
+                    )
+
+                    androidx.compose.animation.AnimatedVisibility(
+                        visibleState = launchOverlayState,
+                        enter = fadeIn(),
+                        exit = fadeOut(androidx.compose.animation.core.tween(400)),
+                    ) {
+                        AppLaunchOverlay(
+                            profile = launchOverlayProfile,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+
+                    if (profileSwitchLoading) {
+                        LaunchedEffect(Unit) {
+                            kotlinx.coroutines.delay(1200)
+                            profileSwitchLoading = false
+                        }
+                    }
+
+                    NuvioFloatingPrompt(
+                        visible = resumePromptItem != null,
+                        imageUrl = resumePromptItem?.poster ?: resumePromptItem?.imageUrl,
+                        title = resumePromptItem?.title.orEmpty(),
+                        subtitle = resumePromptItem?.let { localizedContinueWatchingSubtitle(it) }.orEmpty(),
+                        progressFraction = resumePromptItem?.progressFraction ?: 0f,
+                        actionLabel = stringResource(Res.string.resume_prompt_action),
+                        onAction = {
+                            val item = resumePromptItem ?: return@NuvioFloatingPrompt
+                            resumePromptItem = null
+                            openContinueWatching(item, false, false)
+                        },
+                        onDismiss = { resumePromptItem = null },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .zIndex(15f),
+                    )
+
+                    NuvioToastHost(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .zIndex(20f),
+                    )
                 }
             }
-
-            NuvioFloatingPrompt(
-                visible = resumePromptItem != null,
-                imageUrl = resumePromptItem?.poster ?: resumePromptItem?.imageUrl,
-                title = resumePromptItem?.title.orEmpty(),
-                subtitle = resumePromptItem?.let { localizedContinueWatchingSubtitle(it) }.orEmpty(),
-                progressFraction = resumePromptItem?.progressFraction ?: 0f,
-                actionLabel = stringResource(Res.string.resume_prompt_action),
-                onAction = {
-                    val item = resumePromptItem ?: return@NuvioFloatingPrompt
-                    resumePromptItem = null
-                    openContinueWatching(item, false, false)
-                },
-                onDismiss = { resumePromptItem = null },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .zIndex(15f),
-            )
-
-            NuvioToastHost(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .zIndex(20f),
-            )
 
             }
         }

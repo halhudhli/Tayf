@@ -458,12 +458,13 @@ private fun LiveTvChannelControls(
 private fun LiveTvBackToTopButton(
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Surface(
         modifier = Modifier.size(48.dp),
         onClick = onClick,
         color = tokens.colors.overlaySelected,
-        shape = RoundedCornerShape(18.dp),
+        shape = observatory.shape(18.dp),
         shadowElevation = 8.dp,
         border = BorderStroke(NuvioTokens.Border.thin, tokens.colors.borderSubtle),
     ) {
@@ -656,6 +657,7 @@ private fun LiveTvRecentChannelCard(
     nowMillis: Long = 0L,
     onGuideClick: () -> Unit = {},
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -672,7 +674,7 @@ private fun LiveTvRecentChannelCard(
             ChannelLogo(
                 channel = channel,
                 modifier = Modifier.size(58.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = observatory.shape(16.dp),
                 iconTint = tokens.colors.accent,
                 borderColor = tokens.colors.borderSubtle,
             )
@@ -832,6 +834,7 @@ private fun LiveTvChannelCard(
 
 @Composable
 private fun LiveTvCategoryLine(categoryName: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -840,7 +843,7 @@ private fun LiveTvCategoryLine(categoryName: String) {
         Box(
             modifier = Modifier
                 .size(6.dp)
-                .clip(RoundedCornerShape(99.dp))
+                .clip(observatory.shape(99.dp))
                 .background(tokens.colors.accent),
         )
         Text(

@@ -61,6 +61,7 @@ internal val LuxoAssistantColors = listOf(Color(0xFF8B5CFF), Color(0xFFFF5FB0), 
 /** A living orb: rotating gradient ring with a soft pulse — the companion's "face". */
 @Composable
 internal fun LuxoAssistantOrb(size: Int = 52, thinking: Boolean = false) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val t = rememberInfiniteTransition(label = "orb")
     val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(if (thinking) 1600 else 6000, easing = LinearEasing)), label = "orb_spin")
     val pulse by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800), RepeatMode.Reverse), label = "orb_pulse")
@@ -76,7 +77,7 @@ internal fun LuxoAssistantOrb(size: Int = 52, thinking: Boolean = false) {
                 .background(Brush.sweepGradient(LuxoAssistantColors + LuxoAssistantColors.first())),
         )
         Box(
-            Modifier.size((size * 0.56f).dp).clip(CircleShape).background(Color(0xFF14101F)),
+            Modifier.size((size * 0.56f).dp).clip(CircleShape).background(observatory.surface(Color(0xFF14101F))),
             contentAlignment = Alignment.Center,
         ) { Text("✨", fontSize = (size * 0.26f).sp) }
     }
@@ -85,10 +86,11 @@ internal fun LuxoAssistantOrb(size: Int = 52, thinking: Boolean = false) {
 /** Sheet header: orb, title and subtitle over a soft aurora. */
 @Composable
 internal fun LuxoAssistantHeader(title: String, subtitle: String, thinking: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(observatory.shape(24.dp))
             .background(
                 Brush.linearGradient(
                     listOf(LuxoAssistantColors[0].copy(alpha = 0.28f), LuxoAssistantColors[1].copy(alpha = 0.16f), Color.Transparent),
@@ -96,15 +98,15 @@ internal fun LuxoAssistantHeader(title: String, subtitle: String, thinking: Bool
                     end = Offset(1200f, 300f),
                 ),
             )
-            .border(1.dp, Brush.linearGradient(LuxoAssistantColors.map { it.copy(alpha = 0.35f) }), RoundedCornerShape(24.dp))
+            .border(1.dp, Brush.linearGradient(LuxoAssistantColors.map { it.copy(alpha = 0.35f) }), observatory.shape(24.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         LuxoAssistantOrb(thinking = thinking)
         Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Black, fontSize = 20.sp, color = Color.White)
-            Text(subtitle, fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
+            Text(title, fontWeight = FontWeight.Black, fontSize = 20.sp, color = observatory.ink(Color.White))
+            Text(subtitle, fontSize = 13.sp, color = observatory.ink(Color.White).copy(alpha = 0.7f), maxLines = 1)
         }
     }
 }
@@ -112,16 +114,17 @@ internal fun LuxoAssistantHeader(title: String, subtitle: String, thinking: Bool
 /** Horizontal row of suggestion chips. */
 @Composable
 internal fun LuxoSuggestionChips(items: List<Pair<String, () -> Unit>>, enabled: Boolean = true) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { (label, onClick) ->
             Text(
                 label,
-                color = Color.White,
+                color = observatory.ink(Color.White),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.06f))
+                    .background(observatory.ink(Color.White).copy(alpha = 0.06f))
                     .border(1.dp, Brush.linearGradient(LuxoAssistantColors.map { it.copy(alpha = 0.5f) }), RoundedCornerShape(50))
                     .clickable(enabled = enabled, onClick = onClick)
                     .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -133,11 +136,12 @@ internal fun LuxoSuggestionChips(items: List<Pair<String, () -> Unit>>, enabled:
 /** A chat bubble: the viewer's on the reading-start side in gradient, the companion's in glass. */
 @Composable
 internal fun LuxoChatBubble(text: String, fromUser: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val shape = if (fromUser) RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp) else RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (fromUser) Arrangement.Start else Arrangement.End) {
         Text(
             text,
-            color = Color.White,
+            color = observatory.ink(Color.White),
             fontSize = 15.sp,
             lineHeight = 24.sp,
             modifier = Modifier
@@ -147,10 +151,10 @@ internal fun LuxoChatBubble(text: String, fromUser: Boolean) {
                     if (fromUser) {
                         Brush.linearGradient(listOf(LuxoAssistantColors[0], LuxoAssistantColors[1]))
                     } else {
-                        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0.05f)))
+                        Brush.verticalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.09f), observatory.ink(Color.White).copy(alpha = 0.05f)))
                     },
                 )
-                .then(if (fromUser) Modifier else Modifier.border(1.dp, Color.White.copy(alpha = 0.08f), shape))
+                .then(if (fromUser) Modifier else Modifier.border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), shape))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }
@@ -159,12 +163,13 @@ internal fun LuxoChatBubble(text: String, fromUser: Boolean) {
 /** Three bouncing dots while the companion thinks. */
 @Composable
 internal fun LuxoTypingDots() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val t = rememberInfiniteTransition(label = "dots")
     val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "dots_phase")
     Row(
         Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.07f))
+            .clip(observatory.shape(20.dp))
+            .background(observatory.ink(Color.White).copy(alpha = 0.07f))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -190,22 +195,23 @@ internal fun LuxoAskBar(
     enabled: Boolean,
     onSend: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val canSend = enabled && value.isNotBlank()
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(Color.White.copy(alpha = 0.07f))
-            .border(1.dp, Brush.linearGradient(LuxoAssistantColors.map { it.copy(alpha = 0.45f) }), RoundedCornerShape(28.dp))
+            .clip(observatory.shape(28.dp))
+            .background(observatory.ink(Color.White).copy(alpha = 0.07f))
+            .border(1.dp, Brush.linearGradient(LuxoAssistantColors.map { it.copy(alpha = 0.45f) }), observatory.shape(28.dp))
             .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f).heightIn(min = 44.dp), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) Text(placeholder, color = Color.White.copy(alpha = 0.45f), fontSize = 15.sp)
+            if (value.isEmpty()) Text(placeholder, color = observatory.ink(Color.White).copy(alpha = 0.45f), fontSize = 15.sp)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                textStyle = TextStyle(color = observatory.ink(Color.White), fontSize = 15.sp),
                 cursorBrush = SolidColor(LuxoAssistantColors[1]),
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -218,11 +224,11 @@ internal fun LuxoAskBar(
             Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(if (canSend) Brush.linearGradient(LuxoAssistantColors) else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.1f), Color.White.copy(alpha = 0.1f))))
+                .background(if (canSend) Brush.linearGradient(LuxoAssistantColors) else Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.1f), observatory.ink(Color.White).copy(alpha = 0.1f))))
                 .clickable(enabled = canSend, onClick = onSend),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, tint = observatory.ink(Color.White), modifier = Modifier.size(20.dp))
         }
     }
 }

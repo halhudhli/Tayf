@@ -1,5 +1,16 @@
 package com.nuvio.app.features.details.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.tayfPrism
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,8 +88,9 @@ fun DetailHero(
     onHeroTrailerError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     BoxWithConstraints(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(horizontal = if (com.nuvio.app.core.ui.LocalTayfInterface.current) 18.dp else 0.dp),
     ) {
         val heroHeight = detailHeroHeight(maxWidth, isTablet)
         val trailerAlpha by animateFloatAsState(
@@ -103,6 +115,7 @@ fun DetailHero(
             modifier = Modifier
                 .fillMaxWidth()
                 .heroStretchHeight(heroHeight, stretchPx)
+                .then(if (com.nuvio.app.core.ui.LocalTayfInterface.current) Modifier.clip(MaterialTheme.nuvio.shapes.card) else Modifier)
                 .graphicsLayer {
                     clip = true
                 },
@@ -199,7 +212,7 @@ fun DetailHero(
                         Icon(
                             imageVector = if (muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = observatory.ink(Color.White),
                             modifier = Modifier.size(muteIconSize),
                         )
                     }
@@ -225,6 +238,27 @@ fun DetailHero(
                         ),
                 )
 
+                if (com.nuvio.app.core.ui.LocalTayfInterface.current) {
+                    val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Text(com.nuvio.app.features.luxo.lx("ملف الحكاية / طيف", "STORY FILE / TAYF"),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.nuvio.colors.accent)
+                        if (logoUrl != null && !logoLoadError) AsyncImage(logoUrl,
+                            stringResource(Res.string.detail_logo_content_description, meta.name),
+                            Modifier.fillMaxWidth(.80f).height(if (isTablet) 82.dp else 64.dp),
+                            alignment = Alignment.CenterStart, contentScale = ContentScale.Fit,
+                            onError = { logoLoadError = true })
+                        else Text(meta.name, style = if (largeText) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Black, color = MaterialTheme.nuvio.colors.textPrimary,
+                            maxLines = if (largeText) 2 else 3, overflow = TextOverflow.Ellipsis)
+                        if (!largeText) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            AsyncImage(meta.poster ?: meta.background, meta.name,
+                                Modifier.width(42.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(3.dp)), contentScale = ContentScale.Crop)
+                            if (meta.genres.isNotEmpty()) Text(meta.genres.take(3).joinToString(" / "),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.nuvio.colors.textSecondary)
+                        }
+                    }
+                } else {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -262,6 +296,7 @@ fun DetailHero(
                             textAlign = TextAlign.Center,
                         )
                     }
+                }
                 }
             }
         }

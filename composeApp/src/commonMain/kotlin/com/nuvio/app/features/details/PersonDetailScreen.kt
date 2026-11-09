@@ -1086,12 +1086,13 @@ private fun WideSkeletonPosterRail(
     skeletonPosterCornerRadius: Dp,
     showPosterLabels: Boolean,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
         Box(
             modifier = Modifier
                 .width(120.dp)
                 .height(18.dp)
-                .skeleton(RoundedCornerShape(4.dp)),
+                .skeleton(observatory.shape(4.dp)),
         )
 
         SkeletonPosterRow(
@@ -1108,11 +1109,12 @@ private fun SkeletonLine(
     widthFraction: Float,
     height: Dp,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .fillMaxWidth(widthFraction)
             .height(height)
-            .skeleton(RoundedCornerShape(4.dp)),
+            .skeleton(observatory.shape(4.dp)),
     )
 }
 

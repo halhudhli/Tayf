@@ -210,11 +210,12 @@ private fun DebugLogFilterChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val colorScheme = MaterialTheme.colorScheme
     Surface(
         color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceVariant.copy(alpha = 0.45f),
         contentColor = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
-        shape = RoundedCornerShape(999.dp),
+        shape = observatory.shape(999.dp),
         border = BorderStroke(
             1.dp,
             if (selected) colorScheme.primary.copy(alpha = 0.55f) else colorScheme.outlineVariant,

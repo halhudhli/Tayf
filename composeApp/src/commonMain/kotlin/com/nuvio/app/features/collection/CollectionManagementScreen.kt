@@ -369,6 +369,7 @@ private fun ImportDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     DialogSurface(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.collections_import_header),
@@ -393,7 +394,7 @@ private fun ImportDialog(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onConfirm() }),
             maxLines = 10,
-            shape = RoundedCornerShape(14.dp),
+            shape = observatory.shape(14.dp),
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface,
             ),

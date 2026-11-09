@@ -131,6 +131,7 @@ private data class SaverSlide(val image: String, val title: String)
 
 @Composable
 private fun LuxoScreensaver(onExit: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val watched by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsState()
     var slides by remember { mutableStateOf<List<SaverSlide>>(emptyList()) }
     LaunchedEffect(Unit) {
@@ -162,11 +163,11 @@ private fun LuxoScreensaver(onExit: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val drift = rememberInfiniteTransition(label = "saver")
     val zoom by drift.animateFloat(1f, 1.12f, infiniteRepeatable(tween(9_000, easing = LinearEasing), RepeatMode.Reverse), label = "zoom")
-    Dialog(onDismissRequest = onExit, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = onExit, properties = com.nuvio.app.features.luxo.luxoFullScreenDialogProperties()) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(observatory.background(Color.Black))
                 .onPreviewKeyEvent { onExit(); true }
                 .focusRequester(focus)
                 .focusable()
@@ -183,12 +184,12 @@ private fun LuxoScreensaver(onExit: () -> Unit) {
                     )
                 }
             }
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, Color.Black.copy(alpha = 0.75f)))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(observatory.background(Color.Black).copy(alpha = 0.35f), Color.Transparent, observatory.background(Color.Black).copy(alpha = 0.75f)))))
             Column(Modifier.align(Alignment.BottomStart).padding(40.dp)) {
-                Text(clock, color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Black)
-                slide?.let { Text(it.title, color = Color.White.copy(alpha = 0.8f), fontSize = 18.sp) }
+                Text(clock, color = observatory.ink(Color.White), fontSize = 64.sp, fontWeight = FontWeight.Black)
+                slide?.let { Text(it.title, color = observatory.ink(Color.White).copy(alpha = 0.8f), fontSize = 18.sp) }
             }
-            Text("طيف", color = Color.White.copy(alpha = 0.5f), fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.TopEnd).padding(32.dp))
+            Text("طيف", color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.TopEnd).padding(32.dp))
         }
     }
 }
@@ -199,6 +200,7 @@ private data class GuessRound(val image: String, val answer: String, val choices
 
 @Composable
 internal fun LuxoGuessGameDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val watched by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsState()
     LaunchedEffect(watched.items.size) { if (watched.items.isNotEmpty()) LuxoTasteFacts.ensure(watched.items) }
     val pool = LuxoTasteFacts.facts.values.filter { it.backdrop != null }.distinctBy { it.title }
@@ -219,21 +221,21 @@ internal fun LuxoGuessGameDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         LuxoIdleBusy()
         Column(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF14121C)).padding(18.dp),
+            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(16.dp).clip(observatory.shape(26.dp)).background(observatory.surface(Color(0xFF14121C))).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🎯 خمّن العمل", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                Text("النتيجة $score/$played · الأفضل $best", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+                Text("🎯 خمّن العمل", color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                Text("النتيجة $score/$played · الأفضل $best", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 13.sp)
             }
             val r = round
             if (r == null) {
                 Text(
                     if (LuxoTasteFacts.loading) "يتم تجهيز اللقطات من سجل المشاهدة…" else "تلزم مشاهدة 4 أعمال على الأقل لبدء اللعبة",
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = observatory.ink(Color.White).copy(alpha = 0.7f),
                 )
             } else {
-                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(18.dp)).background(Color.Black)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(observatory.shape(18.dp)).background(observatory.background(Color.Black))) {
                     // Zoomed in as well as blurred: blur isn't drawn on older Android TVs.
                     val z = if (picked == null) 2.3f else 1f
                     AsyncImage(r.image, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = z; scaleY = z }.blur(blur))
@@ -242,14 +244,14 @@ internal fun LuxoGuessGameDialog(onDismiss: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { c ->
                             val color = when {
-                                picked == null -> Color.White.copy(alpha = 0.08f)
+                                picked == null -> observatory.ink(Color.White).copy(alpha = 0.08f)
                                 c == r.answer -> Color(0xFF2E7D5B)
                                 c == picked -> Color(0xFF8E2C3A)
-                                else -> Color.White.copy(alpha = 0.05f)
+                                else -> observatory.ink(Color.White).copy(alpha = 0.05f)
                             }
                             Box(
-                                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(color)
-                                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(14.dp))
+                                Modifier.weight(1f).clip(observatory.shape(14.dp)).background(color)
+                                    .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(14.dp))
                                     .clickable(enabled = picked == null) {
                                         picked = c
                                         played++
@@ -258,12 +260,12 @@ internal fun LuxoGuessGameDialog(onDismiss: () -> Unit) {
                                     }
                                     .padding(14.dp),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(c, color = Color.White, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2) }
+                            ) { Text(c, color = observatory.ink(Color.White), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2) }
                         }
                     }
                 }
                 if (picked != null) {
-                    Text(if (picked == r.answer) "✔️ إجابة صحيحة" else "✖️ الإجابة: ${r.answer}", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(if (picked == r.answer) "✔️ إجابة صحيحة" else "✖️ الإجابة: ${r.answer}", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -271,10 +273,10 @@ internal fun LuxoGuessGameDialog(onDismiss: () -> Unit) {
                     Box(
                         Modifier.clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(Color(0xFF6F8FBF), Color(0xFF9DB1CF))))
                             .clickable { next() }.padding(horizontal = 20.dp, vertical = 10.dp),
-                    ) { Text(if (picked == null) "تخطٍّ" else "التالي", color = Color.White, fontWeight = FontWeight.Bold) }
+                    ) { Text(if (picked == null) "تخطٍّ" else "التالي", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold) }
                 }
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).clickable(onClick = onDismiss).padding(horizontal = 20.dp, vertical = 10.dp)) {
-                    Text("إغلاق", color = Color.White)
+                Box(Modifier.clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.08f)).clickable(onClick = onDismiss).padding(horizontal = 20.dp, vertical = 10.dp)) {
+                    Text("إغلاق", color = observatory.ink(Color.White))
                 }
             }
         }

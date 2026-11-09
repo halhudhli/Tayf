@@ -399,6 +399,7 @@ fun ContinueWatchingStylePreview(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val backgroundColor = if (isSelected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
     } else {
@@ -407,7 +408,7 @@ fun ContinueWatchingStylePreview(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(observatory.shape(14.dp))
             .background(backgroundColor)
             .padding(horizontal = 12.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -423,11 +424,12 @@ fun ContinueWatchingStylePreview(
 
 @Composable
 private fun CardStylePreview() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .width(100.dp)
             .height(56.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(observatory.shape(14.dp))
             .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
     ) {
         Box(
@@ -449,7 +451,7 @@ private fun CardStylePreview() {
                 .padding(5.dp)
                 .width(26.dp)
                 .height(9.dp)
-                .clip(RoundedCornerShape(2.dp))
+                .clip(observatory.shape(2.dp))
                 .background(MaterialTheme.colorScheme.background.copy(alpha = 0.80f)),
         )
         Column(
@@ -462,15 +464,15 @@ private fun CardStylePreview() {
                 modifier = Modifier
                     .width(28.dp)
                     .height(5.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.55f)),
+                    .clip(observatory.shape(2.dp))
+                    .background(observatory.ink(Color.White).copy(alpha = 0.55f)),
             )
             Box(
                 modifier = Modifier
                     .width(58.dp)
                     .height(7.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color.White.copy(alpha = 0.75f)),
+                    .clip(observatory.shape(2.dp))
+                    .background(observatory.ink(Color.White).copy(alpha = 0.75f)),
             )
         }
         NuvioProgressBar(
@@ -480,18 +482,19 @@ private fun CardStylePreview() {
                 .padding(horizontal = 5.dp, vertical = 3.dp)
                 .fillMaxWidth(),
             height = 3.dp,
-            trackColor = Color.Black.copy(alpha = 0.30f),
+            trackColor = observatory.background(Color.Black).copy(alpha = 0.30f),
         )
     }
 }
 
 @Composable
 private fun WideCardPreview() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         modifier = Modifier
             .width(100.dp)
             .height(60.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(observatory.shape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)),
     ) {
         Box(
@@ -511,14 +514,14 @@ private fun WideCardPreview() {
                 modifier = Modifier
                     .fillMaxWidth(0.7f)
                     .height(8.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(observatory.shape(2.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f)),
             )
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.5f)
                     .height(6.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(observatory.shape(2.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
             )
             NuvioProgressBar(
@@ -533,6 +536,7 @@ private fun WideCardPreview() {
 
 @Composable
 private fun PosterCardPreview() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier = Modifier
             .width(60.dp),
@@ -542,14 +546,14 @@ private fun PosterCardPreview() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(90.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(observatory.shape(14.dp))
                 .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
         ) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(observatory.shape(999.dp))
                     .background(MaterialTheme.colorScheme.surface)
                     .padding(horizontal = 4.dp, vertical = 4.dp),
             ) {
@@ -574,14 +578,14 @@ private fun PosterCardPreview() {
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
                         .height(7.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(observatory.shape(2.dp))
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)),
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.55f)
                         .height(6.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(observatory.shape(2.dp))
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
                 )
             }
@@ -590,7 +594,7 @@ private fun PosterCardPreview() {
                     .padding(start = 6.dp, top = 1.dp)
                     .width(16.dp)
                     .height(7.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(observatory.shape(2.dp))
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)),
             )
         }
@@ -676,6 +680,7 @@ private fun ContinueWatchingCard(
     onClick: (() -> Unit)?,
     onLongClick: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val posterCardStyle = rememberPosterCardStyleUiState()
     val cardMetrics = remember(posterCardStyle.widthDp, posterCardStyle.cornerRadiusDp) {
         continueWatchingLandscapeCardMetrics(
@@ -820,7 +825,7 @@ private fun ContinueWatchingCard(
                     fontSize = cardMetrics.badgeTextSize,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = Color.White,
+                color = observatory.ink(Color.White),
                 maxLines = 1,
             )
         }
@@ -833,15 +838,15 @@ private fun ContinueWatchingCard(
                         vertical = cardMetrics.progressBottomPadding,
                     )
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(observatory.shape(999.dp))
                     .height(cardMetrics.progressHeight)
-                    .background(Color.Black.copy(alpha = 0.30f)),
+                    .background(observatory.background(Color.Black).copy(alpha = 0.30f)),
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(item.progressFraction.coerceIn(0f, 1f))
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(observatory.shape(999.dp))
                         .background(MaterialTheme.colorScheme.primary),
                 )
             }
@@ -894,6 +899,7 @@ private fun ContinueWatchingWideCard(
     onClick: (() -> Unit)?,
     onLongClick: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val cornerRadius = rememberPosterCardStyleUiState().cornerRadiusDp.dp
     Row(
         modifier = Modifier
@@ -903,7 +909,7 @@ private fun ContinueWatchingWideCard(
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
             .border(
                 width = 1.5.dp,
-                color = Color.White.copy(alpha = 0.15f),
+                color = observatory.ink(Color.White).copy(alpha = 0.15f),
                 shape = RoundedCornerShape(cornerRadius),
             )
             .combinedClickable(
@@ -999,7 +1005,7 @@ private fun ContinueWatchingWideCard(
                         progress = item.progressFraction,
                         modifier = Modifier.fillMaxWidth(),
                         height = layout.progressHeight,
-                        trackColor = Color.White.copy(alpha = 0.10f),
+                        trackColor = observatory.ink(Color.White).copy(alpha = 0.10f),
                     )
                     Text(
                         text = stringResource(
@@ -1028,6 +1034,7 @@ private fun ContinueWatchingPosterCard(
     onClick: (() -> Unit)?,
     onLongClick: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val cornerRadius = rememberPosterCardStyleUiState().cornerRadiusDp.dp
     val imageUrl = item.continueWatchingPosterArtworkUrl(useEpisodeThumbnails)
     Column(
@@ -1097,7 +1104,7 @@ private fun ContinueWatchingPosterCard(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(horizontal = 10.dp, vertical = 10.dp)
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(observatory.shape(999.dp))
                         .background(MaterialTheme.colorScheme.surface)
                         .padding(horizontal = 6.dp, vertical = 6.dp),
                 ) {
@@ -1200,6 +1207,7 @@ private fun UpNextBadge(
     compact: Boolean,
     textSize: androidx.compose.ui.unit.TextUnit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(if (compact) 4.dp else 12.dp))
@@ -1215,7 +1223,7 @@ private fun UpNextBadge(
                 fontSize = textSize,
                 fontWeight = FontWeight.Bold,
             ),
-            color = Color.White,
+            color = observatory.ink(Color.White),
             maxLines = 1,
         )
     }

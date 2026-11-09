@@ -1,5 +1,9 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.tayfPrism
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -108,7 +112,7 @@ fun DetailActionButtons(
     onRateClick: (() -> Unit)? = null,
 ) {
     val playPainter = appIconPainter(AppIconResource.PlayerPlay)
-    val buttonHeight = if (isTablet) 56.dp else 52.dp
+    val buttonHeight = if (com.nuvio.app.core.ui.LocalTayfInterface.current) 60.dp else if (isTablet) 56.dp else 52.dp
     val iconButtonSize = buttonHeight
     val playShape = RoundedCornerShape(if (com.nuvio.app.core.ui.LocalTayfInterface.current) 16.dp else 40.dp)
     val hapticFeedback = LocalHapticFeedback.current
@@ -122,8 +126,9 @@ fun DetailActionButtons(
 
     Column(
         modifier = modifier
-            .widthIn(max = if (isTablet) 520.dp else 420.dp)
-            .fillMaxWidth(),
+            .widthIn(max = if (isTablet) 640.dp else 520.dp)
+            .fillMaxWidth()
+            .then(if (com.nuvio.app.core.ui.LocalTayfInterface.current) Modifier.tayfPrism().padding(14.dp) else Modifier),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (iconActionRow) {

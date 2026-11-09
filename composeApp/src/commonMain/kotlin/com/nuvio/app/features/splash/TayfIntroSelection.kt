@@ -4,10 +4,10 @@ import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
 @Serializable
-enum class TayfIntroVariant { PRISM, ORBIT, HORIZON, CONSTELLATION, RANDOM, STUDIO, COSMIC }
+enum class TayfIntroVariant { PRISM, ORBIT, HORIZON, CONSTELLATION, RANDOM, STUDIO, COSMIC, PORTAL }
 
 internal val tayfConcreteIntros = listOf(
-    TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO,
+    TayfIntroVariant.PORTAL, TayfIntroVariant.COSMIC, TayfIntroVariant.STUDIO,
     TayfIntroVariant.PRISM, TayfIntroVariant.ORBIT,
     TayfIntroVariant.HORIZON, TayfIntroVariant.CONSTELLATION,
 )

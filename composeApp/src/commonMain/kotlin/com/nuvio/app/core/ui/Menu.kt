@@ -45,11 +45,12 @@ fun Menu(
         onDismissRequest = onDismissRequest,
         modifier = modifier.widthIn(min = MenuMinWidth),
         offset = offset,
-        shape = MenuShape,
+        shape = if (LocalTayfInterface.current) tokens.shapes.card else MenuShape,
         containerColor = tokens.colors.surfacePopover,
         tonalElevation = tokens.elevation.flat,
         shadowElevation = tokens.elevation.overlay,
-        border = BorderStroke(tokens.borders.thin, SurfaceEdge),
+        border = if (LocalTayfInterface.current) BorderStroke(tokens.borders.thin, tokens.colors.accent.copy(alpha = .28f))
+            else BorderStroke(tokens.borders.thin, SurfaceEdge),
         content = content,
     )
 }

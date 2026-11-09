@@ -70,6 +70,8 @@ fun ProfileEditScreen(
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    com.nuvio.app.core.ui.TayfInterface {
+
     val isNew = profile == null
     val scope = rememberCoroutineScope()
     val profileState by ProfileRepository.state.collectAsStateWithLifecycle()
@@ -628,6 +630,8 @@ fun ProfileEditScreen(
             },
         )
     }
+
+    }
 }
 
 @Composable
@@ -644,15 +648,15 @@ private fun ProfileIdentityCard(
     hasAvatarChoices: Boolean,
 ) {
     NuvioSurfaceCard {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(88.dp)
+                        .size(96.dp)
                         .clip(CircleShape)
                         .background(
                             if (selectedAvatar != null || customAvatarUrl != null) {

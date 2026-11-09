@@ -24,6 +24,9 @@ val copyProduction by tasks.registering(Copy::class) {
     from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/ReleaseSelector.kt")
     from("../../../composeApp/src/androidMain/kotlin/com/nuvio/app/features/downloads/SegmentedDownloadState.kt")
     from("../../../composeApp/src/androidFull/kotlin/com/nuvio/app/features/updater/GitHubUpdateRequests.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/TayfObservatoryLayout.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/features/splash/TayfPortalMotion.kt")
+    from("../../../composeApp/src/commonMain/kotlin/com/nuvio/app/standalone/ExternalMediaInput.kt")
     into(layout.buildDirectory.dir("production"))
 }
 kotlin.sourceSets.main { kotlin.srcDir(layout.buildDirectory.dir("production")) }

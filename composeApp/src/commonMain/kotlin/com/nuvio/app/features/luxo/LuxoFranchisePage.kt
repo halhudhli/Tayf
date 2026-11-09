@@ -92,13 +92,14 @@ fun LuxoOverlayHost() {
 
 @Composable
 private fun LuxoFranchiseDialog(startKey: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Dialog(
         onDismissRequest = { LuxoOverlays.franchise = null },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties = com.nuvio.app.features.luxo.luxoFullScreenDialogProperties(),
     ) {
         var openKey by remember(startKey) { mutableStateOf(startKey.takeIf { it.isNotBlank() }) }
         val startedOnDetail = startKey.isNotBlank()
-        Box(Modifier.fillMaxSize().background(FBg)) {
+        Box(Modifier.fillMaxSize().background(observatory.surface(FBg))) {
             val key = openKey
             if (key == null) {
                 FranchiseHome(onOpen = { openKey = it }, onClose = { LuxoOverlays.franchise = null })
@@ -112,6 +113,7 @@ private fun LuxoFranchiseDialog(startKey: String) {
 
 @Composable
 private fun FranchiseHome(onOpen: (String) -> Unit, onClose: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val watchedState by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsState()
     var data by remember { mutableStateOf<Map<LuxoFranchiseKind, List<LuxoFranchise>>?>(null) }
     var kind by remember { mutableStateOf(LuxoFranchiseKind.MOVIES) }
@@ -125,11 +127,11 @@ private fun FranchiseHome(onOpen: (String) -> Unit, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("السلاسل 🎞️", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Black)
-                Text("الأعمال المكوّنة من أكثر من جزء، بترتيب المشاهدة", color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp)
+                Text("السلاسل 🎞️", color = observatory.ink(Color.White), fontSize = 28.sp, fontWeight = FontWeight.Black)
+                Text("الأعمال المكوّنة من أكثر من جزء، بترتيب المشاهدة", color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 13.sp)
             }
-            Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Close, null, tint = Color.White)
+            Box(Modifier.size(42.dp).clip(CircleShape).background(observatory.ink(Color.White).copy(alpha = 0.1f)).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White))
             }
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,9 +150,9 @@ private fun FranchiseHome(onOpen: (String) -> Unit, onClose: () -> Unit) {
         if (list == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = Color.White)
+                    CircularProgressIndicator(color = observatory.ink(Color.White))
                     Spacer(Modifier.height(10.dp))
-                    Text("يتم تجميع السلاسل…", color = Color.White.copy(alpha = 0.6f))
+                    Text("يتم تجميع السلاسل…", color = observatory.ink(Color.White).copy(alpha = 0.6f))
                 }
             }
             return@Column
@@ -184,25 +186,26 @@ private fun FranchiseHome(onOpen: (String) -> Unit, onClose: () -> Unit) {
 
 @Composable
 private fun FranchiseCard(f: LuxoFranchise, watched: Int, total: Int, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         Modifier
-            .clip(RoundedCornerShape(22.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(22.dp))
+            .clip(observatory.shape(22.dp))
+            .background(observatory.ink(Color.White).copy(alpha = 0.05f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(22.dp))
             .clickable(onClick = onClick),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
             AsyncImage(model = f.backdrop ?: f.poster, contentDescription = f.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))))
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, observatory.background(Color.Black).copy(alpha = 0.8f)))))
             Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
-                Text(f.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(f.title, color = observatory.ink(Color.White), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     when (f.kind) {
                         LuxoFranchiseKind.MOVIES -> "$total أفلام"
                         LuxoFranchiseKind.SERIES -> "$total أعمال"
                         LuxoFranchiseKind.ANIME -> "+$total أجزاء"
                     },
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = observatory.ink(Color.White).copy(alpha = 0.7f),
                     fontSize = 12.sp,
                 )
             }
@@ -212,13 +215,13 @@ private fun FranchiseCard(f: LuxoFranchise, watched: Int, total: Int, onClick: (
         }
         if (f.kind != LuxoFranchiseKind.ANIME && total > 0) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f))) {
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.1f))) {
                     Box(Modifier.fillMaxWidth(watched.toFloat() / total).fillMaxHeight().clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(FA1, FA2))))
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (watched == 0) "لم تبدأ بعد" else "تمت مشاهدة $watched من $total",
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = observatory.ink(Color.White).copy(alpha = 0.6f),
                     fontSize = 12.sp,
                 )
             }
@@ -228,6 +231,7 @@ private fun FranchiseCard(f: LuxoFranchise, watched: Int, total: Int, onClick: (
 
 @Composable
 private fun FranchiseDetail(key: String, onBack: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var franchise by remember(key) { mutableStateOf<LuxoFranchise?>(null) }
     var failed by remember(key) { mutableStateOf(false) }
     var chrono by remember(key) { mutableStateOf(false) }
@@ -252,7 +256,7 @@ private fun FranchiseDetail(key: String, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         if (f == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (failed) Text("تعذّر تحميل السلسلة", color = Color.White.copy(alpha = 0.7f)) else CircularProgressIndicator(color = Color.White)
+                if (failed) Text("تعذّر تحميل السلسلة", color = observatory.ink(Color.White).copy(alpha = 0.7f)) else CircularProgressIndicator(color = observatory.ink(Color.White))
             }
         } else {
             val ordered = if (chrono && chronoOrder != null) chronoOrder!!.map { f.parts[it] } else f.parts
@@ -262,26 +266,26 @@ private fun FranchiseDetail(key: String, onBack: () -> Unit) {
                 item {
                     Box(Modifier.fillMaxWidth().height(300.dp)) {
                         AsyncImage(model = f.backdrop ?: f.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.3f), FBg))))
+                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(observatory.background(Color.Black).copy(alpha = 0.3f), observatory.surface(FBg)))))
                         Column(Modifier.align(Alignment.BottomStart).padding(20.dp)) {
-                            Text(f.title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                            Text(f.title, color = observatory.ink(Color.White), fontSize = 30.sp, fontWeight = FontWeight.Black)
                             Text(
                                 "${f.parts.size} أجزاء · تمت مشاهدة $watchedCount" + if (watchedCount == f.parts.size && f.parts.isNotEmpty()) " · مكتملة 🏆" else "",
-                                color = Color.White.copy(alpha = 0.7f),
+                                color = observatory.ink(Color.White).copy(alpha = 0.7f),
                                 fontSize = 14.sp,
                             )
                         }
                     }
                 }
                 f.overview?.let { ov ->
-                    item { Text(ov, color = Color.White.copy(alpha = 0.75f), fontSize = 14.sp, lineHeight = 22.sp, modifier = Modifier.padding(horizontal = 20.dp), maxLines = 5, overflow = TextOverflow.Ellipsis) }
+                    item { Text(ov, color = observatory.ink(Color.White).copy(alpha = 0.75f), fontSize = 14.sp, lineHeight = 22.sp, modifier = Modifier.padding(horizontal = 20.dp), maxLines = 5, overflow = TextOverflow.Ellipsis) }
                 }
                 item {
                     Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         next?.let { n ->
                             Text(
                                 (if (watchedCount == 0) "▶ ابدأ السلسلة: " else "▶ أكمل السلسلة: ") + n.title,
-                                color = Color.White,
+                                color = observatory.ink(Color.White),
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -318,23 +322,23 @@ private fun FranchiseDetail(key: String, onBack: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 6.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(if (part == next) Color.White.copy(alpha = 0.09f) else Color.White.copy(alpha = 0.04f))
+                            .clip(observatory.shape(18.dp))
+                            .background(if (part == next) observatory.ink(Color.White).copy(alpha = 0.09f) else observatory.ink(Color.White).copy(alpha = 0.04f))
                             .clickable { open(part) }
                             .padding(10.dp)
                             .alpha(if (part.optional && !watched) 0.65f else 1f),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("${index + 1}", color = Color.White.copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(34.dp))
-                        AsyncImage(model = part.poster, contentDescription = part.title, contentScale = ContentScale.Crop, modifier = Modifier.width(62.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)))
+                        Text("${index + 1}", color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(34.dp))
+                        AsyncImage(model = part.poster, contentDescription = part.title, contentScale = ContentScale.Crop, modifier = Modifier.width(62.dp).aspectRatio(2f / 3f).clip(observatory.shape(10.dp)))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(part.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(listOfNotNull(part.year, part.note, if (part.rating > 0) "★ ${(part.rating * 10).toInt() / 10.0}" else null).joinToString(" · "), color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+                            Text(part.title, color = observatory.ink(Color.White), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(listOfNotNull(part.year, part.note, if (part.rating > 0) "★ ${(part.rating * 10).toInt() / 10.0}" else null).joinToString(" · "), color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 12.sp)
                         }
                         if (watched) {
                             Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFF3DDC97)), contentAlignment = Alignment.Center) {
-                                Text("✓", color = Color.Black, fontWeight = FontWeight.Black)
+                                Text("✓", color = observatory.background(Color.Black), fontWeight = FontWeight.Black)
                             }
                         } else if (part == next) {
                             Text("التالي", color = FA2, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -348,32 +352,33 @@ private fun FranchiseDetail(key: String, onBack: () -> Unit) {
                 .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp, start = 12.dp)
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.5f))
+                .background(observatory.background(Color.Black).copy(alpha = 0.5f))
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Close, null, tint = Color.White)
+            Icon(Icons.Rounded.Close, null, tint = observatory.ink(Color.White))
         }
         if (opening) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color.White) }
+            Box(Modifier.fillMaxSize().background(observatory.background(Color.Black).copy(alpha = 0.4f)), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = observatory.ink(Color.White)) }
         }
     }
 }
 
 @Composable
 internal fun FChip(text: String, selected: Boolean, small: Boolean = false, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Text(
         text,
-        color = Color.White,
+        color = observatory.ink(Color.White),
         fontSize = if (small) 13.sp else 14.sp,
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(
                 if (selected) Brush.horizontalGradient(listOf(FA1, FA2))
-                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.08f))),
+                else Brush.horizontalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.08f))),
             )
-            .border(1.dp, Color.White.copy(alpha = if (selected) 0.4f else 0.12f), RoundedCornerShape(50))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = if (selected) 0.4f else 0.12f), RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = if (small) 12.dp else 16.dp, vertical = if (small) 6.dp else 8.dp),
     )

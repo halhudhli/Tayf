@@ -70,6 +70,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.tayf_observatory_search_subtitle
+import nuvio.composeapp.generated.resources.tayf_observatory_search_eyebrow
 import nuvio.composeapp.generated.resources.action_retry
 import nuvio.composeapp.generated.resources.compose_nav_search
 import nuvio.composeapp.generated.resources.home_empty_no_sources_title
@@ -249,9 +251,12 @@ fun SearchScreen(
                 androidx.compose.foundation.layout.Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    NuvioScreenHeader(
+                    com.nuvio.app.core.ui.TayfPageIntro(
                         title = headerTitle,
                         modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
+                        includeStatusBarPadding = true,
+                        eyebrow = stringResource(Res.string.tayf_observatory_search_eyebrow),
+                        subtitle = if (query.isBlank()) stringResource(Res.string.tayf_observatory_search_subtitle) else null,
                     )
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
                     androidx.compose.foundation.layout.Box(modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal)) {
@@ -523,6 +528,7 @@ private fun SearchRecentRow(
     onRemovePress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -530,7 +536,7 @@ private fun SearchRecentRow(
             .padding(vertical = 2.dp)
             .background(
                 color = MaterialTheme.colorScheme.background,
-                shape = RoundedCornerShape(16.dp),
+                shape = observatory.shape(16.dp),
             )
             .padding(start = 2.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

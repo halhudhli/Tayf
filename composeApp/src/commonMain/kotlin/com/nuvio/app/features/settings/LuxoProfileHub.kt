@@ -1,5 +1,7 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.core.ui.tayfPrism
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -86,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.AppLoadingProfileAvatar
 import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.ui.tayfSettingsCard
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.luxo.LuxoUserData
@@ -138,7 +141,7 @@ internal fun rememberLuxoPassStats(): LuxoPassStats {
         // Finished titles rarely keep a position, so count a typical runtime for them.
         val hours = ((inProgressMs / 3_600_000L) + movies * 2 + (episodes * 45) / 60).toInt()
         val stamps = watched.items.map { it.markedAtEpochMs } + progress.entries.map { it.lastUpdatedEpochMs }
-        val days = stamps.filter { it > 0 }.map { it / DAY_MS }.toSortedSet()
+        val days = stamps.filter { it > 0 }.map { it / DAY_MS }.distinct().sorted()
         var streak = 0
         var best = 0
         var previous: Long? = null
@@ -205,7 +208,7 @@ internal fun LazyListScope.luxoProfileHubContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                lx("القاعات", "Halls"),
+                lx("مداراتك", "Your orbits"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.nuvio.colors.textPrimary,
@@ -234,7 +237,7 @@ internal fun LazyListScope.luxoProfileHubContent(
                     add(LuxoHall(lx("ما بدأته ولم يكتمل", "Unfinished"), lx("أعمال متوقفة منذ مدة", "Paused for a while"), Icons.Rounded.PlayArrow, Color(0xFFB39DDB), { com.nuvio.app.features.luxo.LuxoOverlays.unfinished = true }))
                 }
                 if (luxoF.youtube && !com.nuvio.app.features.luxo.LuxoKids.isOn()) {
-                    add(LuxoHall(lx("يوتيوب", "YouTube"), lx(if (com.nuvio.app.features.luxo.luxoIsTv()) "يُفتح تطبيق يوتيوب الرسمي" else "يوتيوب الرسمي داخل التطبيق", "Official YouTube"), Icons.Rounded.PlayArrow, Color(0xFFFF4E45), { com.nuvio.app.features.luxo.LuxoOverlays.youtube = true }))
+                    add(LuxoHall(lx("يوتيوب", "YouTube"), lx("يوتيوب وتطبيقاته المتوافقة", "YouTube and compatible apps"), Icons.Rounded.PlayArrow, Color(0xFFFF4E45), { com.nuvio.app.features.luxo.LuxoOverlays.youtube = true }))
                 }
                 if (luxoF.guessGame) {
                     add(LuxoHall(lx("خمّن العمل", "Guess the title"), lx("لقطة مموّهة وأربعة خيارات", "A blurred frame, four choices"), Icons.Rounded.SportsEsports, Color(0xFF5ED6C9), { com.nuvio.app.features.luxo.LuxoOverlays.guessGame = true }))
@@ -322,59 +325,20 @@ private fun LuxoHallGrid(halls: List<LuxoHall>, columns: Int) {
 
 @Composable
 private fun RowScope.LuxoHallTile(hall: LuxoHall, number: Int, modifier: Modifier) {
-    val shape = RoundedCornerShape(24.dp)
-    val tokens = MaterialTheme.nuvio
-    Column(
-        modifier = modifier
-            .heightIn(min = 128.dp)
-            .luxoTvFocus(24.dp)
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    listOf(hall.tint.copy(alpha = 0.26f), tokens.colors.surface.copy(alpha = 0.9f), tokens.colors.surface),
-                    start = Offset.Zero,
-                    end = Offset(600f, 600f),
-                ),
-            )
-            .border(1.dp, hall.tint.copy(alpha = 0.22f), shape)
-            .clickable(onClick = hall.onClick)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(hall.tint.copy(alpha = 0.22f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(hall.icon, contentDescription = null, tint = hall.tint, modifier = Modifier.size(22.dp))
+    val colors = MaterialTheme.nuvio.colors
+    Column(modifier.heightIn(min = if (hall.wide) 136.dp else 166.dp)
+        .luxoTvFocus(22.dp).tayfSettingsCard(accent = hall.tint)
+        .clickable(onClick = hall.onClick).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(hall.tint.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+                Icon(hall.icon, null, Modifier.size(24.dp), tint = hall.tint)
             }
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = lx("قاعة", "Hall") + " " + number.toString().padStart(2, '0'),
-                style = MaterialTheme.typography.labelSmall,
-                color = hall.tint.copy(alpha = 0.85f),
-                fontWeight = FontWeight.SemiBold,
-            )
+            Text(number.toString().padStart(2, '0'), style = MaterialTheme.typography.labelLarge, color = hall.tint.copy(alpha = .75f))
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            hall.title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = tokens.colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            hall.subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = tokens.colors.textMuted,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(hall.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.textPrimary)
+            Text(hall.subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+        }
     }
 }
 
@@ -411,15 +375,14 @@ private fun LuxoPassCard(modifier: Modifier = Modifier) {
     val tilt = rememberLuxoTilt(features.passTilt)
     var flipped by rememberSaveable { mutableStateOf(false) }
     val flip by animateFloatAsState(if (flipped) 180f else 0f, spring(dampingRatio = 0.72f, stiffness = 240f), label = "pass_flip")
-    val shine = rememberInfiniteTransition(label = "pass_shine")
-    val sweep by shine.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Restart),
-        label = "pass_sweep",
-    )
+    val sweep = if (com.nuvio.app.core.ui.LocalScreenActive.current) {
+        val shine = rememberInfiniteTransition(label = "pass_shine")
+        val value by shine.animateFloat(0f, 1f,
+            animationSpec = infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Restart), label = "pass_sweep")
+        value
+    } else 0f
     val stats = rememberLuxoPassStats()
-    val shape = remember { LuxoTicketShape(notch = 14f) }
+    val shape = MaterialTheme.nuvio.shapes.card
 
     Box(
         modifier = modifier
@@ -439,7 +402,7 @@ private fun LuxoPassCard(modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF1B1035), Color(0xFF3A1250), Color(0xFF14283F)),
+                        listOf(Color(0xFF092734), Color(0xFF163C4C), Color(0xFF100F25)),
                         start = Offset.Zero,
                         end = Offset(1200f, 700f),
                     ),

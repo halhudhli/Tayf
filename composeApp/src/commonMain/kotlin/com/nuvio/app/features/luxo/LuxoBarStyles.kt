@@ -214,12 +214,13 @@ private fun showLabel(mode: String, selected: Boolean) = when (mode) {
 // ── 1. Island: icons only; the open tab stretches with its name; shrinks to a dot while scrolling.
 @Composable
 private fun IslandBar(items: List<FloatingNavigationItem>, labels: String, alpha: Float, hide: Float, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val muted = MaterialTheme.nuvio.colors.textMuted
     Row(
         modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.82f * alpha + 0.1f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
+            .background(observatory.background(Color.Black).copy(alpha = 0.82f * alpha + 0.1f))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), RoundedCornerShape(50))
             .animateContentSize(spring(dampingRatio = 0.75f, stiffness = 380f))
             .padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -234,13 +235,13 @@ private fun IslandBar(items: List<FloatingNavigationItem>, labels: String, alpha
                     .padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ItemIcon(item, if (sel) Color.White else muted, 22.dp)
+                ItemIcon(item, if (sel) observatory.ink(Color.White) else muted, 22.dp)
                 AnimatedVisibility(
                     visible = showLabel(labels, sel) && !item.isProfile,
                     enter = fadeIn() + expandHorizontally(),
                     exit = fadeOut() + shrinkHorizontally(),
                 ) {
-                    Text("  " + item.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("  " + item.label, color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
         }
@@ -250,6 +251,7 @@ private fun IslandBar(items: List<FloatingNavigationItem>, labels: String, alpha
 // ── 2. Cinema: full width, Luxo wordmark, text tabs with a gliding glowing underline, avatar on the far side.
 @Composable
 private fun CinemaBar(items: List<FloatingNavigationItem>, alpha: Float, modifier: Modifier, onTop: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val positions = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
     val selectedIndex = items.indexOfFirst { it.selected && !it.isProfile }
     val target = positions[selectedIndex]
@@ -261,11 +263,11 @@ private fun CinemaBar(items: List<FloatingNavigationItem>, alpha: Float, modifie
     Row(
         modifier
             .padding(top = if (onTop) top + 6.dp else 0.dp, bottom = if (onTop) 0.dp else 8.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .clip(observatory.shape(22.dp))
             .background(
                 Brush.verticalGradient(
-                    if (onTop) listOf(Color.Black.copy(alpha = 0.78f * alpha), Color.Black.copy(alpha = 0.35f * alpha))
-                    else listOf(Color.Black.copy(alpha = 0.35f * alpha), Color.Black.copy(alpha = 0.78f * alpha)),
+                    if (onTop) listOf(observatory.background(Color.Black).copy(alpha = 0.78f * alpha), observatory.background(Color.Black).copy(alpha = 0.35f * alpha))
+                    else listOf(observatory.background(Color.Black).copy(alpha = 0.35f * alpha), observatory.background(Color.Black).copy(alpha = 0.78f * alpha)),
                 ),
             )
             .padding(top = 8.dp, bottom = 12.dp, start = 22.dp, end = 22.dp),
@@ -277,7 +279,7 @@ private fun CinemaBar(items: List<FloatingNavigationItem>, alpha: Float, modifie
                     if (item.isProfile) return@forEachIndexed
                     Text(
                         item.label,
-                        color = if (item.selected) Color.White else Color.White.copy(alpha = 0.55f),
+                        color = if (item.selected) observatory.ink(Color.White) else observatory.ink(Color.White).copy(alpha = 0.55f),
                         fontSize = 16.sp,
                         fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Medium,
                         maxLines = 1,
@@ -301,7 +303,7 @@ private fun CinemaBar(items: List<FloatingNavigationItem>, alpha: Float, modifie
         }
         items.firstOrNull { it.isProfile }?.let { p ->
             Spacer(Modifier.width(22.dp))
-            Box(Modifier.size(38.dp).clip(CircleShape).navClick(p), contentAlignment = Alignment.Center) { ItemIcon(p, Color.White, 32.dp) }
+            Box(Modifier.size(38.dp).clip(CircleShape).navClick(p), contentAlignment = Alignment.Center) { ItemIcon(p, observatory.ink(Color.White), 32.dp) }
         }
     }
 }
@@ -309,6 +311,7 @@ private fun CinemaBar(items: List<FloatingNavigationItem>, alpha: Float, modifie
 // ── 3. Split: tabs in one capsule, search and profile as their own floating circles.
 @Composable
 private fun SplitBar(items: List<FloatingNavigationItem>, labels: String, alpha: Float, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val muted = MaterialTheme.nuvio.colors.textMuted
     val main = items.filter { !it.isProfile && !it.isSearch }
     val side = items.filter { it.isProfile || it.isSearch }
@@ -317,7 +320,7 @@ private fun SplitBar(items: List<FloatingNavigationItem>, labels: String, alpha:
             Modifier
                 .clip(RoundedCornerShape(50))
                 .background(glass(alpha))
-                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(50))
+                .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), RoundedCornerShape(50))
                 .padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -325,14 +328,14 @@ private fun SplitBar(items: List<FloatingNavigationItem>, labels: String, alpha:
                 Row(
                     Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(if (item.selected) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+                        .background(if (item.selected) observatory.ink(Color.White).copy(alpha = 0.14f) else Color.Transparent)
                         .navClick(item)
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ItemIcon(item, if (item.selected) Color.White else muted, 22.dp)
+                    ItemIcon(item, if (item.selected) observatory.ink(Color.White) else muted, 22.dp)
                     if (showLabel(labels, item.selected)) {
-                        Text(" " + item.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(" " + item.label, color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
@@ -344,10 +347,10 @@ private fun SplitBar(items: List<FloatingNavigationItem>, labels: String, alpha:
                     .size(52.dp)
                     .clip(CircleShape)
                     .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else glass(alpha))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                    .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.12f), CircleShape)
                     .navClick(item),
                 contentAlignment = Alignment.Center,
-            ) { ItemIcon(item, Color.White, if (item.isProfile) 34.dp else 22.dp) }
+            ) { ItemIcon(item, observatory.ink(Color.White), if (item.isProfile) 34.dp else 22.dp) }
         }
     }
 }
@@ -355,15 +358,16 @@ private fun SplitBar(items: List<FloatingNavigationItem>, labels: String, alpha:
 // ── 4. Neon: big bold words without a background; the open one glows in the accent gradient.
 @Composable
 private fun NeonBar(items: List<FloatingNavigationItem>, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
         items.forEach { item ->
             val s by animateFloatAsState(if (item.selected) 1.12f else 1f, label = "neon")
             if (item.isProfile) {
-                Box(Modifier.size(36.dp).clip(CircleShape).navClick(item)) { ItemIcon(item, Color.White, 34.dp) }
+                Box(Modifier.size(36.dp).clip(CircleShape).navClick(item)) { ItemIcon(item, observatory.ink(Color.White), 34.dp) }
             } else {
                 Text(
                     item.label,
-                    style = if (item.selected) TextStyle(brush = Brush.horizontalGradient(listOf(BA1, BA2))) else TextStyle(color = Color.White.copy(alpha = 0.5f)),
+                    style = if (item.selected) TextStyle(brush = Brush.horizontalGradient(listOf(BA1, BA2))) else TextStyle(color = observatory.ink(Color.White).copy(alpha = 0.5f)),
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Black,
                     maxLines = 1,
@@ -377,6 +381,7 @@ private fun NeonBar(items: List<FloatingNavigationItem>, modifier: Modifier) {
 // ── 5. Discs: separate round buttons; the open one grows and fills with colour.
 @Composable
 private fun DiscsBar(items: List<FloatingNavigationItem>, labels: String, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
         items.forEach { item ->
             val size by animateDpAsState(if (item.selected) 60.dp else 50.dp, spring(dampingRatio = 0.6f), label = "disc")
@@ -385,13 +390,13 @@ private fun DiscsBar(items: List<FloatingNavigationItem>, labels: String, modifi
                     Modifier
                         .size(size)
                         .clip(CircleShape)
-                        .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(Color(0xE61C1E26), Color(0xE6111218))))
-                        .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                        .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(observatory.surface(Color(0xE61C1E26)), observatory.surface(Color(0xE6111218)))))
+                        .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.12f), CircleShape)
                         .navClick(item),
                     contentAlignment = Alignment.Center,
-                ) { ItemIcon(item, Color.White, if (item.isProfile) size - 10.dp else 22.dp) }
+                ) { ItemIcon(item, observatory.ink(Color.White), if (item.isProfile) size - 10.dp else 22.dp) }
                 if (showLabel(labels, item.selected) && !item.isProfile) {
-                    Text(item.label, color = Color.White, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                    Text(item.label, color = observatory.ink(Color.White), fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -401,6 +406,7 @@ private fun DiscsBar(items: List<FloatingNavigationItem>, labels: String, modifi
 // ── 6. Greeting: a time-of-day greeting and the clock next to the tabs.
 @Composable
 private fun GreetingBar(items: List<FloatingNavigationItem>, labels: String, alpha: Float, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var hour by remember { mutableIntStateOf(luxoLocalHour()) }
     var clock by remember { mutableStateOf(luxoClockText()) }
     LaunchedEffect(Unit) {
@@ -419,17 +425,17 @@ private fun GreetingBar(items: List<FloatingNavigationItem>, labels: String, alp
     val muted = MaterialTheme.nuvio.colors.textMuted
     Row(
         modifier
-            .clip(RoundedCornerShape(28.dp))
+            .clip(observatory.shape(28.dp))
             .background(glass(alpha))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(28.dp))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(28.dp))
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.padding(end = 14.dp)) {
-            Text(greeting, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(clock, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+            Text(greeting, color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(clock, color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 12.sp)
         }
-        Box(Modifier.width(1.dp).height(30.dp).background(Color.White.copy(alpha = 0.12f)))
+        Box(Modifier.width(1.dp).height(30.dp).background(observatory.ink(Color.White).copy(alpha = 0.12f)))
         Spacer(Modifier.width(8.dp))
         items.forEach { item ->
             Row(
@@ -440,8 +446,8 @@ private fun GreetingBar(items: List<FloatingNavigationItem>, labels: String, alp
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ItemIcon(item, if (item.selected) Color.White else muted, 22.dp)
-                if (showLabel(labels, item.selected) && !item.isProfile) Text(" " + item.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                ItemIcon(item, if (item.selected) observatory.ink(Color.White) else muted, 22.dp)
+                if (showLabel(labels, item.selected) && !item.isProfile) Text(" " + item.label, color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }
@@ -455,6 +461,7 @@ internal fun luxoClockText(): String = runCatching {
 // ── 7. Fan: one floating Luxo orb; tapping it opens the tabs in an arc around it.
 @Composable
 private fun BoxScope.FanBar(items: List<FloatingNavigationItem>, onTop: Boolean, position: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var open by remember { mutableStateOf(false) }
     val progress by animateFloatAsState(if (open) 1f else 0f, spring(dampingRatio = 0.65f, stiffness = 300f), label = "fan")
     val start = position == "start"
@@ -465,7 +472,7 @@ private fun BoxScope.FanBar(items: List<FloatingNavigationItem>, onTop: Boolean,
         else -> Alignment.BottomEnd
     }
     if (progress > 0.01f) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f * progress)).pointerInput(Unit) { detectTapGestures { open = false } })
+        Box(Modifier.fillMaxSize().background(observatory.background(Color.Black).copy(alpha = 0.45f * progress)).pointerInput(Unit) { detectTapGestures { open = false } })
     }
     val density = LocalDensity.current
     val pad = if (onTop) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 18.dp else 28.dp
@@ -483,14 +490,14 @@ private fun BoxScope.FanBar(items: List<FloatingNavigationItem>, onTop: Boolean,
                         .graphicsLayer { alpha = progress; scaleX = 0.6f + 0.4f * progress; scaleY = 0.6f + 0.4f * progress }
                         .size(50.dp)
                         .clip(CircleShape)
-                        .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(Color(0xF21C1E26), Color(0xF2111218))))
-                        .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape)
+                        .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(observatory.surface(Color(0xF21C1E26)), observatory.surface(Color(0xF2111218)))))
+                        .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.15f), CircleShape)
                         .clickable {
                             open = false
                             item.onClick()
                         },
                     contentAlignment = Alignment.Center,
-                ) { ItemIcon(item, Color.White, if (item.isProfile) 40.dp else 22.dp) }
+                ) { ItemIcon(item, observatory.ink(Color.White), if (item.isProfile) 40.dp else 22.dp) }
             }
         }
         Box(
@@ -502,7 +509,7 @@ private fun BoxScope.FanBar(items: List<FloatingNavigationItem>, onTop: Boolean,
                 .clickable { open = !open },
             contentAlignment = Alignment.Center,
         ) {
-            Text(if (progress > 0.5f) "+" else "L", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+            Text(if (progress > 0.5f) "+" else "L", color = observatory.ink(Color.White), fontSize = 26.sp, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -510,6 +517,7 @@ private fun BoxScope.FanBar(items: List<FloatingNavigationItem>, onTop: Boolean,
 // ── 8. Curtain: hidden; a thin handle shows the open tab; pull it (or tap) for big cards.
 @Composable
 private fun BoxScope.CurtainBar(items: List<FloatingNavigationItem>, onTop: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var open by remember { mutableStateOf(false) }
     val current = items.firstOrNull { it.selected }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -518,7 +526,7 @@ private fun BoxScope.CurtainBar(items: List<FloatingNavigationItem>, onTop: Bool
             .align(if (onTop) Alignment.TopCenter else Alignment.BottomCenter)
             .padding(top = if (onTop) top + 4.dp else 0.dp, bottom = if (onTop) 0.dp else 10.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.55f))
+            .background(observatory.background(Color.Black).copy(alpha = 0.55f))
             .pointerInput(Unit) {
                 detectDragGestures { _, drag -> if (abs(drag.y) > 8f) open = true }
             }
@@ -526,9 +534,9 @@ private fun BoxScope.CurtainBar(items: List<FloatingNavigationItem>, onTop: Bool
             .padding(horizontal = 18.dp, vertical = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(28.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.6f)))
+            Box(Modifier.width(28.dp).height(4.dp).clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.6f)))
             Spacer(Modifier.width(10.dp))
-            Text(current?.label ?: "طيف", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(current?.label ?: "طيف", color = observatory.ink(Color.White), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
     if (open) {
@@ -536,19 +544,19 @@ private fun BoxScope.CurtainBar(items: List<FloatingNavigationItem>, onTop: Bool
             Column(
                 Modifier
                     .widthIn(max = 640.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(Color(0xF2101218))
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(30.dp))
+                    .clip(observatory.shape(30.dp))
+                    .background(observatory.surface(Color(0xF2101218)))
+                    .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(30.dp))
                     .padding(20.dp),
             ) {
-                Text("إلى أين؟", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                Text("إلى أين؟", color = observatory.ink(Color.White), fontSize = 22.sp, fontWeight = FontWeight.Black)
                 Spacer(Modifier.height(14.dp))
                 LazyVerticalGrid(columns = GridCells.Adaptive(130.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(items) { item ->
                         Column(
                             Modifier
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f))))
+                                .clip(observatory.shape(22.dp))
+                                .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.07f), observatory.ink(Color.White).copy(alpha = 0.03f))))
                                 .clickable {
                                     open = false
                                     item.onClick()
@@ -556,9 +564,9 @@ private fun BoxScope.CurtainBar(items: List<FloatingNavigationItem>, onTop: Bool
                                 .padding(18.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            ItemIcon(item, Color.White, if (item.isProfile) 44.dp else 32.dp)
+                            ItemIcon(item, observatory.ink(Color.White), if (item.isProfile) 44.dp else 32.dp)
                             Spacer(Modifier.height(10.dp))
-                            Text(item.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.label, color = observatory.ink(Color.White), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -570,15 +578,16 @@ private fun BoxScope.CurtainBar(items: List<FloatingNavigationItem>, onTop: Bool
 // ── 9. Magnet: small icons that swell under the finger (like the Mac dock) and show their names.
 @Composable
 private fun MagnetBar(items: List<FloatingNavigationItem>, alpha: Float, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var touchX by remember { mutableFloatStateOf(-1f) }
     val centers = remember { mutableStateMapOf<Int, Float>() }
     val density = LocalDensity.current
     val reach = with(density) { 110.dp.toPx() }
     Row(
         modifier
-            .clip(RoundedCornerShape(26.dp))
+            .clip(observatory.shape(26.dp))
             .background(glass(alpha))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(26.dp))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(26.dp))
             .pointerInput(items.size) {
                 awaitPointerEventScope {
                     while (true) {
@@ -601,19 +610,19 @@ private fun MagnetBar(items: List<FloatingNavigationItem>, alpha: Float, modifie
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (near > 0.75f && !item.isProfile) {
-                    Text(item.label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                        modifier = Modifier.background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+                    Text(item.label, color = observatory.ink(Color.White), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        modifier = Modifier.background(observatory.background(Color.Black).copy(alpha = 0.7f), observatory.shape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
                 }
                 Box(
                     Modifier
                         .graphicsLayer { scaleX = grow; scaleY = grow; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.04f))))
+                        .clip(observatory.shape(12.dp))
+                        .background(if (item.selected) Brush.linearGradient(listOf(BA1, BA2)) else Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.08f), observatory.ink(Color.White).copy(alpha = 0.04f))))
                         .navClick(item),
                     contentAlignment = Alignment.Center,
-                ) { ItemIcon(item, Color.White, if (item.isProfile) 34.dp else 20.dp) }
-                Box(Modifier.padding(top = 3.dp).size(4.dp).clip(CircleShape).background(if (item.selected) Color.White else Color.Transparent))
+                ) { ItemIcon(item, observatory.ink(Color.White), if (item.isProfile) 34.dp else 20.dp) }
+                Box(Modifier.padding(top = 3.dp).size(4.dp).clip(CircleShape).background(if (item.selected) observatory.ink(Color.White) else Color.Transparent))
             }
         }
     }
@@ -622,6 +631,7 @@ private fun MagnetBar(items: List<FloatingNavigationItem>, alpha: Float, modifie
 // ── 10. Liquid: the indicator is a drop that stretches and pours from tab to tab.
 @Composable
 private fun LiquidBar(items: List<FloatingNavigationItem>, labels: String, alpha: Float, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val muted = MaterialTheme.nuvio.colors.textMuted
     val bounds = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
     val sel = items.indexOfFirst { it.selected }
@@ -644,7 +654,7 @@ private fun LiquidBar(items: List<FloatingNavigationItem>, labels: String, alpha
         modifier
             .clip(RoundedCornerShape(50))
             .background(glass(alpha))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(50))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), RoundedCornerShape(50))
             .padding(6.dp),
     ) {
         Box(
@@ -669,8 +679,8 @@ private fun LiquidBar(items: List<FloatingNavigationItem>, labels: String, alpha
                         .padding(horizontal = 13.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ItemIcon(item, if (item.selected) Color.White else muted, 22.dp)
-                    if (showLabel(labels, item.selected) && !item.isProfile) Text(" " + item.label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    ItemIcon(item, if (item.selected) observatory.ink(Color.White) else muted, 22.dp)
+                    if (showLabel(labels, item.selected) && !item.isProfile) Text(" " + item.label, color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -680,39 +690,40 @@ private fun LiquidBar(items: List<FloatingNavigationItem>, labels: String, alpha
 // ── 11. Command palette: a small pill with the current section; tap for a palette of every place.
 @Composable
 private fun CommandBar(items: List<FloatingNavigationItem>, alpha: Float, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var open by remember { mutableStateOf(false) }
     val current = items.firstOrNull { it.selected }
     Row(
         modifier
             .clip(RoundedCornerShape(50))
             .background(glass(alpha))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.12f), RoundedCornerShape(50))
             .clickable { open = true }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("⌘", color = BA2, fontSize = 16.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.width(10.dp))
-        Text(current?.label ?: "طيف", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(current?.label ?: "طيف", color = observatory.ink(Color.White), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Spacer(Modifier.width(10.dp))
-        Text("▾", color = Color.White.copy(alpha = 0.6f))
+        Text("▾", color = observatory.ink(Color.White).copy(alpha = 0.6f))
     }
     if (open) {
         Dialog(onDismissRequest = { open = false }) {
             Column(
                 Modifier
                     .widthIn(max = 520.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(Color(0xF2101218))
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(26.dp))
+                    .clip(observatory.shape(26.dp))
+                    .background(observatory.surface(Color(0xF2101218)))
+                    .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.1f), observatory.shape(26.dp))
                     .padding(14.dp),
             ) {
                 items.firstOrNull { it.isSearch }?.let { s ->
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .clip(observatory.shape(18.dp))
+                            .background(observatory.ink(Color.White).copy(alpha = 0.08f))
                             .clickable {
                                 open = false
                                 s.onLongClick?.invoke() ?: s.onClick()
@@ -720,9 +731,9 @@ private fun CommandBar(items: List<FloatingNavigationItem>, alpha: Float, modifi
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ItemIcon(s, Color.White, 22.dp)
+                        ItemIcon(s, observatory.ink(Color.White), 22.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text("بحث عن فيلم أو مسلسل أو ممثل…", color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
+                        Text("بحث عن فيلم أو مسلسل أو ممثل…", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 15.sp)
                     }
                     Spacer(Modifier.height(10.dp))
                 }
@@ -730,7 +741,7 @@ private fun CommandBar(items: List<FloatingNavigationItem>, alpha: Float, modifi
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(observatory.shape(14.dp))
                             .background(if (item.selected) Brush.horizontalGradient(listOf(BA1.copy(alpha = 0.5f), BA2.copy(alpha = 0.3f))) else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
                             .clickable {
                                 open = false
@@ -739,9 +750,9 @@ private fun CommandBar(items: List<FloatingNavigationItem>, alpha: Float, modifi
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ItemIcon(item, Color.White, if (item.isProfile) 30.dp else 22.dp)
+                        ItemIcon(item, observatory.ink(Color.White), if (item.isProfile) 30.dp else 22.dp)
                         Spacer(Modifier.width(14.dp))
-                        Text(item.label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(item.label, color = observatory.ink(Color.White), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         if (item.selected) Text("●", color = BA2, fontSize = 10.sp)
                     }
                 }
@@ -753,6 +764,7 @@ private fun CommandBar(items: List<FloatingNavigationItem>, alpha: Float, modifi
 // ── 12. Two-finger swipe: no bar, just dots; swiping with two fingers changes the tab.
 @Composable
 private fun GestureDots(items: List<FloatingNavigationItem>, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(modifier.padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         items.forEach { item ->
             Box(
@@ -760,7 +772,7 @@ private fun GestureDots(items: List<FloatingNavigationItem>, modifier: Modifier)
                     .height(6.dp)
                     .width(if (item.selected) 22.dp else 6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(if (item.selected) Brush.horizontalGradient(listOf(BA1, BA2)) else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.4f))))
+                    .background(if (item.selected) Brush.horizontalGradient(listOf(BA1, BA2)) else Brush.horizontalGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.4f), observatory.ink(Color.White).copy(alpha = 0.4f))))
                     .clickable(onClick = item.onClick),
             )
         }

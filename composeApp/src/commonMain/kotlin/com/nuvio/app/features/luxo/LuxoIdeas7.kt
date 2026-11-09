@@ -72,24 +72,26 @@ private fun openMeta(type: String, id: String) {
 
 @Composable
 private fun Spinner(text: String) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-        Text(text, color = Color.White.copy(alpha = 0.7f))
+        Text(text, color = observatory.ink(Color.White).copy(alpha = 0.7f))
     }
 }
 
 @Composable
 private fun PickRow(poster: String?, title: String, line: String, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).clickable(onClick = onClick).padding(8.dp),
+        Modifier.fillMaxWidth().clip(observatory.shape(14.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).clickable(onClick = onClick).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(48.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.06f))) {
+        Box(Modifier.width(48.dp).aspectRatio(2f / 3f).clip(observatory.shape(8.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
             poster?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(line, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(title, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(line, color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
         }
     }
 }
@@ -101,18 +103,19 @@ private data class TimePick(val type: String, val id: String, val title: String,
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LuxoTimeBudgetDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var minutes by remember { mutableStateOf<Int?>(null) }
     val progress by remember { WatchProgressRepository.ensureLoaded(); WatchProgressRepository.uiState }.collectAsState()
     val library by remember { LibraryRepository.uiState }.collectAsState()
     var movieRuntimes by remember { mutableStateOf<Map<String, Int>?>(null) }
     IDialog("⏳ كم عندي وقت؟", onDismiss) {
-        Text("يُختار الوقت المتاح، فتظهر أعمال تنتهي خلاله: ما بدأته، والحلقة التالية من مسلسلاتك، وأفلام من قائمتك.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+        Text("يُختار الوقت المتاح، فتظهر أعمال تنتهي خلاله: ما بدأته، والحلقة التالية من مسلسلاتك، وأفلام من قائمتك.", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(25, 45, 60, 90, 120, 150, 180).forEach { m ->
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (minutes == m) Color(0xFFA78BFA) else Color.White.copy(alpha = 0.08f))
+                    Modifier.clip(RoundedCornerShape(50)).background(if (minutes == m) Color(0xFFA78BFA) else observatory.ink(Color.White).copy(alpha = 0.08f))
                         .clickable { minutes = m }.padding(horizontal = 14.dp, vertical = 8.dp),
-                ) { Text(if (m < 60) "$m دقيقة" else if (m % 60 == 0) "${m / 60} ساعة" else "${m / 60} ساعة و${m % 60} د", color = Color.White, fontSize = 13.sp) }
+                ) { Text(if (m < 60) "$m دقيقة" else if (m % 60 == 0) "${m / 60} ساعة" else "${m / 60} ساعة و${m % 60} د", color = observatory.ink(Color.White), fontSize = 13.sp) }
             }
         }
         val t = minutes ?: return@IDialog
@@ -154,7 +157,7 @@ fun LuxoTimeBudgetDialog(onDismiss: () -> Unit) {
         }
         Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (movieRuntimes == null) Spinner("تُحسب مدد الأفلام في قائمتك…")
-            if (picks.isEmpty() && movieRuntimes != null) Text("لا يوجد ما ينتهي خلال هذا الوقت. يمكن تجربة مدة أطول.", color = Color.White.copy(alpha = 0.7f))
+            if (picks.isEmpty() && movieRuntimes != null) Text("لا يوجد ما ينتهي خلال هذا الوقت. يمكن تجربة مدة أطول.", color = observatory.ink(Color.White).copy(alpha = 0.7f))
             picks.forEach { p -> PickRow(p.poster, p.title, p.line) { openMeta(p.type, p.id); onDismiss() } }
         }
     }
@@ -207,30 +210,31 @@ object LuxoRateAfter {
 
 @Composable
 fun LuxoRateAfterHost() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val p = LuxoRateAfter.pending ?: return
     if (LuxoIdle.playerOpen) return
     IDialog("⭐ ما رأيك؟", onDismiss = { LuxoRateAfter.pending = null }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.width(64.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.06f))) {
+            Box(Modifier.width(64.dp).aspectRatio(2f / 3f).clip(observatory.shape(10.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))) {
                 p.poster?.let { AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(p.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text(if (p.type == "movie") "انتهى الفيلم" else "انتهى المسلسل", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+                Text(p.title, color = observatory.ink(Color.White), fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(if (p.type == "movie") "انتهى الفيلم" else "انتهى المسلسل", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(Triple("😍", "رائع", 10), Triple("👍", "جيد", 8), Triple("😐", "عادي", 5), Triple("👎", "لم يعجبني", 2)).forEach { (e, label, r) ->
                 Column(
-                    Modifier.clip(RoundedCornerShape(16.dp)).clickable { LuxoRateAfter.rate(p, r) }.padding(10.dp),
+                    Modifier.clip(observatory.shape(16.dp)).clickable { LuxoRateAfter.rate(p, r) }.padding(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(e, fontSize = 34.sp)
-                    Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                    Text(label, color = observatory.ink(Color.White).copy(alpha = 0.8f), fontSize = 12.sp)
                 }
             }
         }
-        Text("يُحسّن التقييم اقتراحات «ذوقي»، ويُرسل إلى Trakt إن كان مربوطاً.", color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
+        Text("يُحسّن التقييم اقتراحات «ذوقي»، ويُرسل إلى Trakt إن كان مربوطاً.", color = observatory.ink(Color.White).copy(alpha = 0.4f), fontSize = 11.sp)
     }
 }
 
@@ -283,6 +287,7 @@ private fun kotlin.time.Instant.toDayAndTime(): Pair<Int, String> {
 
 @Composable
 fun LuxoAnimeSeasonDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var list by remember { mutableStateOf<List<SeasonAnime>?>(null) }
     var day by remember { mutableStateOf(-1) }
     var opening by remember { mutableStateOf<String?>(null) }
@@ -297,18 +302,18 @@ fun LuxoAnimeSeasonDialog(onDismiss: () -> Unit) {
     IDialog("🌸 تقويم الأنمي الموسمي", onDismiss) {
         val l = list
         if (l == null) { Spinner("يُجلب موسم الأنمي الحالي…"); return@IDialog }
-        if (l.isEmpty()) { Text("تعذّر جلب التقويم الآن.", color = Color.White.copy(alpha = 0.7f)); return@IDialog }
+        if (l.isEmpty()) { Text("تعذّر جلب التقويم الآن.", color = observatory.ink(Color.White).copy(alpha = 0.7f)); return@IDialog }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items((-1..6).toList()) { d ->
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (day == d) Color(0xFFE08AA8) else Color.White.copy(alpha = 0.08f))
+                    Modifier.clip(RoundedCornerShape(50)).background(if (day == d) Color(0xFFE08AA8) else observatory.ink(Color.White).copy(alpha = 0.08f))
                         .clickable { day = d }.padding(horizontal = 12.dp, vertical = 7.dp),
-                ) { Text(if (d < 0) "الكل" else AR_DAYS[d], color = Color.White, fontSize = 13.sp) }
+                ) { Text(if (d < 0) "الكل" else AR_DAYS[d], color = observatory.ink(Color.White), fontSize = 13.sp) }
             }
         }
         val shown = l.filter { day < 0 || it.day == day }.sortedWith(compareBy({ it.day ?: 9 }, { it.time ?: "" }))
         Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (shown.isEmpty()) Text("لا شيء يُعرض في هذا اليوم.", color = Color.White.copy(alpha = 0.6f))
+            if (shown.isEmpty()) Text("لا شيء يُعرض في هذا اليوم.", color = observatory.ink(Color.White).copy(alpha = 0.6f))
             shown.forEach { a ->
                 val line = buildString {
                     if (a.day != null) append(AR_DAYS[a.day]).append(" ").append(a.time ?: "")
@@ -319,7 +324,7 @@ fun LuxoAnimeSeasonDialog(onDismiss: () -> Unit) {
             }
             if (opening != null) Spinner("يُفتح العمل…")
         }
-        Text("المصدر: AniList · الأوقات بتوقيت جهازك", color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
+        Text("المصدر: AniList · الأوقات بتوقيت جهازك", color = observatory.ink(Color.White).copy(alpha = 0.4f), fontSize = 11.sp)
     }
 }
 
@@ -343,22 +348,23 @@ private fun watchedIdsOf(profile: Int): Set<String> = runCatching {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LuxoWatchTogetherDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val state by remember { com.nuvio.app.features.profiles.ProfileRepository.state }.collectAsState()
     val profiles = state.profiles
     val chosen = remember { mutableStateListOf(com.nuvio.app.features.profiles.ProfileRepository.activeProfileId) }
     IDialog("👨‍👩‍👧 ماذا نشاهد معاً؟", onDismiss) {
-        Text("تُختار الملفات الحاضرة، فتظهر الأعمال المحفوظة في قوائمهم ولم يشاهدها أحد منهم، والأكثر اشتراكاً أولاً.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+        Text("تُختار الملفات الحاضرة، فتظهر الأعمال المحفوظة في قوائمهم ولم يشاهدها أحد منهم، والأكثر اشتراكاً أولاً.", color = observatory.ink(Color.White).copy(alpha = 0.65f), fontSize = 13.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             profiles.forEach { p ->
                 val on = p.profileIndex in chosen
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(if (on) Color(0xFFA78BFA) else Color.White.copy(alpha = 0.08f))
+                    Modifier.clip(RoundedCornerShape(50)).background(if (on) Color(0xFFA78BFA) else observatory.ink(Color.White).copy(alpha = 0.08f))
                         .clickable { if (on) chosen.remove(p.profileIndex) else chosen.add(p.profileIndex) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
-                ) { Text((if (on) "✓ " else "") + p.name.ifBlank { "ملف ${p.profileIndex}" }, color = Color.White, fontSize = 13.sp) }
+                ) { Text((if (on) "✓ " else "") + p.name.ifBlank { "ملف ${p.profileIndex}" }, color = observatory.ink(Color.White), fontSize = 13.sp) }
             }
         }
-        if (profiles.size < 2) Text("يلزم ملفان على الأقل في التطبيق.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        if (profiles.size < 2) Text("يلزم ملفان على الأقل في التطبيق.", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
         val names = profiles.associate { it.profileIndex to it.name.ifBlank { "ملف ${it.profileIndex}" } }
         val picks = remember(chosen.toList()) {
             val sel = chosen.toList()
@@ -376,7 +382,7 @@ fun LuxoWatchTogetherDialog(onDismiss: () -> Unit) {
             byId.values.sortedByDescending { it.count }.take(40)
         }
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (chosen.size >= 2 && picks.isEmpty()) Text("لا توجد أعمال محفوظة في قوائم هذه الملفات.", color = Color.White.copy(alpha = 0.7f))
+            if (chosen.size >= 2 && picks.isEmpty()) Text("لا توجد أعمال محفوظة في قوائم هذه الملفات.", color = observatory.ink(Color.White).copy(alpha = 0.7f))
             picks.forEach { p ->
                 val line = if (p.count == chosen.size) "في قوائم الجميع ✨" else "في قائمة: " + p.who.joinToString("، ")
                 PickRow(p.poster, p.name, line) { openMeta(p.type, p.id); onDismiss() }
@@ -408,6 +414,7 @@ object LuxoQuiz {
 
 @Composable
 fun LuxoQuizDialog(title: String, season: Int?, episode: Int?, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var questions by remember { mutableStateOf<List<LuxoQuizQuestion>?>(null) }
     var noKey by remember { mutableStateOf(false) }
     val answers = remember { mutableStateMapOf<Int, Int>() }
@@ -418,23 +425,23 @@ fun LuxoQuizDialog(title: String, season: Int?, episode: Int?, onDismiss: () -> 
     IDialog("🧠 اختبار الحلقة", onDismiss) {
         val qs = questions
         when {
-            noKey -> Text("يلزم مفتاح Gemini (من «الإعدادات ← المزايا ← مفتاح Gemini»).", color = Color.White.copy(alpha = 0.75f))
+            noKey -> Text("يلزم مفتاح Gemini (من «الإعدادات ← المزايا ← مفتاح Gemini»).", color = observatory.ink(Color.White).copy(alpha = 0.75f))
             qs == null -> Spinner("تُجهَّز الأسئلة…")
-            qs.isEmpty() -> Text("تعذّر تجهيز أسئلة لهذه الحلقة.", color = Color.White.copy(alpha = 0.75f))
+            qs.isEmpty() -> Text("تعذّر تجهيز أسئلة لهذه الحلقة.", color = observatory.ink(Color.White).copy(alpha = 0.75f))
             else -> Column(Modifier.heightIn(max = 540.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 qs.forEachIndexed { qi, q ->
-                    Text("${qi + 1}. ${q.q}", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("${qi + 1}. ${q.q}", color = observatory.ink(Color.White), fontWeight = FontWeight.Bold)
                     q.options.forEachIndexed { oi, o ->
                         val picked = answers[qi]
                         val bg = when {
-                            picked == null -> Color.White.copy(alpha = 0.06f)
+                            picked == null -> observatory.ink(Color.White).copy(alpha = 0.06f)
                             oi == q.answer -> Color(0xFF2E7D4F)
                             oi == picked -> Color(0xFF9B2C2C)
-                            else -> Color.White.copy(alpha = 0.04f)
+                            else -> observatory.ink(Color.White).copy(alpha = 0.04f)
                         }
                         Text(
-                            o, color = Color.White,
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(bg)
+                            o, color = observatory.ink(Color.White),
+                            modifier = Modifier.fillMaxWidth().clip(observatory.shape(12.dp)).background(bg)
                                 .clickable(enabled = picked == null) { answers[qi] = oi }.padding(12.dp),
                         )
                     }
@@ -443,7 +450,7 @@ fun LuxoQuizDialog(title: String, season: Int?, episode: Int?, onDismiss: () -> 
                     val score = qs.indices.count { answers[it] == qs[it].answer }
                     Text(
                         "النتيجة: $score من ${qs.size} " + when (score) { qs.size -> "🏆 تركيز تام!"; 0 -> "😅 ربما تُعاد الحلقة؟"; else -> "👏" },
-                        color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                        color = observatory.ink(Color.White), fontSize = 18.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -475,6 +482,7 @@ object LuxoTiers {
 
 @Composable
 fun LuxoTierListDialog(onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     LuxoTiers.ensure()
     val watched by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsState()
     val titles = remember(watched.items) {
@@ -482,19 +490,19 @@ fun LuxoTierListDialog(onDismiss: () -> Unit) {
     }
     var selected by remember { mutableStateOf<WatchedItem?>(null) }
     IDialog("🏆 ترتيبي الخاص", onDismiss) {
-        Text("يُضغط على ملصق ثم على المرتبة المناسبة له.", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+        Text("يُضغط على ملصق ثم على المرتبة المناسبة له.", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
         Column(Modifier.heightIn(max = 600.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LuxoTiers.TIERS.forEach { (tier, color) ->
                 val inTier = titles.filter { LuxoTiers.map[it.id] == tier }
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.04f))
-                        .then(if (selected != null) Modifier.border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(12.dp)) else Modifier)
+                    Modifier.fillMaxWidth().clip(observatory.shape(12.dp)).background(observatory.ink(Color.White).copy(alpha = 0.04f))
+                        .then(if (selected != null) Modifier.border(1.dp, color.copy(alpha = 0.6f), observatory.shape(12.dp)) else Modifier)
                         .clickable(enabled = selected != null) { selected?.let { LuxoTiers.set(it.id, tier) }; selected = null }
                         .padding(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)).background(color), contentAlignment = Alignment.Center) {
-                        Text(tier, color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                    Box(Modifier.size(42.dp).clip(observatory.shape(10.dp)).background(color), contentAlignment = Alignment.Center) {
+                        Text(tier, color = observatory.ink(Color.White), fontWeight = FontWeight.Black, fontSize = 20.sp)
                     }
                     LazyRow(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(inTier, key = { it.id }) { w -> TierPoster(w, selected?.id == w.id) { selected = if (selected?.id == w.id) null else w } }
@@ -503,14 +511,14 @@ fun LuxoTierListDialog(onDismiss: () -> Unit) {
             }
             val rest = titles.filter { LuxoTiers.map[it.id] == null }
             if (rest.isNotEmpty()) {
-                Text("بلا ترتيب (${rest.size})", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
+                Text("بلا ترتيب (${rest.size})", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(rest, key = { it.id }) { w -> TierPoster(w, selected?.id == w.id) { selected = if (selected?.id == w.id) null else w } }
                 }
             }
             selected?.let { s ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("المحدد: ${s.name}", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text("المحدد: ${s.name}", color = observatory.ink(Color.White), fontSize = 13.sp, modifier = Modifier.weight(1f))
                     if (LuxoTiers.map[s.id] != null) Text("إزالة من الترتيب", color = Color(0xFFFFB4A9), fontSize = 13.sp,
                         modifier = Modifier.clickable { LuxoTiers.set(s.id, null); selected = null }.padding(6.dp))
                 }
@@ -521,9 +529,10 @@ fun LuxoTierListDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun TierPoster(w: WatchedItem, selected: Boolean, onClick: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
-        Modifier.width(54.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.06f))
-            .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(8.dp)) else Modifier)
+        Modifier.width(54.dp).aspectRatio(2f / 3f).clip(observatory.shape(8.dp)).background(observatory.ink(Color.White).copy(alpha = 0.06f))
+            .then(if (selected) Modifier.border(2.dp, observatory.ink(Color.White), observatory.shape(8.dp)) else Modifier)
             .clickable(onClick = onClick),
     ) { AsyncImage(w.poster, w.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
 }

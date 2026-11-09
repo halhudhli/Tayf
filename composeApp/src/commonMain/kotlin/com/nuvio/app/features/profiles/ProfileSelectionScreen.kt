@@ -1,5 +1,10 @@
 package com.nuvio.app.features.profiles
 
+import androidx.compose.ui.draw.alpha
+
+import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.tayfObservatoryBackdrop
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -85,6 +90,8 @@ fun ProfileSelectionScreen(
     onSignInWithAccount: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+
+
     com.nuvio.app.core.ui.TayfInterface {
     val profileState by ProfileRepository.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -188,11 +195,9 @@ fun ProfileSelectionScreen(
         modifier = modifier
             .fillMaxSize(),
     ) {
-        val isTabletLayout = maxWidth >= 768.dp
-        ProfileBackgroundBackdrop(
-            profile = backgroundProfile,
-            modifier = Modifier.fillMaxSize(),
-        )
+        val isTabletLayout = maxWidth >= 900.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.6f
+        ProfileBackgroundBackdrop(profile = backgroundProfile, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().tayfObservatoryBackdrop().alpha(0.72f))
 
         run {
             Column(
@@ -206,7 +211,7 @@ fun ProfileSelectionScreen(
                             Modifier.verticalScroll(rememberScrollState())
                         },
                     )
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 18.dp),
                 verticalArrangement = if (isTabletLayout) Arrangement.Center else Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -241,6 +246,8 @@ fun ProfileSelectionScreen(
                     .graphicsLayer { alpha = contentFadeAlpha.value },
                 horizontalAlignment = Alignment.CenterHorizontally,
               ) {
+                com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(58.dp))
+                Spacer(Modifier.height(12.dp))
                 Text(
                     text = stringResource(Res.string.profile_who_is_watching),
                     style = MaterialTheme.typography.headlineLarge.copy(
@@ -255,7 +262,7 @@ fun ProfileSelectionScreen(
                     },
                 )
 
-                Spacer(modifier = Modifier.height(if (isTabletLayout) 28.dp else 48.dp))
+                Spacer(modifier = Modifier.height(if (isTabletLayout) 26.dp else 30.dp))
 
                 val profiles = profileState.profiles
                 val items = profiles.size + if (isEditMode && profiles.size < MAX_PROFILES) 1 else 0
@@ -329,7 +336,7 @@ fun ProfileSelectionScreen(
                                         index++
                                     } else {
                                         if (profiles.isNotEmpty()) {
-                                            Spacer(modifier = Modifier.width(150.dp))
+                                            Spacer(modifier = Modifier.width(132.dp))
                                         }
                                     }
                                 }
@@ -338,7 +345,7 @@ fun ProfileSelectionScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(if (isTabletLayout) 28.dp else 48.dp))
+                Spacer(modifier = Modifier.height(if (isTabletLayout) 26.dp else 30.dp))
 
                 Box(
                     modifier = Modifier
@@ -416,6 +423,8 @@ fun ProfileSelectionScreen(
         )
     }
     }
+
+
 }
 
 @Composable
@@ -459,14 +468,14 @@ private fun ProfileAvatarCard(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(150.dp)
+            .width(132.dp)
             .graphicsLayer {
                 alpha = animAlpha.value
                 scaleX = animScale.value * pressScale
                 scaleY = animScale.value * pressScale
                 translationY = animOffset.value
             }
-            .clip(RoundedCornerShape(20.dp))
+            .tayfPrism(RoundedCornerShape(topStart = 26.dp, topEnd = 10.dp, bottomEnd = 26.dp, bottomStart = 10.dp))
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
@@ -627,7 +636,7 @@ private fun AddProfileCard(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(150.dp)
+            .width(132.dp)
             .graphicsLayer {
                 alpha = animAlpha.value
                 scaleX = animScale.value * pressScale

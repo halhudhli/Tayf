@@ -80,8 +80,9 @@ internal fun ProfilePopupContent(
     onPinCancelled: () -> Unit,
     onPinVerified: (NuvioProfile) -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tokens = MaterialTheme.nuvio
-    val shape = RoundedCornerShape(22.dp)
+    val shape = observatory.shape(22.dp)
     val panelAlignment = if (opensBelow) Alignment.TopCenter else Alignment.BottomCenter
     val dismissPopup by rememberUpdatedState(onDismissRequest)
     var panelBounds by remember { mutableStateOf(Rect.Zero) }
@@ -110,8 +111,8 @@ internal fun ProfilePopupContent(
                     .liquidGlassSurface(
                         backdrop = backdrop,
                         shape = shape,
-                        tint = Color(0xFF1C1C1E).copy(alpha = 0.55f),
-                        fallback = if (backdrop != null) Color(0xFF1C1C1E).copy(alpha = 0.94f) else tokens.colors.background,
+                        tint = observatory.surface(Color(0xFF1C1C1E)).copy(alpha = 0.55f),
+                        fallback = if (backdrop != null) observatory.surface(Color(0xFF1C1C1E)).copy(alpha = 0.94f) else tokens.colors.background,
                         blurRadius = 24.dp,
                         refractionHeight = 12.dp,
                         refractionAmount = 24.dp,

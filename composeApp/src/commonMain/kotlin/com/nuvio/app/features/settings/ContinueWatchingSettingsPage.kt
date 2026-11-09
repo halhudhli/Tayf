@@ -234,6 +234,7 @@ private fun ContinueWatchingStyleOption(
     isTablet: Boolean,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -243,7 +244,7 @@ private fun ContinueWatchingStyleOption(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = observatory.shape(12.dp),
     ) {
         Column(
             modifier = Modifier

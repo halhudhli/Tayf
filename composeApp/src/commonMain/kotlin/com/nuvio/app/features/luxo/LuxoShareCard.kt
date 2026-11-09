@@ -49,6 +49,7 @@ internal expect fun luxoShareImage(image: ImageBitmap, title: String): Boolean
 /** Story-sized card for a title: poster, your stars and note, and the Luxo mark. */
 @Composable
 internal fun LuxoShareCardDialog(title: LuxoSavedTitle, onDismiss: () -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val rating = LuxoUserData.rating(title.type, title.id)
     val layer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
@@ -68,8 +69,8 @@ internal fun LuxoShareCardDialog(title: LuxoSavedTitle, onDismiss: () -> Unit) {
                         layer.record { this@drawWithContent.drawContent() }
                         drawLayer(layer)
                     }
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(Color(0xFF0D0D14)),
+                    .clip(observatory.shape(26.dp))
+                    .background(observatory.surface(Color(0xFF0D0D14))),
             ) {
                 AsyncImage(
                     model = title.banner ?: title.poster,
@@ -77,31 +78,31 @@ internal fun LuxoShareCardDialog(title: LuxoSavedTitle, onDismiss: () -> Unit) {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize().blur(28.dp),
                 )
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.85f)))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(observatory.background(Color.Black).copy(alpha = 0.35f), observatory.background(Color.Black).copy(alpha = 0.85f)))))
                 Column(
                     Modifier.fillMaxSize().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("Tayf", color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Black, fontSize = 14.sp, letterSpacing = 6.sp)
+                    Text("Tayf", color = observatory.ink(Color.White).copy(alpha = 0.85f), fontWeight = FontWeight.Black, fontSize = 14.sp, letterSpacing = 6.sp)
                     Spacer(Modifier.height(18.dp))
                     AsyncImage(
                         model = title.poster,
                         contentDescription = title.name,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth(0.62f).aspectRatio(2f / 3f).clip(RoundedCornerShape(18.dp)),
+                        modifier = Modifier.fillMaxWidth(0.62f).aspectRatio(2f / 3f).clip(observatory.shape(18.dp)),
                     )
                     Spacer(Modifier.height(18.dp))
-                    Text(title.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(title.name, color = observatory.ink(Color.White), fontWeight = FontWeight.Black, fontSize = 22.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (rating != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(luxoStarsText(rating.score), color = Color(0xFFFFD86B), fontSize = 22.sp)
                         rating.note.takeIf { it.isNotBlank() }?.let { note ->
                             Spacer(Modifier.height(10.dp))
-                            Text("“$note”", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                            Text("“$note”", color = observatory.ink(Color.White).copy(alpha = 0.85f), fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    Text(lx("تمت مشاهدته على طيف", "Watched on Tayf"), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text(lx("تمت مشاهدته على طيف", "Watched on Tayf"), color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

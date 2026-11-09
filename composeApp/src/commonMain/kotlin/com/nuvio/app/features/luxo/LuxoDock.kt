@@ -74,6 +74,7 @@ internal fun LuxoDockBar(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (items.isEmpty()) return
     val tokens = MaterialTheme.nuvio
     val accents = luxoAccentColors()
@@ -86,7 +87,7 @@ internal fun LuxoDockBar(
         animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Restart),
         label = "dock_sweep",
     )
-    val shape = RoundedCornerShape(32.dp)
+    val shape = observatory.shape(32.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -114,7 +115,7 @@ internal fun LuxoDockBar(
                         size = androidx.compose.ui.geometry.Size(size.width * 1.2f, size.height * 1.8f),
                     )
                 }
-                .shadow(18.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                .shadow(18.dp, shape, ambientColor = observatory.background(Color.Black), spotColor = observatory.background(Color.Black))
                 .clip(shape)
                 .background(
                     Brush.verticalGradient(
@@ -134,7 +135,7 @@ internal fun LuxoDockBar(
                         style = Stroke(width = 2.dp.toPx()),
                     )
                 }
-                .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.12f), accents.first().copy(alpha = 0.25f), Color.White.copy(alpha = 0.05f))), shape)
+                .border(1.dp, Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.12f), accents.first().copy(alpha = 0.25f), observatory.ink(Color.White).copy(alpha = 0.05f))), shape)
                 .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
@@ -149,7 +150,8 @@ internal fun LuxoDockBar(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LuxoDockItem(item: FloatingNavigationItem, showLabel: Boolean, accents: List<Color>, glow: Float) {
-    val onPill = if (com.nuvio.app.core.ui.luxoAccentIsLight()) Color(0xFF111111) else Color.White
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    val onPill = if (com.nuvio.app.core.ui.luxoAccentIsLight()) observatory.surface(Color(0xFF111111)) else observatory.ink(Color.White)
     val tokens = MaterialTheme.nuvio
     val selected = item.selected
     val bounce = remember { Animatable(1f) }
@@ -163,7 +165,7 @@ private fun LuxoDockItem(item: FloatingNavigationItem, showLabel: Boolean, accen
         }
     }
     val pillAlpha by animateFloatAsState(if (selected) 1f else 0f, tween(260), label = "dock_pill")
-    val pillShape = RoundedCornerShape(24.dp)
+    val pillShape = observatory.shape(24.dp)
     Box(contentAlignment = Alignment.Center) {
         // Ring of light when a tab opens.
         Box(

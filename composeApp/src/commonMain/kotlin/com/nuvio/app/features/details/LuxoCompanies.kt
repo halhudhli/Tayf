@@ -82,12 +82,13 @@ internal object LuxoLogoTone {
 
 @Composable
 internal fun LuxoSmartLogo(url: String, name: String, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val isDark = LuxoLogoTone.dark[url] == true
     AsyncImage(
         model = url,
         contentDescription = name,
         contentScale = ContentScale.Fit,
-        colorFilter = if (isDark) ColorFilter.tint(Color.White) else null,
+        colorFilter = if (isDark) ColorFilter.tint(observatory.ink(Color.White)) else null,
         onState = { state -> if (state is AsyncImagePainter.State.Success) LuxoLogoTone.measure(url, state.painter) },
         modifier = modifier,
     )
@@ -149,12 +150,13 @@ internal fun LuxoProductionSection(
 
 @Composable
 private fun LuxoCompanyCard(company: MetaCompany, label: String, onClick: (() -> Unit)?) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         Modifier
             .width(168.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f))))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+            .clip(observatory.shape(20.dp))
+            .background(Brush.linearGradient(listOf(observatory.ink(Color.White).copy(alpha = 0.10f), observatory.ink(Color.White).copy(alpha = 0.03f))))
+            .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.12f), observatory.shape(20.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -166,7 +168,7 @@ private fun LuxoCompanyCard(company: MetaCompany, label: String, onClick: (() ->
             } else {
                 Text(
                     company.name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(),
-                    color = Color.White,
+                    color = observatory.ink(Color.White),
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
                 )
@@ -174,7 +176,7 @@ private fun LuxoCompanyCard(company: MetaCompany, label: String, onClick: (() ->
         }
         Text(
             company.name,
-            color = Color.White,
+            color = observatory.ink(Color.White),
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -182,6 +184,6 @@ private fun LuxoCompanyCard(company: MetaCompany, label: String, onClick: (() ->
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
-        Text(label, color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1)
+        Text(label, color = observatory.ink(Color.White).copy(alpha = 0.5f), fontSize = 11.sp, maxLines = 1)
     }
 }

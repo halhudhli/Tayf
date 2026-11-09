@@ -105,6 +105,76 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
             { it.privateMode }, { f, v -> f.copy(privateMode = v) },
         ),
         LuxoFeatureSwitch(
+            lx("تقدّمك في أعمال الممثل 📊", "Actor watch progress 📊"),
+            lx("في صفحة الممثل: دائرة بعدد ما شوهد من أعماله، وبالضغط تظهر قائمتا ما شوهد وما لم يُشاهَد", "Track watched and unwatched works on the actor page"),
+            { it.actorProgress }, { f, v -> f.copy(actorProgress = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("من أين أبدأ؟ 🧭", "Where to start? 🧭"),
+            lx("ثلاثة اختيارات من أعمال الممثل غير المشاهَدة: الأعلى تقييماً، والأشهر، وجوهرة مخفية", "Three unwatched picks: highest rated, most popular and a hidden gem"),
+            { it.actorStartHere }, { f, v -> f.copy(actorStartHere = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("ماراثون الممثل 🍿", "Actor marathon 🍿"),
+            lx("أفضل أعماله غير المشاهَدة مرتبة زمنياً، مع إضافتها كلها إلى المكتبة بضغطة", "An unwatched marathon in chronological order, with one-tap library saving"),
+            { it.actorMarathon }, { f, v -> f.copy(actorMarathon = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("صوره عبر السنين 📸", "Photos through the years 📸"),
+            lx("صور الممثل من أعماله مرتبة بالسنة من بداياته إلى اليوم", "Images from the actor’s works, arranged by year"),
+            { it.actorPhotosYears }, { f, v -> f.copy(actorPhotosYears = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("الأدوار الصوتية 🎙️", "Voice roles 🎙️"),
+            lx("قسم للأعمال التي أدّى فيها الممثل بصوته", "Works featuring the actor’s voice performances"),
+            { it.actorVoiceRoles }, { f, v -> f.copy(actorVoiceRoles = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("قارن ممثلين ⚖️", "Compare actors ⚖️"),
+            lx("مقارنة الممثل بآخر: عدد الأعمال والتقييم وسنوات المسيرة والأعمال التي جمعتهما", "Compare credits, ratings, career span and shared works"),
+            { it.actorCompare }, { f, v -> f.copy(actorCompare = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("لعبة الدرجات الست 🔗", "Six degrees 🔗"),
+            lx("أقصر طريق بين ممثلَين عبر الأعمال المشتركة", "Find a connection between two actors through shared works"),
+            { it.actorSixDegrees }, { f, v -> f.copy(actorSixDegrees = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("من أي عمل هذه اللقطة؟ 🎯", "Name that frame 🎯"),
+            lx("لعبة: تظهر لقطة من أعمال الممثل ويُخمَّن العمل من ثلاثة خيارات", "Guess the actor’s title from a frame and three choices"),
+            { it.actorStillQuiz }, { f, v -> f.copy(actorStillQuiz = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("مسيرته حول العالم 🌍", "Career around the world 🌍"),
+            lx("الدول التي صُنعت فيها أشهر أعمال الممثل", "Production countries of the actor’s best-known works"),
+            { it.actorWorldMap }, { f, v -> f.copy(actorWorldMap = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("حقائق سريعة عن الممثل 💡", "Actor quick facts 💡"),
+            lx("معلومات موثوقة عن مسيرته (عبر Gemini)", "Career information generated with Gemini"),
+            { it.actorFacts }, { f, v -> f.copy(actorFacts = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("تذكير بعيد ميلاد الممثل 🎂", "Actor birthday reminder 🎂"),
+            lx("تنبيه في يوم ميلاده مع اقتراح عمل من أعماله", "A birthday reminder and a suggestion from their works"),
+            { it.actorBirthday }, { f, v -> f.copy(actorBirthday = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("تفاصيل الممثل في «ذوقي» 🎭", "Actor details in My Taste 🎭"),
+            lx("بالضغط على ممثل في «الممثلون الأكثر حضوراً» تظهر الأعمال التي شوهدت له", "Tap a top actor in My Taste to see their watched works"),
+            { it.tasteActorDetail }, { f, v -> f.copy(tasteActorDetail = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("قاعة العرض لصفحة الشركة 🎭", "Studio screening hall 🎭"),
+            lx("صفحة شركة الإنتاج كقاعة سينما: شاشة وستائر وشريط فيلم للعصور والأعمال الأيقونية والجوائز", "A screening hall with eras, iconic works and awards"),
+            { it.companyHall }, { f, v -> f.copy(companyHall = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("الكتالوج المتحرك 🎞️", "Animated catalog 🎞️"),
+            lx("بطاقات التصنيفات والمنصات والشبكات تتحرك: صور تتقلب ولمعة تعبر الشعار", "Motion for category, platform and network cards"),
+            { it.animatedCatalog }, { f, v -> f.copy(animatedCatalog = v) },
+        ),
+        LuxoFeatureSwitch(
             lx("بطاقة عضوية طيف 💳", "Tayf membership card 💳"),
             lx("أعلى صفحة الملف: بطاقة عضوية تلمع وتميل مع الجهاز، ودرجتها ترتقي بساعات المشاهدة (برونزية، فضية، ذهبية، ماسية)", "A tilting membership card that levels up with watch time"),
             { it.membershipCard }, { f, v -> f.copy(membershipCard = v) },
@@ -225,8 +295,18 @@ internal fun LuxoFeatureSwitches(isTablet: Boolean) {
             { it.companionVoice }, { f, v -> f.copy(companionVoice = v) },
         ),
         LuxoFeatureSwitch(
+            lx("فتح يوتيوب في تطبيق متوافق", "Open YouTube in a compatible app"),
+            lx("استخدام ReVanced أو SmartTube إذا كان مثبتًا على الجهاز", "Use ReVanced or SmartTube when installed"),
+            { it.youtubeAdFreeApp }, { f, v -> f.copy(youtubeAdFreeApp = v) },
+        ),
+        LuxoFeatureSwitch(
+            lx("حجب إعلانات يوتيوب 🚫", "YouTube ad blocking 🚫"),
+            lx("في صفحة يوتيوب داخل طيف: تُحجب طلبات الإعلانات، ويُتخطّى أي إعلان يظهر في الفيديو تلقائياً، وتُخفى بطاقات الإعلانات من الصفحات", "Blocks and skips ads in Tayf’s YouTube page"),
+            { it.youtubeAdBlock }, { f, v -> f.copy(youtubeAdBlock = v) },
+        ),
+        LuxoFeatureSwitch(
             lx("يوتيوب ▶️", "YouTube ▶️"),
-            lx("قاعة في «حسابي» تفتح موقع يوتيوب الرسمي داخل التطبيق، وعلى الشاشة يُفتح تطبيق يوتيوب الرسمي", "A profile hall that opens the official YouTube site in the app; on TV the official YouTube app opens"),
+            lx("قاعة في «حسابي» تفتح يوتيوب داخل التطبيق، وعلى الشاشة يُفتح تطبيق متوافق إن توفر", "An in-app YouTube page; on TV, opens a compatible installed app when available"),
             { it.youtube }, { f, v -> f.copy(youtube = v) },
         ),
         LuxoFeatureSwitch(

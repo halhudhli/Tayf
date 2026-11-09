@@ -73,6 +73,7 @@ private val accentSwatches = listOf(
 
 @Composable
 private fun LuxoSplashSettingsBody(isTablet: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val settings by remember {
         SplashSettingsRepository.ensureLoaded()
         SplashSettingsRepository.state
@@ -87,8 +88,8 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(if (isTablet) 300.dp else 230.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(22.dp)),
+                    .clip(observatory.shape(22.dp))
+                    .border(1.dp, observatory.ink(Color.White).copy(alpha = 0.08f), observatory.shape(22.dp)),
             ) {
                 LuxoSplashScreen(
                     settings = settings.copy(enabled = true),
@@ -379,6 +380,7 @@ private fun LuxoSplashSettingsBody(isTablet: Boolean) {
 @Composable
 private fun TayfIntroChoice(variant: TayfIntroVariant, selected: Boolean, onSelect: () -> Unit) {
     val (title, description) = when (variant) {
+        TayfIntroVariant.PORTAL -> lx("بوابة طيف — الشعار المداري", "Tayf portal — orbital emblem") to lx("يتكوّن المدار ثم يظهر اسم طيف خلال خمس ثوانٍ", "The emblem assembles before the wordmark in five seconds")
         TayfIntroVariant.COSMIC -> lx("طيف الفضائي — التصميم المختار", "Cosmic Tayf — approved artwork") to lx("الصورة الفضائية مع طيف يتحرك حول الاسم ولمعة داخل الحروف", "The approved space artwork with flowing spectral light and letter reflections")
         TayfIntroVariant.STUDIO -> lx("طيف الأصلي — بلا فضاء", "Original Tayf — no space") to lx("نفس الصورة الأولى وحركة الضوء، للرجوع للتصميم الهادئ", "The original artwork with moving light and no space background")
         TayfIntroVariant.PRISM -> lx("الانكسار السينمائي", "Cinematic prism") to lx("شرائح ضوء تتشكل في كلمة طيف", "Refracted light forms the complete Tayf word")
@@ -542,6 +544,7 @@ private fun LuxoColorChooser(
     pickerIndex: Int,
     onColor: (Int) -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var showCustom by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -566,7 +569,7 @@ private fun LuxoColorChooser(
                     .background(rgbColor(swatch))
                     .border(
                         width = if (isSelected) 3.dp else 1.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.18f),
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else observatory.ink(Color.White).copy(alpha = 0.18f),
                         shape = CircleShape,
                     )
                     .clickable { onColor(swatch) },

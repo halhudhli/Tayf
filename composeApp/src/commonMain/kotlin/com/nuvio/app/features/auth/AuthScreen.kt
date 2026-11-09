@@ -1,5 +1,8 @@
 package com.nuvio.app.features.auth
 
+import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.tayfObservatoryBackdrop
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -124,14 +127,20 @@ import nuvio.composeapp.generated.resources.compose_auth_terms_prefix
 import nuvio.composeapp.generated.resources.compose_auth_welcome_back
 import org.jetbrains.compose.resources.stringResource
 
-internal val AuthTextPrimary = Color(0xFFF5F7F8)
-internal val AuthTextSecondary = Color(0xFF969CA3)
-private val AuthTextMuted = Color(0xFF6E7178)
-private val AuthPrimaryButtonBackground = Color(0xFFA78BFA)
-private val AuthPrimaryButtonText = Color(0xFF171127)
+internal val AuthTextPrimary: Color
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+internal val AuthTextSecondary: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val AuthTextMuted: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .78f)
+private val AuthPrimaryButtonBackground: Color
+    @Composable get() = MaterialTheme.colorScheme.primary
+private val AuthPrimaryButtonText: Color
+    @Composable get() = MaterialTheme.colorScheme.onPrimary
 internal val AuthFieldBackground = Color.White.copy(alpha = 0.04f)
 private val AuthFieldBackgroundMobile = Color.White.copy(alpha = 0.035f)
-internal val AuthFieldBorder = Color.White.copy(alpha = 0.08f)
+internal val AuthFieldBorder: Color
+    @Composable get() = MaterialTheme.colorScheme.outlineVariant
 private val AuthPaneBackground = Color.White.copy(alpha = 0.022f)
 private val AuthPaneBorder = Color.White.copy(alpha = 0.07f)
 private val AuthDividerColor = Color.White.copy(alpha = 0.10f)
@@ -200,6 +209,8 @@ private fun largeAuthFormMetrics(scale: Float): AuthFormMetrics = LargeAuthFormM
 fun AuthScreen(
     modifier: Modifier = Modifier,
 ) {
+
+
     com.nuvio.app.core.ui.TayfInterface {
     val authError by AuthRepository.error.collectAsStateWithLifecycle()
     val deviceLinkAuthState by DeviceLinkAuthRepository.state.collectAsStateWithLifecycle()
@@ -276,7 +287,7 @@ fun AuthScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             val screenWidth = maxWidth
-            val largeScreen = screenWidth >= 900.dp
+            val largeScreen = com.nuvio.app.features.luxo.luxoIsTv() && screenWidth >= 960.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.6f
             val compactLargeScreen = screenWidth < 1100.dp
 
             Box(
@@ -423,6 +434,8 @@ fun AuthScreen(
         )
     }
     }
+
+
 }
 
 @Composable
@@ -447,50 +460,20 @@ private fun AuthMobileLayout(
     onEmailBoundsChange: (Rect) -> Unit,
     onPasswordBoundsChange: (Rect) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(
-                start = 24.dp,
-                top = statusBarTop + 24.dp,
-                end = 24.dp,
-                bottom = 40.dp,
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 420.dp)
-                .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AuthBrandLockup(logoHeight = 64.dp)
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            AuthHeading(
-                isSignUp = isSignUp,
-                headingStyle = MaterialTheme.typography.headlineLarge.copy(
-                    color = AuthTextPrimary,
-                    fontSize = 28.sp,
-                    lineHeight = 38.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                subtitleStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = AuthTextSecondary,
-                    fontSize = 15.sp,
-                    lineHeight = 21.sp,
-                    fontWeight = FontWeight.Normal,
-                ),
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            androidx.compose.material3.HorizontalDivider(color = AuthTextSecondary.copy(alpha = .16f))
-            Spacer(modifier = Modifier.height(24.dp))
+    Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding()
+        .verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = statusBarTop + 36.dp, bottom = 36.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(26.dp)) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(124.dp))
+                AuthBrandLockup(logoHeight = 54.dp)
+                Text(com.nuvio.app.features.luxo.lx("ابدأ حكايتك.", "Step into your next story."),
+                    style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
+                AuthHeading(isSignUp, MaterialTheme.typography.headlineLarge, MaterialTheme.typography.bodyLarge)
             AuthForm(
                 isSignUp = isSignUp,
                 email = email,
@@ -512,6 +495,7 @@ private fun AuthMobileLayout(
                 onEmailBoundsChange = onEmailBoundsChange,
                 onPasswordBoundsChange = onPasswordBoundsChange,
             )
+            }
         }
     }
 }
@@ -554,6 +538,8 @@ private fun AuthLargeLayout(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start,
         ) {
+            com.nuvio.app.core.ui.TayfOrbitalMark(Modifier.size(120.dp))
+            Spacer(Modifier.height(28.dp))
             AppBrandWordmark(
                 contentDescription = null,
                 modifier = Modifier.height(60.dp * scale),
@@ -586,7 +572,7 @@ private fun AuthLargeLayout(
             modifier = Modifier
                 .width(formPaneWidth)
                 .fillMaxHeight()
-                .background(AuthPaneBackground)
+                .tayfPrism(RoundedCornerShape(32.dp))
                 .drawBehind {
                     drawLine(
                         color = AuthPaneBorder,
@@ -1181,53 +1167,8 @@ internal fun AuthSecondaryButton(
     }
 }
 
-private fun Modifier.authGradientBackground(largeScreen: Boolean): Modifier = drawWithCache {
-    val angleDegrees = if (largeScreen) 122.0 else 148.0
-    val angleRadians = angleDegrees * PI / 180.0
-    val directionX = sin(angleRadians).toFloat()
-    val directionY = (-cos(angleRadians)).toFloat()
-    val halfLength = (abs(size.width * directionX) + abs(size.height * directionY)) / 2f
-    val center = Offset(size.width / 2f, size.height / 2f)
-    val start = Offset(
-        x = center.x - directionX * halfLength,
-        y = center.y - directionY * halfLength,
-    )
-    val end = Offset(
-        x = center.x + directionX * halfLength,
-        y = center.y + directionY * halfLength,
-    )
-    val colorStops = if (largeScreen) {
-        arrayOf(
-            0f to Color(0xFF21113B),
-            0.14f to Color(0xFF21113B),
-            0.26f to Color(0xFF1A0E2F),
-            0.36f to Color(0xFF130A23),
-            0.48f to Color(0xFF0A060F),
-            0.60f to Color(0xFF050408),
-            0.70f to Color.Black,
-            1f to Color.Black,
-        )
-    } else {
-        arrayOf(
-            0f to Color(0xFF21113B),
-            0.12f to Color(0xFF21113B),
-            0.24f to Color(0xFF1A0E2F),
-            0.34f to Color(0xFF130A23),
-            0.44f to Color(0xFF0A060F),
-            0.58f to Color(0xFF050408),
-            0.64f to Color.Black,
-            1f to Color.Black,
-        )
-    }
-    val brush = Brush.linearGradient(
-        colorStops = colorStops,
-        start = start,
-        end = end,
-    )
-    onDrawBehind {
-        drawRect(brush = brush)
-    }
-}
+@Composable
+private fun Modifier.authGradientBackground(largeScreen: Boolean): Modifier = tayfObservatoryBackdrop()
 
 private fun LayoutCoordinates.boundsInRoot(): Rect {
     val position = positionInRoot()

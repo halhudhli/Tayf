@@ -32,7 +32,8 @@ import com.nuvio.app.features.watchprogress.CurrentDateProvider
 /** A soft light that sweeps across placeholder shapes while content loads. */
 @Composable
 fun Modifier.luxoShimmer(): Modifier {
-    if (rememberLuxoLite()) return this.background(Color.White.copy(alpha = 0.07f))
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    if (rememberLuxoLite()) return this.background(observatory.ink(Color.White).copy(alpha = 0.07f))
     val transition = rememberInfiniteTransition(label = "luxo_shimmer")
     val x by transition.animateFloat(
         initialValue = -1f,
@@ -41,13 +42,13 @@ fun Modifier.luxoShimmer(): Modifier {
         label = "luxo_shimmer_x",
     )
     return this
-        .background(Color.White.copy(alpha = 0.06f))
+        .background(observatory.ink(Color.White).copy(alpha = 0.06f))
         .drawWithContent {
             drawContent()
             val center = size.width * x
             drawRect(
                 Brush.linearGradient(
-                    listOf(Color.Transparent, Color.White.copy(alpha = 0.10f), Color.Transparent),
+                    listOf(Color.Transparent, observatory.ink(Color.White).copy(alpha = 0.10f), Color.Transparent),
                     start = Offset(center - size.width * 0.4f, 0f),
                     end = Offset(center + size.width * 0.4f, size.height),
                 ),

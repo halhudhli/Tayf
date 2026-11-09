@@ -447,7 +447,7 @@ fun LibraryScreen(
             androidx.compose.foundation.layout.Column(
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                NuvioScreenHeader(
+                com.nuvio.app.core.ui.TayfPageIntro(
                     title = if (sourceMode != LibraryViewMode.Saved) {
                         stringResource(Res.string.library_title)
                     } else {
@@ -461,6 +461,9 @@ fun LibraryScreen(
                         }
                     },
                     modifier = Modifier.padding(horizontal = MaterialTheme.nuvio.spacing.screenHorizontal),
+                    includeStatusBarPadding = true,
+                    eyebrow = stringResource(Res.string.tayf_observatory_library_eyebrow),
+                    subtitle = stringResource(Res.string.tayf_observatory_library_count, uiState.items.size),
                 )
                 LibrarySourceSwitch(
                     selectedMode = sourceMode,
@@ -917,12 +920,13 @@ private fun CloudLibrarySearchField(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = observatory.shape(14.dp),
         placeholder = { Text(stringResource(Res.string.cloud_library_search_label)) },
         leadingIcon = {
             Icon(
@@ -1110,12 +1114,13 @@ private fun LibraryChip(
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val colorScheme = MaterialTheme.colorScheme
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(observatory.shape(18.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = observatory.shape(18.dp),
         color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainerLow,
         border = if (selected) BorderStroke(1.dp, colorScheme.primary.copy(alpha = 0.45f)) else null,
     ) {
@@ -1303,11 +1308,12 @@ private fun CloudLibraryFileRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = observatory.shape(14.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.58f),
     ) {
         Column(
@@ -1538,6 +1544,7 @@ private fun LibraryReleaseCalendarPanel(
     onRefresh: (() -> Unit)? = null,
     onRetryFailed: (() -> Unit)? = null,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val today = remember { parseLibraryCalendarDate(CurrentDateProvider.todayIsoDate()) ?: LibraryCalendarDate(1970, 1, 1) }
     val todayIso = today.iso
     val initialMonth = remember { initialLibraryCalendarMonth() }
@@ -1603,7 +1610,7 @@ private fun LibraryReleaseCalendarPanel(
                     .height(panelHeight)
                     .clickable(onClick = {}),
                 color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(28.dp),
+                shape = observatory.shape(28.dp),
                 shadowElevation = 18.dp,
             ) {
                 Column(
@@ -1873,12 +1880,13 @@ private fun LibraryCalendarFailureBanner(
     failedSeriesCount: Int,
     onRetry: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp),
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
-        shape = RoundedCornerShape(16.dp),
+        shape = observatory.shape(16.dp),
     ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
@@ -2063,10 +2071,11 @@ private fun LibraryCalendarInlineLoading() {
 
 @Composable
 private fun LibraryCalendarEmptyState() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-        shape = RoundedCornerShape(24.dp),
+        shape = observatory.shape(24.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
     ) {
         Column(
@@ -2100,6 +2109,7 @@ private fun LibraryCalendarCard(
     onToday: () -> Unit,
     onDateSelected: (LibraryCalendarDate) -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val swipeModifier = Modifier.pointerInput(month) {
         var totalDrag = 0f
         detectHorizontalDragGestures(
@@ -2117,7 +2127,7 @@ private fun LibraryCalendarCard(
     Surface(
         modifier = swipeModifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(28.dp),
+        shape = observatory.shape(28.dp),
         border = BorderStroke(
             1.dp,
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f),
@@ -2235,6 +2245,7 @@ private fun LibraryCalendarMonthGrid(
     todayIso: String,
     onDateSelected: (LibraryCalendarDate) -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val cells = remember(month) { libraryCalendarCells(month) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         cells.chunked(7).forEach { week ->
@@ -2268,7 +2279,7 @@ private fun LibraryCalendarMonthGrid(
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
-                                    .clip(RoundedCornerShape(13.dp))
+                                    .clip(observatory.shape(13.dp))
                                     .background(
                                         if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                     )
@@ -2276,7 +2287,7 @@ private fun LibraryCalendarMonthGrid(
                                         if (!isSelected && isToday) {
                                             Modifier.border(
                                                 BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
-                                                RoundedCornerShape(13.dp),
+                                                observatory.shape(13.dp),
                                             )
                                         } else {
                                             Modifier
@@ -2370,10 +2381,11 @@ private fun libraryCalendarReleaseCountText(count: Int): String =
 
 @Composable
 private fun LibraryCalendarNoDayEvents() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+        shape = observatory.shape(20.dp),
         border = BorderStroke(
             1.dp,
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
@@ -2388,7 +2400,7 @@ private fun LibraryCalendarNoDayEvents() {
                 modifier = Modifier.size(42.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(14.dp),
+                shape = observatory.shape(14.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     LibraryCalendarGlyph(
@@ -2421,11 +2433,12 @@ private fun LibraryCalendarEventRow(
     todayIso: String,
     onClick: (() -> Unit)?,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val isUpcoming = event.date.iso > todayIso
     val modifier = if (onClick != null) {
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(observatory.shape(20.dp))
             .clickable(onClick = onClick)
     } else {
         Modifier.fillMaxWidth()
@@ -2433,7 +2446,7 @@ private fun LibraryCalendarEventRow(
     Surface(
         modifier = modifier.padding(bottom = 10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+        shape = observatory.shape(20.dp),
         border = BorderStroke(
             1.dp,
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f),
@@ -2493,10 +2506,11 @@ private fun LibraryCalendarEventRow(
 
 @Composable
 private fun LibraryCalendarEventArtwork(event: LibraryCalendarEvent) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Box(
         modifier = Modifier
             .size(width = 104.dp, height = 62.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(observatory.shape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
@@ -2512,7 +2526,7 @@ private fun LibraryCalendarEventArtwork(event: LibraryCalendarEvent) {
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                shape = RoundedCornerShape(14.dp),
+                shape = observatory.shape(14.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(

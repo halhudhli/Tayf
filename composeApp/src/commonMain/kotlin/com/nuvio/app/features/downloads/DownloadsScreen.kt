@@ -1,5 +1,10 @@
 package com.nuvio.app.features.downloads
 
+import com.nuvio.app.core.ui.tayfPrism
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -176,6 +181,13 @@ private fun LazyListScope.downloadsRootContent(
     onOpenShow: (showId: String, title: String) -> Unit,
     onDeleteDownload: (String) -> Unit,
 ) {
+    item(key = "tayf_download_summary") {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            com.nuvio.app.core.ui.TayfMetric(uiState.activeItems.size.toString(), stringResource(Res.string.downloads_section_active), Modifier.weight(1f))
+            com.nuvio.app.core.ui.TayfMetric(uiState.completedItems.size.toString(), stringResource(Res.string.tayf_observatory_completed), Modifier.weight(1f))
+        }
+    }
+
     val activeItems = uiState.activeItems
     val completedMovies = uiState.completedItems.filterNot(DownloadItem::isEpisode)
     val completedShows = uiState.completedItems
@@ -369,113 +381,36 @@ private fun DownloadRow(
     onRetry: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    val colors = MaterialTheme.nuvio.colors
     val displayTitle = item.displayTitle()
-    val displaySubtitle = downloadDisplaySubtitle(
-        item = item,
-        displayTitle = displayTitle,
-    )
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .clickable(enabled = item.isPlayable, onClick = onOpen),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = displayTitle,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = displaySubtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = statusText(item),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    when (item.status) {
-                        DownloadStatus.Downloading -> {
-                            IconButton(onClick = onPause) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Pause,
-                                    contentDescription = stringResource(Res.string.compose_action_pause),
-                                )
-                            }
-                        }
-                        DownloadStatus.Paused -> {
-                            IconButton(onClick = onResume) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PlayArrow,
-                                    contentDescription = stringResource(Res.string.action_resume),
-                                )
-                            }
-                        }
-                        DownloadStatus.Failed -> {
-                            IconButton(onClick = onRetry) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = stringResource(Res.string.action_retry),
-                                )
-                            }
-                        }
-                        DownloadStatus.Completed -> {
-                            IconButton(onClick = onOpen) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PlayArrow,
-                                    contentDescription = stringResource(Res.string.action_play),
-                                )
-                            }
-                        }
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            imageVector = Icons.Rounded.Delete,
-                            contentDescription = stringResource(Res.string.action_delete),
-                        )
-                    }
-                }
+    val subtitle = downloadDisplaySubtitle(item, displayTitle)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp)
+        .clickable(enabled = item.isPlayable, onClick = onOpen).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(48.dp).clip(observatory.shape(16.dp)).background(colors.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+                Icon(if (item.status == DownloadStatus.Completed) Icons.Rounded.PlayArrow else Icons.Rounded.Folder,
+                    null, tint = colors.accent)
             }
-
-            if (item.status == DownloadStatus.Downloading) {
-                if (item.totalBytes != null && item.totalBytes > 0L) {
-                    LinearProgressIndicator(
-                        progress = item.progressFraction,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(displayTitle, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(statusText(item), style = MaterialTheme.typography.labelMedium, color = colors.accent)
             }
+        }
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (item.status == DownloadStatus.Downloading) {
+            if (item.totalBytes != null && item.totalBytes > 0L) LinearProgressIndicator(progress = item.progressFraction, modifier = Modifier.fillMaxWidth())
+            else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            when (item.status) {
+                DownloadStatus.Downloading -> IconButton(onClick = onPause) { Icon(Icons.Rounded.Pause, stringResource(Res.string.compose_action_pause)) }
+                DownloadStatus.Paused -> IconButton(onClick = onResume) { Icon(Icons.Rounded.PlayArrow, stringResource(Res.string.action_resume)) }
+                DownloadStatus.Failed -> IconButton(onClick = onRetry) { Icon(Icons.Rounded.Refresh, stringResource(Res.string.action_retry)) }
+                DownloadStatus.Completed -> IconButton(onClick = onOpen) { Icon(Icons.Rounded.PlayArrow, stringResource(Res.string.action_play)) }
+            }
+            IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, stringResource(Res.string.action_delete), tint = colors.danger) }
         }
     }
 }

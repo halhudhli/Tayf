@@ -537,6 +537,7 @@ private fun FolderListItem(
     onDelete: () -> Unit,
     dragHandleScope: ReorderableCollectionItemScope,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val hapticFeedback = LocalHapticFeedback.current
 
     NuvioSurfaceCard {
@@ -548,7 +549,7 @@ private fun FolderListItem(
             if (folder.coverEmoji != null) {
                 Surface(
                     modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = observatory.shape(14.dp),
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -1871,7 +1872,8 @@ private fun PickerOptionRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val rowShape = RoundedCornerShape(14.dp)
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    val rowShape = observatory.shape(14.dp)
     val bgColor = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
     } else {
@@ -2570,6 +2572,7 @@ private fun GenrePickerOptionRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val bgColor = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
     } else {
@@ -2584,9 +2587,9 @@ private fun GenrePickerOptionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(observatory.shape(14.dp))
             .background(bgColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .border(1.dp, borderColor, observatory.shape(14.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

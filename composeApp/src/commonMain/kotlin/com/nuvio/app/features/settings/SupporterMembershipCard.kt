@@ -67,10 +67,11 @@ internal fun SupporterMembershipCard(
     onAction: () -> Unit,
     onRefresh: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(observatory.shape(16.dp))
             .background(CardColor),
     ) {
         when {
@@ -285,6 +286,7 @@ private fun GrantMembershipContent(
     onAction: () -> Unit,
     onRefresh: () -> Unit,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val tier = overview.grantTier ?: overview.tier ?: MemberTier.SUPPORTER
     val supporterSince = overview.supporterSince?.let { formatDonationDate(it) }
 
@@ -300,7 +302,7 @@ private fun GrantMembershipContent(
         }
         MembershipStatusError(visible = hasError)
     }
-    HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+    HorizontalDivider(color = observatory.ink(Color.White).copy(alpha = 0.1f))
     MembershipFooterActions(
         showAction = showAction,
         actionEnabled = actionEnabled,
@@ -318,7 +320,8 @@ private fun ActiveMembershipFooter(
     onAction: () -> Unit,
     onRefresh: () -> Unit,
 ) {
-    HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    HorizontalDivider(color = observatory.ink(Color.White).copy(alpha = 0.1f))
     Column(
         modifier = Modifier
             .fillMaxWidth()

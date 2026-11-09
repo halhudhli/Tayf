@@ -1,5 +1,13 @@
 package com.nuvio.app.features.settings
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.widthIn
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.heightIn
+import com.nuvio.app.core.ui.tayfPrism
+import com.nuvio.app.core.ui.nuvio
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -194,6 +202,7 @@ internal fun rememberLuxoNickname(): String? {
 /** «ذوقي» as a Bento board: nickname, world map, watch clock, decades, favourite people, taste twin, monthly mood, share. */
 @Composable
 internal fun LuxoTasteBentoCard(isTablet: Boolean) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (!rememberLuxoFeatures().tasteBento) return
     val watched by remember { WatchedRepository.ensureLoaded(); WatchedRepository.uiState }.collectAsStateWithLifecycle()
     LaunchedEffect(watched.items.size) { if (watched.items.isNotEmpty()) LuxoTasteFacts.ensure(watched.items) }
@@ -204,13 +213,13 @@ internal fun LuxoTasteBentoCard(isTablet: Boolean) {
     if (stats.titles == 0) return
     Column(Modifier.fillMaxWidth().padding(horizontal = if (isTablet) 0.dp else 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("لوحة الذوق", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-            if (LuxoTasteFacts.loading) Text("يتم تحليل السجل…", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
+            Text("لوحة الذوق", color = observatory.ink(Color.White), fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            if (LuxoTasteFacts.loading) Text("يتم تحليل السجل…", color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 12.sp)
             Box(
                 Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(B1, B2)))
                     .clickable { scope.launch { runCatching { layer.toImageBitmap() }.getOrNull()?.let { luxoShareImage(it, "ذوقي على طيف") } } }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
-            ) { Text("مشاركة", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            ) { Text("مشاركة", color = observatory.ink(Color.White), fontSize = 13.sp, fontWeight = FontWeight.Bold) }
         }
         Column(
             Modifier
@@ -219,66 +228,54 @@ internal fun LuxoTasteBentoCard(isTablet: Boolean) {
                     layer.record { this@drawWithContent.drawContent() }
                     drawLayer(layer)
                 }
-                .background(Color(0xFF0E0D14), RoundedCornerShape(26.dp))
+                .tayfPrism(observatory.shape(28.dp))
                 .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (isTablet) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HeroTile(stats, Modifier.weight(1.4f).height(210.dp))
-                    ClockTile(stats, Modifier.weight(1f).height(210.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MapTile(stats, Modifier.weight(1.4f).height(230.dp))
-                    DecadesTile(stats, Modifier.weight(1f).height(230.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ActorsTile(stats, Modifier.weight(1.4f))
-                    PeopleTile(stats, Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MoodTile(stats, Modifier.weight(1.4f))
-                    TwinTile(stats, facts, Modifier.weight(1f))
+            HeroTile(stats, Modifier.fillMaxWidth())
+            MoodTile(stats, Modifier.fillMaxWidth())
+            if (isTablet && androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.3f) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ClockTile(stats, Modifier.weight(1f).height(280.dp))
+                    DecadesTile(stats, Modifier.weight(1f).height(280.dp))
                 }
             } else {
-                HeroTile(stats, Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ClockTile(stats, Modifier.weight(1f).height(190.dp))
-                    DecadesTile(stats, Modifier.weight(1f).height(190.dp))
-                }
-                MapTile(stats, Modifier.fillMaxWidth().height(210.dp))
-                ActorsTile(stats, Modifier.fillMaxWidth())
-                PeopleTile(stats, Modifier.fillMaxWidth())
-                MoodTile(stats, Modifier.fillMaxWidth())
-                TwinTile(stats, facts, Modifier.fillMaxWidth())
+                ClockTile(stats, Modifier.fillMaxWidth().height((250f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp))
+                DecadesTile(stats, Modifier.fillMaxWidth().height((250f * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp))
             }
-            Text("طيف", color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
+            MapTile(stats, Modifier.fillMaxWidth().height(260.dp))
+            ActorsTile(stats, Modifier.fillMaxWidth())
+            PeopleTile(stats, Modifier.fillMaxWidth())
+            TwinTile(stats, facts, Modifier.fillMaxWidth())
+            Text("طيف", color = observatory.ink(Color.White).copy(alpha = 0.35f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.End).padding(end = 6.dp))
         }
     }
 }
 
 @Composable
 private fun Tile(modifier: Modifier, title: String? = null, brush: Brush? = null, content: @Composable ColumnScope.() -> Unit) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier
-            .clip(RoundedCornerShape(22.dp))
-            .then(if (brush != null) Modifier.background(brush) else Modifier.background(BTile))
-            .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(22.dp))
+            .tayfPrism(MaterialTheme.nuvio.shapes.card)
+            .then(if (brush != null) Modifier.background(brush) else Modifier)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (title != null) Text(title, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        if (title != null) Text(title, color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         content()
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun HeroTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val (name, flavour) = nicknameOf(s)
-    Tile(modifier, brush = Brush.linearGradient(listOf(B1.copy(alpha = 0.55f), B2.copy(alpha = 0.35f), BTile))) {
-        Text("اللقب", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-        Text("$name $flavour", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black, lineHeight = 32.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+    Tile(modifier, brush = Brush.linearGradient(listOf(B1.copy(alpha = 0.55f), B2.copy(alpha = 0.35f), observatory.surface(BTile)))) {
+        Text("اللقب", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 12.sp)
+        Text("$name $flavour", color = observatory.ink(Color.White), fontSize = 26.sp, fontWeight = FontWeight.Black, lineHeight = 32.sp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Stat("${s.titles}", "عمل")
             Stat("${s.movies}", "فيلم")
             Stat("${s.series}", "مسلسل")
@@ -290,14 +287,16 @@ private fun HeroTile(s: LuxoBentoStats, modifier: Modifier) {
 
 @Composable
 private fun Stat(value: String, label: String) {
-    Column {
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-        Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
+    Column(Modifier.widthIn(min = 64.dp)) {
+        Text(value, color = observatory.ink(Color.White), fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text(label, color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 11.sp)
     }
 }
 
 @Composable
 private fun ClockTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val peak = s.hourBins.indices.maxByOrNull { s.hourBins[it] } ?: 21
     val label = when (peak) {
         in 5..11 -> "صباحاً"
@@ -312,7 +311,7 @@ private fun ClockTile(s: LuxoBentoStats, modifier: Modifier) {
                 val c = Offset(size.width / 2, size.height / 2)
                 val r0 = size.minDimension * 0.18f
                 val r1 = size.minDimension * 0.48f
-                drawCircle(Color.White.copy(alpha = 0.06f), r0, c, style = Stroke(1.dp.toPx()))
+                drawCircle(observatory.ink(Color.White).copy(alpha = 0.06f), r0, c, style = Stroke(1.dp.toPx()))
                 for (h in 0 until 24) {
                     val a = (h / 24.0 * 2 * PI - PI / 2).toFloat()
                     val len = r0 + (r1 - r0) * (s.hourBins[h].toFloat() / maxV).coerceAtLeast(0.04f)
@@ -326,10 +325,10 @@ private fun ClockTile(s: LuxoBentoStats, modifier: Modifier) {
                 }
             }
             Column(Modifier.padding(start = 10.dp)) {
-                Text("الذروة", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
-                Text("${peak}:00", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                Text("الذروة", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 11.sp)
+                Text("${peak}:00", color = observatory.ink(Color.White), fontSize = 22.sp, fontWeight = FontWeight.Black)
                 Text(label, color = B2, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                if (s.nightShare > 0.1f) Text("${(s.nightShare * 100).toInt()}% بعد منتصف الليل", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                if (s.nightShare > 0.1f) Text("${(s.nightShare * 100).toInt()}% بعد منتصف الليل", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 11.sp)
             }
         }
     }
@@ -353,6 +352,7 @@ private val centroids = mapOf(
 
 @Composable
 private fun MapTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Tile(modifier, "خريطة العالم · ${s.countries.size} دولة") {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             Canvas(Modifier.fillMaxSize()) {
@@ -361,7 +361,7 @@ private fun MapTile(s: LuxoBentoStats, modifier: Modifier) {
                 var y = 0f
                 while (y < size.height) {
                     var x = 0f
-                    while (x < size.width) { drawCircle(Color.White.copy(alpha = 0.06f), dot * 0.5f, Offset(x, y)); x += dot * 5 }
+                    while (x < size.width) { drawCircle(observatory.ink(Color.White).copy(alpha = 0.06f), dot * 0.5f, Offset(x, y)); x += dot * 5 }
                     y += dot * 5
                 }
                 val maxV = (s.countries.maxOfOrNull { it.second } ?: 1).coerceAtLeast(1)
@@ -376,26 +376,27 @@ private fun MapTile(s: LuxoBentoStats, modifier: Modifier) {
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            s.countries.take(10).forEach { (code, n) -> Text("${luxoFlag(code)} $n", color = Color.White, fontSize = 13.sp) }
+            s.countries.take(10).forEach { (code, n) -> Text("${luxoFlag(code)} $n", color = observatory.ink(Color.White), fontSize = 13.sp) }
         }
     }
 }
 
 @Composable
 private fun DecadesTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val top = s.decades.maxByOrNull { it.second }
     Tile(modifier, "العقود" + (top?.let { " · الأكثر ${it.first}s" } ?: "")) {
         val maxV = (s.decades.maxOfOrNull { it.second } ?: 1).coerceAtLeast(1)
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
             s.decades.takeLast(8).forEach { (d, n) ->
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                    Text("$n", color = Color.White.copy(alpha = 0.7f), fontSize = 9.sp)
+                    Text("$n", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 9.sp)
                     Box(
                         Modifier.fillMaxWidth().fillMaxHeight((n.toFloat() / maxV * 0.75f).coerceAtLeast(0.04f))
                             .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
                             .background(Brush.verticalGradient(listOf(B2, B1))),
                     )
-                    Text("${d % 100}".padStart(2, '0') + "s", color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, maxLines = 1)
+                    Text("${d % 100}".padStart(2, '0') + "s", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 9.sp, maxLines = 1)
                 }
             }
         }
@@ -404,16 +405,20 @@ private fun DecadesTile(s: LuxoBentoStats, modifier: Modifier) {
 
 @Composable
 private fun ActorsTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (s.actors.isEmpty()) return
+    val detail = rememberLuxoFeatures().tasteActorDetail
+    var open by remember { mutableStateOf<Pair<String, String?>?>(null) }
+    open?.let { (n, p) -> com.nuvio.app.features.luxo.LuxoTasteActorDialog(n, p) { open = null } }
     Tile(modifier, "الممثلون الأكثر حضوراً") {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             s.actors.forEach { (name, photo, n) ->
-                Column(Modifier.width(72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(60.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).border(2.dp, Brush.linearGradient(listOf(B1, B2)), CircleShape)) {
+                Column(Modifier.width(72.dp).clickable(enabled = detail) { open = name to photo }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(60.dp).clip(CircleShape).background(observatory.ink(Color.White).copy(alpha = 0.08f)).border(2.dp, Brush.linearGradient(listOf(B1, B2)), CircleShape)) {
                         if (photo != null) AsyncImage(photo, name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
-                    Text(name, color = Color.White, fontSize = 11.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
-                    Text("$n أعمال", color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp)
+                    Text(name, color = observatory.ink(Color.White), fontSize = 11.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                    Text("$n أعمال", color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 10.sp)
                 }
             }
         }
@@ -422,14 +427,15 @@ private fun ActorsTile(s: LuxoBentoStats, modifier: Modifier) {
 
 @Composable
 private fun PeopleTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (s.directors.isEmpty() && s.studios.isEmpty()) return
     Tile(modifier) {
         if (s.directors.isNotEmpty()) {
-            Text("المخرجون المفضلون", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("المخرجون المفضلون", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             s.directors.take(3).forEach { (n, c) -> RankLine(n, c) }
         }
         if (s.studios.isNotEmpty()) {
-            Text("الاستوديوهات والقنوات", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text("الاستوديوهات والقنوات", color = observatory.ink(Color.White).copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
             s.studios.take(3).forEach { (n, c) -> RankLine(n, c) }
         }
     }
@@ -437,26 +443,28 @@ private fun PeopleTile(s: LuxoBentoStats, modifier: Modifier) {
 
 @Composable
 private fun RankLine(name: String, count: Int) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(name, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(name, color = observatory.ink(Color.White), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         Text("$count", color = B3, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun MoodTile(s: LuxoBentoStats, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     if (s.months.isEmpty()) return
     Tile(modifier, "مزاج كل شهر") {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             s.months.forEach { (m, g) ->
                 Column(
-                    Modifier.width(96.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.05f)).padding(10.dp),
+                    Modifier.width(96.dp).clip(observatory.shape(16.dp)).background(observatory.ink(Color.White).copy(alpha = 0.05f)).padding(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val mood = moodOf(g)
                     Text(mood.substringBefore(' '), fontSize = 26.sp)
-                    Text(mood.substringAfter(' '), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
-                    Text(m, color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp)
+                    Text(mood.substringAfter(' '), color = observatory.ink(Color.White), fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+                    Text(m, color = observatory.ink(Color.White).copy(alpha = 0.55f), fontSize = 10.sp)
                 }
             }
         }
@@ -466,17 +474,18 @@ private fun MoodTile(s: LuxoBentoStats, modifier: Modifier) {
 /** «توأم الذوق»: a well-known critic, director or character whose taste is closest. */
 @Composable
 private fun TwinTile(s: LuxoBentoStats, facts: Map<String, LuxoTitleFacts>, modifier: Modifier) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     var twin by remember { mutableStateOf(LuxoPrefsStorage.load("taste_twin_v1")) }
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    Tile(modifier, "توأم الذوق", brush = Brush.linearGradient(listOf(B3.copy(alpha = 0.25f), BTile))) {
+    Tile(modifier, "توأم الذوق", brush = Brush.linearGradient(listOf(B3.copy(alpha = 0.25f), observatory.surface(BTile)))) {
         when {
-            loading -> Text("يتم البحث عن التوأم…", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
-            twin != null -> Text(twin!!, color = Color.White, fontSize = 13.sp, lineHeight = 20.sp)
-            else -> Text("يتم اختيار شخصية معروفة يشبه ذوقها هذا السجل", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            loading -> Text("يتم البحث عن التوأم…", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 13.sp)
+            twin != null -> Text(twin!!, color = observatory.ink(Color.White), fontSize = 13.sp, lineHeight = 20.sp)
+            else -> Text("يتم اختيار شخصية معروفة يشبه ذوقها هذا السجل", color = observatory.ink(Color.White).copy(alpha = 0.6f), fontSize = 12.sp)
         }
         Box(
-            Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).clickable(enabled = !loading) {
+            Modifier.clip(RoundedCornerShape(50)).background(observatory.ink(Color.White).copy(alpha = 0.1f)).clickable(enabled = !loading) {
                 loading = true
                 scope.launch {
                     val key = LuxoCompanionApi.loadKey()
@@ -493,7 +502,7 @@ private fun TwinTile(s: LuxoBentoStats, facts: Map<String, LuxoTitleFacts>, modi
                     loading = false
                 }
             }.padding(horizontal = 14.dp, vertical = 7.dp),
-        ) { Text(if (twin == null) "اكتشاف التوأم" else "↺ توأم آخر", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+        ) { Text(if (twin == null) "اكتشاف التوأم" else "↺ توأم آخر", color = observatory.ink(Color.White), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
     }
 }
 

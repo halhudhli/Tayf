@@ -332,6 +332,7 @@ private fun EntityIdentitySidebar(
     catalogueCount: Int,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val accentColor = MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier
@@ -358,8 +359,8 @@ private fun EntityIdentitySidebar(
                 modifier = Modifier
                     .width(184.dp)
                     .height(104.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color.White)
+                    .clip(observatory.shape(18.dp))
+                    .background(observatory.ink(Color.White))
                     .padding(18.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -378,17 +379,17 @@ private fun EntityIdentitySidebar(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(observatory.shape(28.dp))
                         .background(accentColor.copy(alpha = 0.14f)),
                 )
                 Box(
                     modifier = Modifier
                         .size(120.dp)
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(observatory.shape(24.dp))
                         .border(
                             width = 1.dp,
                             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.40f),
-                            shape = RoundedCornerShape(24.dp),
+                            shape = observatory.shape(24.dp),
                         )
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
@@ -517,6 +518,7 @@ private fun EntityHeroSection(
     header: com.nuvio.app.features.tmdb.TmdbEntityHeader,
     modifier: Modifier = Modifier,
 ) {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     val hasLogo = !header.logo.isNullOrBlank()
 
     Column(modifier = modifier.padding(horizontal = 20.dp)) {
@@ -538,8 +540,8 @@ private fun EntityHeroSection(
             Box(
                 modifier = Modifier
                     .height(60.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White)
+                    .clip(observatory.shape(8.dp))
+                    .background(observatory.ink(Color.White))
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -592,6 +594,7 @@ private fun EntityHeroSection(
 
 @Composable
 private fun EntityBrowseSkeleton() {
+    val observatory = com.nuvio.app.core.ui.rememberTayfSurfaceStyle()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -605,21 +608,21 @@ private fun EntityBrowseSkeleton() {
                 modifier = Modifier
                     .width(120.dp)
                     .height(14.dp)
-                    .skeleton(RoundedCornerShape(4.dp)),
+                    .skeleton(observatory.shape(4.dp)),
             )
             Spacer(modifier = Modifier.height(12.dp))
             Box(
                 modifier = Modifier
                     .width(200.dp)
                     .height(28.dp)
-                    .skeleton(RoundedCornerShape(6.dp)),
+                    .skeleton(observatory.shape(6.dp)),
             )
             Spacer(modifier = Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .width(140.dp)
                     .height(14.dp)
-                    .skeleton(RoundedCornerShape(4.dp)),
+                    .skeleton(observatory.shape(4.dp)),
             )
         }
 
